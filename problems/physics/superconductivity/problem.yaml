@@ -1,0 +1,20 @@
+id: "superconductivity"
+version: "1"
+title: "Superconductor critical temperatures"
+domain: "Materials science"
+answer: "law"
+status: "open"
+tags: ["materials science","scaling"]
+variables: ["elements","atomic_mass","valence_range"]
+target: "tc"
+units: {"elements":"distinct elements","atomic_mass":"weighted mean atomic mass","valence_range":"range of valence","tc":"kelvin"}
+verify: {"metric":"log_rmse","direction":"minimize","complexity_cap":48}
+solved_when: {"at_most":0.3}
+leak_tier: "B"
+freeze_date: "2026-12-01"
+submission_format: {"formula":"300/atomic_mass**0.5"}
+data: {"adapter":"csv","source":"superconductivity.csv","url":"https://archive.ics.uci.edu/static/public/464/superconductivty+data.zip","sha256":"b7a08b66479579528ee84ff86b320b9db3de3315ebd0264fca86a1411d7e71e0","license":"CC BY 4.0","id_column":"id","group_column":"group","columns":{"elements":"elements","atomic_mass":"atomic_mass","valence_range":"valence_range","tc":"tc"},"split":"superconductivity-v1"}
+credits: {"data_contributors":["Kam Hamidieh / UCI Machine Learning Repository"]}
+references: ["https://archive.ics.uci.edu/static/public/464/superconductivty+data.zip"]
+baselines: [{"name":"Mass-only reference","formula":"300/atomic_mass**0.5"}]
+story: {"theory":"300/atomic_mass**0.5","theory_name":"Mass-only reference","log_axes":true}

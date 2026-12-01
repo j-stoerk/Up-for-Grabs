@@ -47,6 +47,7 @@ def preview_chart(preview, log_axes=False, dots=False):
     observed, pred = height[:len(x)], height[len(x):]
     return {
         "points": list(zip(x, observed)), "dots": dots,
+        "residuals": list(zip(x, observed, pred)),
         "curve": list(zip(x, pred)) if dots else " ".join(f"{a},{b}" for a, b in zip(x, pred)),
         "xmin": tick(min(xs)), "xmax": tick(max(xs)),
         "ymin": tick(min(ys + ps)), "ymax": tick(max(ys + ps)),

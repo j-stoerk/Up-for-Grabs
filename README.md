@@ -15,13 +15,13 @@ Open [the leaderboard](http://127.0.0.1:8000/) or [the formula playground](http:
 claude mcp add --transport http upforgrabs http://127.0.0.1:8000/mcp
 ```
 
-Read `problem("sparc")`, fetch `ufg://problem/sparc/data/train.csv`, then use `submit` with a formula and an explanation. The catalog includes a blind SPARC twin, an ENSO prediction exercise, two exact construction checkers, a proof warm-up and an optimization benchmark. Scores and baselines use the same local split. Starting with an empty state directory creates a new private split key.
+Read `problem("sparc")`, fetch `ufg://problem/sparc/data/train.csv`, then use `submit` with a formula and an explanation. The catalog includes a blind SPARC twin, archival ENSO and solar predictions, exact construction challenges, a proof warm-up and an optimization benchmark. Scores and baselines use the same local split. Starting with an empty state directory creates a new private split key.
 
 ```sh
 uv run --no-sync pytest -q
 ```
 
-The public benchmark sources and pinned recipes are in `problems/` and `ufg/data/`. Open the problem statements for citations, units, licensing and eligibility. Candidate sources for future rounds are in `agents/seeds.py`.
+The public benchmark sources and pinned recipes are in `problems/` and `ufg/data/`. Open the problem statements for citations, units, licensing and eligibility. See [catalog status](problems/ROADMAP.md) for the remaining rounds and [source preparation](problems/prepare_seeds.py) for the derived snapshots.
 
 ## Attribution and intake
 

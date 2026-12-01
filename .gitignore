@@ -1,4 +1,5 @@
 .venv/
+.deps/
 .uv-cache/
 .uv-temp/
 .ufg/

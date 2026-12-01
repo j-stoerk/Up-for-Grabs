@@ -337,6 +337,22 @@ def web_routes(core):
         return Response(share_card(spec["title"], f"{spec['domain']}  /  {spec['answer']}", stat),
                         media_type="image/png", headers={"Cache-Control": "public, max-age=60"})
 
+    def tour(request):
+        chart, _, _ = public_plot(core.problem("sparc"))
+        measurements = [(round(55 + (point[0] - 37) * 395 / 451, 1),
+                         round(44 + (point[1] - 12) * 232 / 153, 1))
+                        for point in chart.get("points", [])]
+        notes = [
+            "Each problem publishes its answer format, scoring rule, and data credits.",
+            "SPARC groups measurements by galaxy so one galaxy cannot span the public and hidden rounds.",
+            "The same submission function handles MCP and the browser playground.",
+            "The instant score and the private threshold verdict come from different rounds.",
+            "A record keeps its original submission time after the contributor claims it.",
+            "Claim links attach a whole session. Source and reviewer credits stay on the problem page.",
+        ]
+        return page(request, "tour.html", title="The tour", nav="tour", steps=STEPS,
+                    measurements=measurements, notes=notes)
+
     def static(request):
         name = request.path_params["name"]
         if hashes.get(name) != request.path_params["digest"]:
@@ -360,7 +376,7 @@ def web_routes(core):
         route("/playground/preview", preview, ("POST",)), route("/s/{id}", submission),
         route("/u/{handle}", profile), route("/feed", feed), route("/events", events),
         route("/contribute", contribute), route("/contribute/propose", propose, ("POST",)),
-        route("/tour", lambda req: page(req, "tour.html", title="The tour", steps=STEPS)),
+        route("/tour", tour),
         route("/login", login_page), route("/auth/{provider}", auth_start),
         route("/auth/{provider}/callback", callback), route("/claim/{token}", claim, ("GET", "POST")),
         route("/account", account, ("GET", "POST")), route("/admin", admin, ("GET", "POST")),

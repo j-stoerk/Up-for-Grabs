@@ -161,7 +161,8 @@ def test_ramsey_counts_match_brute_force_and_published_graphs(catalog):
 
 
 def test_new_law_baselines_reproduce(catalog):
-    for pid in ("nuclear-binding", "exoplanet-radius"):
+    for pid in ("nuclear-binding", "exoplanet-radius", "aftershock-rates", "city-growth",
+                "city-zipf", "lifespan", "metabolic-allometry", "superconductivity"):
         spec = catalog.problem(pid)
         named = next(b for b in spec["baselines"] if "formula" in b)
         result = catalog.verify(pid, {"formula": named["formula"]})

@@ -63,8 +63,14 @@ const FONTS = {
 };
 
 export function start() {
+  if (!window.IntersectionObserver || !window.ResizeObserver) return;
+  const tour = document.querySelector("#tour[data-module]");
+  if (tour) {
+    import(tour.dataset.module).then(mod => mod.start(tour)).catch(() => {});
+    return;
+  }
   const region = document.querySelector("[data-scene][data-module]");
-  if (!region || !window.IntersectionObserver || !window.ResizeObserver) return;
+  if (!region) return;
   import(region.dataset.module).then(mod => run(region, mod)).catch(() => {});
 }
 
@@ -161,6 +167,8 @@ async function run(region, mod) {
   }, {threshold: .35});
   observer.observe(region);
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && visible && playing) { last = undefined; frame = requestAnimationFrame(tick); }
+    cancelAnimationFrame(frame);
+    last = undefined;
+    if (!document.hidden && visible && playing) frame = requestAnimationFrame(tick);
   });
 }

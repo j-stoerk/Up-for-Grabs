@@ -30,7 +30,7 @@ build-backend = "setuptools.build_meta"
 include = ["ufg*", "agents*", "verifier*", "problems*"]
 
 [tool.setuptools.package-data]
-"ufg.data" = ["sources/*.zip", "sources/*.txt", "sources/*.md"]
+"ufg.data" = ["sources/*.zip", "sources/*.txt", "sources/*.md", "sources/*.csv"]
 "*" = ["*.yaml", "*.md", "*.csv", "*.txt", "*.gz", "*.json", "*.lean", "*.dat", "*.html", "*.css", "*.js", "*.woff2", "public/*", "templates/*", "static/*"]
 
 [tool.pytest.ini_options]

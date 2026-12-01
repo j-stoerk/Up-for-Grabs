@@ -1,0 +1,20 @@
+# Catalog status
+
+The catalog contains 20 playable rounds. The published statements specify dataset provenance, verification, and score direction. The status below tracks additional work in section 8 of `PLAN.md`.
+
+| Planned problem | Current state |
+|---|---|
+| Solar-cycle forecasting and ENSO | Playable archival rounds. A prospective round requires forecasts frozen before the targets are published. |
+| Exoplanet radius valley | The mass–radius problem is playable. The valley needs an occurrence sample corrected for detection completeness and a rule for scoring the gap. |
+| Nuclear binding and aftershocks | Playable group holdouts. New-isotope and future-sequence rounds require separate frozen releases. |
+| Seasonal flu and grid load | Define forecast issue dates and eligible inputs, then pin observation vintages. |
+| Brain/neuron scaling and FlyWire wiring | Pin measurements from documented projection and sampling protocols, with biological or anatomical groups held out. |
+| Gaia wide binaries, LVK black-hole masses, and Auger anisotropy | Pin vetted release files and validate selection or exposure corrections before scoring. |
+| PDB temporal round | Choose and review a specific property and prospective split. |
+| Firm rank-size, lexical change, and citation growth | Pin licensed corpus vintages and define entity or temporal splits. City rank-size and scaling are playable. |
+| Fatigue, granular rheology, turbulence, battery life, and electromigration | Pin redistributable measurements and hold out entire test conditions, specimens, or flows. |
+| Chip placement, CPU SIMD, and SAT/TSP | Build fixed, private benchmark harnesses with independent correctness checks. |
+| Cardinality estimation | Freeze a sketch format, stream generator, and error metric. |
+| Erdős–Straus, union-closed sets, Collatz, and BB(6) | Require reviewed formal statements or a pinned certificate verifier before accepting submissions. The Erdős–Straus draft is in `verifier/challenges/`. |
+| Chromatic number of the plane | Validate unit distances exactly and verify a coloring or a certified lower-bound proof. |
+| GPU kernels | Needs an isolated GPU runner. |

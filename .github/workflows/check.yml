@@ -25,3 +25,7 @@ jobs:
       - run: npm install --prefix "$RUNNER_TEMP/lhci" @lhci/cli@0.15.1
       - name: Mobile performance budgets
         run: "$RUNNER_TEMP/lhci/node_modules/.bin/lhci autorun --config=.github/lighthouserc.json"
+      - name: Browser layout and motion
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: uv run --no-sync --with playwright python tests/browser_smoke.py

@@ -507,6 +507,7 @@ class Core:
                               problem_id=best["problem_id"], unclaimed=best["account_id"] is None,
                               is_sample=False, latest=_date(latest["created_at"]) if latest["created_at"] else None,
                               history=history[-20:], gap=gap, relative_gap=relative_gap,
+                              record_ids=[r["id"] for r in entries if r["id"] in winners],
                               order=self._order(best)))
         if tab == "closest-to-solved":
             board = sorted((row for row in board if row["relative_gap"] is not None), key=lambda r: r["relative_gap"])

@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% from "components.html" import chart_plot,command with context %}
 {% block body %}
-<header class="page-head"><a class="back" href="/#catalog">← Problem catalog</a>
+<header class="page-head"{% if spec.status=='explained' %} data-explained="{{ spec.id }}@{{ spec.version }}"{% endif %}><a class="back" href="/#catalog">← Problem catalog</a>
   <div class="meta"><span class="domain-dot"></span>{{ spec.domain }} <span class="status {{ spec.status }}">{{ spec.status }}</span></div>
   <h1 class="page-title" style="view-transition-name:problem-{{ spec.id }}">{{ spec.title }}</h1>
   <p class="id-line">{{ spec.id }}@{{ spec.version }} · {{ spec.answer }} · Leakage tier {{ spec.leak_tier }}</p>

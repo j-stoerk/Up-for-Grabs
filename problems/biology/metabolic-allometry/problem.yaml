@@ -1,0 +1,20 @@
+id: "metabolic-allometry"
+version: "1"
+title: "Mammalian metabolic allometry"
+domain: "Comparative biology"
+answer: "law"
+status: "open"
+tags: ["comparative biology","scaling"]
+variables: ["mass"]
+target: "power"
+units: {"mass":"grams for metabolic measurement","power":"watts"}
+verify: {"metric":"log_rmse","direction":"minimize","complexity_cap":48}
+solved_when: {"at_most":0.12}
+leak_tier: "B"
+freeze_date: "2026-12-01"
+submission_format: {"formula":"3.4*(mass/1000)**0.75"}
+data: {"adapter":"csv","source":"metabolic-allometry.csv","url":"https://genomics.senescence.info/species/dataset.zip","sha256":"4231d48cad11088db3ca348b1bd5c70cd81c5677b10788106d1b564bcf79b5f3","license":"CC BY 3.0","id_column":"id","group_column":"group","columns":{"mass":"mass","power":"power"},"split":"metabolic-allometry-v1"}
+credits: {"data_contributors":["AnAge / Human Ageing Genomic Resources"]}
+references: ["https://genomics.senescence.info/species/dataset.zip"]
+baselines: [{"name":"Three-quarter scaling","formula":"3.4*(mass/1000)**0.75"}]
+story: {"theory":"3.4*(mass/1000)**0.75","theory_name":"Three-quarter scaling","log_axes":true}

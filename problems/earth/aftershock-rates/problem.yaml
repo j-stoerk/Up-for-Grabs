@@ -1,0 +1,20 @@
+id: "aftershock-rates"
+version: "1"
+title: "Ridgecrest aftershock rates"
+domain: "Earth science"
+answer: "law"
+status: "open"
+tags: ["earth science","scaling"]
+variables: ["days"]
+target: "count"
+units: {"days":"days since mainshock","count":"events per six days"}
+verify: {"metric":"rmse","direction":"minimize","complexity_cap":48}
+solved_when: {"at_most":8}
+leak_tier: "B"
+freeze_date: "2026-12-01"
+submission_format: {"formula":"5400/(days+0.1)"}
+data: {"adapter":"csv","source":"aftershock-rates.csv","url":"https://earthquake.usgs.gov/data/catalog/access/","sha256":"b2dcf47397a3f2b3a47f6e36bce023c8e7c061b37d697bd8b3dc76bd0553afe7","license":"U.S. government data","id_column":"id","group_column":"group","columns":{"days":"days","count":"count"},"split":"aftershock-rates-v1"}
+credits: {"data_contributors":["USGS ComCat"]}
+references: ["https://earthquake.usgs.gov/data/catalog/access/"]
+baselines: [{"name":"Inverse-time decay","formula":"5400/(days+0.1)"}]
+story: {"theory":"5400/(days+0.1)","theory_name":"Inverse-time decay","log_axes":false}

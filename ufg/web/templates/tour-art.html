@@ -1,0 +1,21 @@
+<svg class="tour-art" viewBox="0 0 500 320" role="img" aria-label="{{ art_labels[index] }}">
+{% if index == 0 %}
+<g><rect x="76" y="62" width="344" height="196" rx="8"/><path d="M76 102h344M105 82h7m12 0h7m12 0h7"/></g>
+<g><path d="M112 137h178m-178 32h226m-226 33h154m-154 33h212"/><circle cx="379" cy="137" r="6"/><circle cx="379" cy="169" r="6"/><circle cx="379" cy="202" r="6"/><circle cx="379" cy="235" r="6"/></g>
+{% elif index == 1 %}
+<g><path d="M55 44v232h395M55 222h395m-395-56h395m-395-56h395m-395-56h395"/></g>
+<g class="tour-ink">{% for x,y in measurements %}<circle cx="{{ x }}" cy="{{ y }}" r="3"/>{% endfor %}</g>
+{% elif index == 2 %}
+<g><path d="M111 83l139 77 139-77M111 237l139-77 139 77"/><circle cx="111" cy="83" r="35"/><circle cx="389" cy="83" r="35"/><circle cx="111" cy="237" r="35"/><circle cx="389" cy="237" r="35"/></g>
+<g class="tour-ink"><rect x="199" y="111" width="102" height="98" rx="16"/><path d="M220 144l17 16-17 16m35 0h23"/></g>
+{% elif index == 3 %}
+<g><rect x="83" y="74" width="334" height="180" rx="10"/><path d="M105 101h290v126H105zM119 174h85m-85 20h60m-60-40h98m-98-20h62"/></g>
+<g class="tour-ink"><rect x="259" y="135" width="90" height="69" rx="8"/><path d="M278 135v-15a26 26 0 0 1 52 0v15m-26 28v17"/><circle cx="304" cy="161" r="4"/></g>
+{% elif index == 4 %}
+<g><path d="M70 54v218h362M70 216h362M70 162h362M70 108h362M70 54h362"/></g>
+<g class="tour-record"><path d="M70 84c63 2 72 43 114 59s76-6 115 38 61 48 118 48"/><circle cx="417" cy="229" r="7"/></g>
+{% else %}
+<g><rect x="76" y="59" width="348" height="202" rx="8"/><path d="M104 117h199m-199 37h149m-149 37h245m-245 36h106"/></g>
+<g class="tour-ink"><circle cx="367" cy="114" r="26"/><path d="M356 114l8 8 15-17"/></g>
+{% endif %}
+</svg>

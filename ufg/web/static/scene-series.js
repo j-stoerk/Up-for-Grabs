@@ -7,12 +7,11 @@ export function create({svg, data, color, h}) {
   const [v0, v1] = data.vault, zero = data.zero;
   const area = [[line[0][0], zero], ...line, [line.at(-1)[0], zero]];
   const labels = h.labels(svg);
-  const beats = [
-    {dur: 2600, hold: 200, caption: "Seventy years of the tropical Pacific, month by month."},
-    {dur: 1000, hold: 400, caption: "Warm El Niño peaks. Cold La Niña troughs."},
-    {dur: 1100, hold: 300, caption: "The last decade goes into the vault."},
-    {dur: 600, hold: 1100, caption: "Predict what is behind it."},
-  ];
+  const captions = data.captions || ["Public Oceanic Niño Index measurements.",
+    "Warm El Niño peaks. Cold La Niña troughs.",
+    "The later years go into the vault.", "Estimate the held-out anomalies."];
+  const timings = [[2600, 200], [1000, 400], [1100, 300], [600, 1100]];
+  const beats = timings.map(([dur, hold], i) => ({dur, hold, caption: captions[i]}));
   return {beats, render(ctx, t, clock) {
     const pDraw = clock.p(0), pFill = clock.p(1), pVault = clock.p(2), pAsk = clock.p(3);
     ctx.lineJoin = ctx.lineCap = "round";

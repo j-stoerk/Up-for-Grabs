@@ -1,0 +1,16 @@
+id: kissing-5
+version: '1'
+title: Kissing configurations in five dimensions
+domain: Mathematics
+answer: construct
+status: open
+tags: [sphere packing, discrete geometry, exact certificate]
+leak_tier: N/A
+verify: {checker: kissing, dimension: 5, metric: reciprocal_count, direction: minimize}
+solved_when: {at_most: 0.024390243902439025}
+submission_format: {vectors: 'A list of integer coordinate vectors of length five'}
+public_files: [d5.json]
+baselines:
+  - {name: D5 roots, score: 0.025}
+credits: {reference: Henry Cohn}
+references: [https://cohn.mit.edu/kissing-numbers/]

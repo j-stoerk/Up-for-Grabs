@@ -9,7 +9,7 @@ import numpy as np
 import yaml
 
 from .data.recipes import csv_resource, materialize, split_key
-from .verify.construct import hadamard, ramsey, sorting_network, tensor_rank
+from .verify.construct import hadamard, kissing, majority_circuit, ramsey, sorting_network, tensor_rank
 from .verify.law import parse_formula, score_metric
 from .verify.predict import prediction_scores
 
@@ -29,6 +29,8 @@ CHECKS = {
     "tensor_rank": ["shape", "integer coefficients", "exact identity"],
     "sorting_network": ["comparator ranges", "all 2^n zero-one inputs sorted"],
     "ramsey": ["simple graph", "five-cliques and independent sets counted exactly"],
+    "kissing": ["equal squared norms", "every pair checked in integer arithmetic"],
+    "majority_circuit": ["acyclic gate references", "all input assignments checked"],
 }
 
 
@@ -218,6 +220,10 @@ class Catalog:
                 score = sorting_network(answer, settings["inputs"])
             elif settings["checker"] == "ramsey":
                 score = ramsey(answer, settings["vertices"], settings["clique"])
+            elif settings["checker"] == "kissing":
+                score = kissing(answer, settings["dimension"])
+            elif settings["checker"] == "majority_circuit":
+                score = majority_circuit(answer, settings["inputs"])
             else:
                 raise ValueError("Unknown certificate checker.")
             passes = score <= spec["solved_when"]["at_most"]

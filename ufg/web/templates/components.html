@@ -1,7 +1,7 @@
 {% macro command(text) %}
 <div class="command"><code>{{ text }}</code><button type="button" class="copy js-only" aria-label="Copy command" title="Copy command"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10 3V2.5H2.5V10H3"/></svg></button></div>
 {% endmacro %}
-{% macro chart_plot(chart, small=False) %}
+{% macro chart_plot(chart, small=False, residuals=False) %}
 <svg class="data-chart" role="img" aria-label="Public measurements and formula curve{% if chart.log_axes %} on logarithmic axes{% endif %}" viewBox="0 0 500 190">
   <path class="grid-line" d="M36 12V165H488 M36 50H488 M36 89H488 M36 127H488 M149 12V165 M262 12V165 M375 12V165 M488 12V165"/>
   {% if chart.band %}<polygon class="noise-band" points="{{ chart.band }}"/>{% endif %}
@@ -9,6 +9,7 @@
   {% for x,y in chart.theory or [] %}<circle class="theory-dot" cx="{{ x }}" cy="{{ y }}" r="2.2"/>{% endfor %}{% else %}
   {% if chart.model %}<polyline class="model-curve" points="{{ chart.model }}"/>{% endif %}
   {% if chart.theory %}<polyline class="theory-curve" points="{{ chart.theory }}"/>{% endif %}{% endif %}
+  {% if residuals %}{% for x,y,fit in chart.residuals %}<line class="residual" x1="{{ x }}" x2="{{ x }}" y1="{{ y }}" y2="{{ fit }}"/>{% endfor %}{% endif %}
   {% for x,y in chart.points %}<circle class="observation" cx="{{ x }}" cy="{{ y }}" r="2.3"/>{% endfor %}
   {% if chart.dots %}{% for x,y in chart.curve %}<circle class="law-dot" cx="{{ x }}" cy="{{ y }}" r="2"/>{% endfor %}{% else %}<polyline class="law-line" points="{{ chart.curve }}"/>{% endif %}
   <g class="tick"><text x="34" y="183">{{ chart.xmin }}</text><text x="488" y="183" text-anchor="end">{{ chart.xmax }}</text><text x="30" y="18" text-anchor="end">{{ chart.ymax }}</text><text x="30" y="166" text-anchor="end">{{ chart.ymin }}</text></g>

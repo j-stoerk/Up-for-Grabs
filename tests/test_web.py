@@ -31,6 +31,8 @@ def test_public_pages_and_performance_budget(core):
             ("/?tab=teams", "Teams"), ("/p/sparc", "Credits"), ("/p/hadamard-668", "Verification"),
             ("/playground", "Score on hidden data"), ("/tour", "Name the people."),
             ("/feed", "Activity feed"), ("/contribute", "Connect an agent"), ("/account", "Continue with"),
+            ("/p/solar-flux", "Public observations"), ("/p/kissing-5", "D₅"),
+            ("/p/logic-minimization", "majority"), ("/p/lifespan", "AnAge"),
         ]:
             response = client.get(path)
             assert response.status_code == 200, path
@@ -43,6 +45,9 @@ def test_public_pages_and_performance_budget(core):
         page = client.get("/")
         assert "s-maxage" in page.headers["cache-control"]
         html = page.text
+        assert 'class="problem-card contribute-card" href="/contribute"' in html
+        assert '<footer class="wrap">© 2026</footer>' in html
+        assert re.search(r'<nav aria-label="Main">.*?<a href="/tour"[^>]*>Tour</a>', html)
         static = set(re.findall(r"/static/[a-f0-9]+/[a-zA-Z0-9.-]+", html))
         total = len(gzip.compress(page.content))
         for url in static:

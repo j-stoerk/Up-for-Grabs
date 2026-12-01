@@ -1,0 +1,15 @@
+id: logic-minimization
+version: '1'
+title: Five-input majority circuits
+domain: Computing
+answer: construct
+status: open
+tags: [boolean logic, gate count, majority]
+leak_tier: N/A
+verify: {checker: majority_circuit, inputs: 5, metric: gates, direction: minimize}
+solved_when: {at_most: 28}
+submission_format: {gates: 'Topologically sorted array of [operation, input1, input2] or [not, input]'}
+public_files: [sum-of-products.json]
+baselines:
+  - {name: Sum of products, score: 29}
+credits: {curators: Up for Grabs}

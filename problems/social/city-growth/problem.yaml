@@ -1,0 +1,20 @@
+id: "city-growth"
+version: "1"
+title: "City population scaling"
+domain: "Social science"
+answer: "law"
+status: "open"
+tags: ["social science","scaling"]
+variables: ["population"]
+target: "later_population"
+units: {"population":"residents in 2020","later_population":"residents in 2025"}
+verify: {"metric":"log_rmse","direction":"minimize","complexity_cap":48}
+solved_when: {"at_most":0.018}
+leak_tier: "B"
+freeze_date: "2026-12-01"
+submission_format: {"formula":"population"}
+data: {"adapter":"csv","source":"city-growth.csv","url":"https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv","sha256":"4bdbe364d3c4908d439baae5954d018fd03041b1cc062bafe273feea06fffda5","license":"U.S. government data","id_column":"id","group_column":"group","columns":{"population":"population","later_population":"later_population"},"split":"city-growth-v1"}
+credits: {"data_contributors":["U.S. Census Bureau"]}
+references: ["https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/sub-est2025.csv"]
+baselines: [{"name":"No growth","formula":"population"}]
+story: {"theory":"population","theory_name":"No growth","log_axes":true}

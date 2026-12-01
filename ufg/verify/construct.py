@@ -1,6 +1,51 @@
 """Deterministic exact certificate checkers."""
 
-from itertools import product
+from itertools import combinations, product
+
+
+def kissing(answer, dimension):
+    """Check equal lengths and pairwise separation exactly."""
+    vectors = answer.get("vectors") if isinstance(answer, dict) else None
+    if not isinstance(vectors, list) or not 1 <= len(vectors) <= 128:
+        raise ValueError("Supply between 1 and 128 vectors.")
+    for row in vectors:
+        if (not isinstance(row, list) or len(row) != dimension
+                or any(type(x) is not int or abs(x) > 10**12 for x in row)):
+            raise ValueError(f"Each vector must have {dimension} bounded integer coordinates.")
+    norm = sum(x*x for x in vectors[0])
+    if not norm or any(sum(x*x for x in row) != norm for row in vectors):
+        raise ValueError("All vectors must have the same nonzero squared norm.")
+    if any(2 * sum(a*b for a, b in zip(left, right, strict=True)) > norm
+           for left, right in combinations(vectors, 2)):
+        raise ValueError("At least two spheres overlap.")
+    return 1 / len(vectors)
+
+
+def majority_circuit(answer, inputs):
+    """Use one bit per truth assignment and evaluate gates as parallel bitsets."""
+    gates = answer.get("gates") if isinstance(answer, dict) else None
+    if not isinstance(gates, list) or not 1 <= len(gates) <= 256:
+        raise ValueError("Supply between 1 and 256 gates.")
+    cases = range(2**inputs)
+    mask = (1 << len(cases)) - 1
+    bits = [sum(1 << case for case in cases if case & (1 << i)) for i in range(inputs)]
+    for gate in gates:
+        if not isinstance(gate, list) or not gate or gate[0] not in ("and", "or", "not"):
+            raise ValueError("Use and, or, or not gates.")
+        operation, *sources = gate
+        if (len(sources) != (1 if operation == "not" else 2)
+                or any(type(i) is not int or not 0 <= i < len(bits) for i in sources)):
+            raise ValueError("Gate inputs must reference preceding indices.")
+        first = bits[sources[0]]
+        if operation == "not":
+            bits.append(first ^ mask)
+        elif operation == "and":
+            bits.append(first & bits[sources[1]])
+        else:
+            bits.append(first | bits[sources[1]])
+    if bits[-1] != sum(1 << case for case in cases if case.bit_count() > inputs // 2):
+        raise ValueError("The circuit fails the majority truth table.")
+    return len(gates)
 
 
 def hadamard(answer, order):

@@ -29,12 +29,18 @@ def _r(v):
 # ENSO: the public record, with the held-out decade locked away.
 def series(spec, catalog):
     rows = list(csv.DictReader(io.StringIO(catalog.public_file(spec["id"], "train.csv"))))
-    points = sorted((int(r["year"]) + (int(r["month"]) - .5) / 12, float(r[spec["target"]])) for r in rows)
+    story = spec.get("story", {})
+    if axis := story.get("series"):
+        points = sorted((float(r[axis]), float(r[spec["target"]])) for r in rows)
+        held, end = story["holdout"], story["until"]
+    else:
+        points = sorted((int(r["year"]) + (int(r["month"]) - .5) / 12, float(r[spec["target"]])) for r in rows)
+        held, end = int(spec["data"]["holdout_from"]), int(spec["data"]["last_year"]) + 1
     start = int(points[0][0])
-    held, end = int(spec["data"]["holdout_from"]), int(spec["data"]["last_year"]) + 1
-    ymax = max(abs(v) for _, v in points) * 1.08
+    maximum = max(abs(v) for _, v in points)
+    minimum = 0 if axis else -maximum
     def x(t): return 36 + (t - start) * 452 / (end - start)
-    def y(v): return 92 - v * 76 / ymax
+    def y(v): return 168 - (v - minimum) * 152 / ((maximum - minimum) * 1.08)
     line = " ".join(f"{_r(x(t))},{_r(y(v))}" for t, v in points)
     zero = y(0)
     area = f"{_r(x(points[0][0]))},{_r(zero)} {line} {_r(x(points[-1][0]))},{_r(zero)}"
@@ -56,12 +62,13 @@ def series(spec, catalog):
         _text(_r((v0 + v1) / 2), 104, "HELD OUT", "sv-label", "middle"),
         _text(_r((v0 + v1) / 2), 116, f"{held}–{end - 1}", "sv-label", "middle"),
         _text(36, 186, str(start)), _text(_r(v0), 186, str(held), anchor="middle"), _text(488, 186, str(end), anchor="end"),
-        _text(32, 20, f"+{ymax / 1.08:.1f}", anchor="end"), _text(32, 32, "°C", "sv-label", "end"),
-        _text(32, 170, f"−{ymax / 1.08:.1f}", anchor="end"),
+        _text(32, 20, f"{maximum:.1f}", anchor="end"), _text(32, 32, story.get("axis", "°C"), "sv-label", "end"),
+        _text(32, 170, f"{minimum:.1f}", anchor="end"),
     ]
-    return {"svg": _svg("500 196", f"Oceanic Niño Index from {start} to {held - 1}; {held}–{end - 1} held out", body),
-            "data": {"vault": [round(v0, 1), round(v1, 1)], "zero": round(zero, 1)},
-            "caption": f"Public monthly anomalies {start}–{held - 1} · the held-out decade stays hidden"}
+    return {"svg": _svg("500 196", f"{spec['title']} from {start} to {held - 1}; {held}–{end - 1} held out", body),
+            "data": {"vault": [round(v0, 1), round(v1, 1)], "zero": round(zero, 1),
+                     "captions": story.get("captions")},
+            "caption": f"Public observations {start}–{held - 1} · held-out years {held}–{end - 1}"}
 
 
 # Hadamard: the published witness. The page shows its top-left corner.
@@ -262,10 +269,38 @@ def proof(spec, catalog):
             "caption": "Accepted only when all four checks pass in the isolated verifier"}
 
 
+def certificate(spec, catalog):
+    witness = json.loads(catalog.public_file(spec["id"], spec["public_files"][0]))
+    if "vectors" in witness:
+        vectors = witness["vectors"]
+        count = len(vectors)
+        values = [any(row) for row in vectors]
+        top = f"{count} spheres"
+        target = "Target ≥ 41"
+        teaser = "The D₅ witness contains 40 distinct length-√2 vectors."
+        captions = ["One marker per vector in the D₅ root system.",
+                    "Every pair meets the exact separation rule.", "Find a 41st contact."]
+    else:
+        count = len(witness["gates"])
+        cases = 2 ** spec["verify"]["inputs"]
+        values = [case.bit_count() >= 3 for case in range(cases)]
+        top = f"{count} gates"
+        target = "Target ≤ 28"
+        teaser = "One marker per input assignment. Filled marks are majority-true."
+        captions = ["The circuit must cover all 32 input assignments.",
+                    "The baseline uses 29 gates.", "Can shared intermediate terms reduce the count?"]
+    body = [f'<circle class="certificate-cell{" filled" if state else ""}" '
+            f'cx="{34 + index % 8 * 27}" cy="{40 + index // 8 * 27}" r="6"/>'
+            for index, state in enumerate(values)]
+    body.extend((_text(276, 76, top, "sv-big"), _text(276, 110, target, "sv-target")))
+    return {"svg": _svg("500 176", teaser, body), "data": {"captions": captions}, "caption": teaser}
+
+
 KINDS = {"predict": series, "hadamard": matrix, "tensor_rank": tensor, "sorting_network": network,
-         "ramsey": graph, "optimize": stream, "proof": proof}
+         "ramsey": graph, "optimize": stream, "proof": proof,
+         "kissing": certificate, "majority_circuit": certificate}
 MODULES = {series: "series", matrix: "matrix", tensor: "tensor", network: "network",
-           graph: "graph", stream: "stream", proof: "proof"}
+           graph: "graph", stream: "stream", proof: "proof", certificate: "certificate"}
 
 
 def build(spec, catalog):

@@ -18,7 +18,7 @@
 <header class="mast"><div class="wrap mast-inner">
   <a class="wordmark" href="/" aria-label="Up for Grabs home"><span class="mark" aria-hidden="true"></span>Up for Grabs</a>
   <nav aria-label="Main"><a href="/" {% if nav=='leaderboard' %}aria-current="page"{% endif %}>Leaderboard</a><a href="/#catalog" {% if nav=='catalog' %}aria-current="page"{% endif %}>Problems</a><a href="/playground" {% if nav=='playground' %}aria-current="page"{% endif %}>Playground</a><a href="/feed" {% if nav=='feed' %}aria-current="page"{% endif %}>Activity</a><a href="/tour" {% if nav=='tour' %}aria-current="page"{% endif %}>Tour</a></nav>
-  <div class="head-actions"><details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile"><a href="/">Leaderboard</a><a href="/#catalog">Problems</a><a href="/playground">Playground</a><a href="/feed">Activity</a><a href="/tour">Tour</a><a href="/contribute#propose">Propose a problem</a><a href="/contribute">Contribute</a></nav></details>
+  <div class="head-actions"><details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile"><a href="/">Leaderboard</a><a href="/#catalog">Problems</a><a href="/playground">Playground</a><a href="/feed">Activity</a><a href="/tour">Tour</a><a href="/contribute#connect">Connect an agent</a><a href="/contribute#propose">Propose a problem</a><a href="/contribute">Contribute</a></nav></details>
     <details class="connect-menu"><summary class="tiny-button primary">Connect agent</summary><div class="connect-pop">
       <div class="connect-label"><span>Add the MCP server to Claude Code</span><a href="/contribute#connect" aria-label="Connection guide">Guide ↗</a></div>
       {{ command('claude mcp add --transport http upforgrabs ' ~ base_url ~ '/mcp') }}</div></details>
