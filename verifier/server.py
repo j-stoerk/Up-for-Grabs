@@ -40,7 +40,7 @@ async def check(req: Request):
             # hosts it is already exhausted and wasmtime cannot start its compile threads. The
             # timeout and process-group kill below bound the job; the container's pids cgroup caps forks.
             cmd = ["prlimit", "--core=0", "--cpu=75", "--fsize=134217728",
-                   "--nofile=256", *([] if problem in {"compression", "hidden-tsp"} else ["--as=3221225472"]),
+                   "--nofile=256", *([] if problem in {"compression", "hidden-tsp", "hidden-sat"} else ["--as=3221225472"]),
                    "--", *cmd]
         child = await asyncio.create_subprocess_exec(*cmd, stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,

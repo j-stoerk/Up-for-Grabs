@@ -11,6 +11,9 @@ def run(payload):
     if payload["problem_id"] == "hidden-tsp":
         from .tsp import evaluate
         return evaluate(payload["answer"], payload["rounds"])
+    if payload["problem_id"] == "hidden-sat":
+        from .sat import evaluate
+        return evaluate(payload["answer"], payload["rounds"])
     if payload["problem_id"] in {"lean-warmup", "erdos-straus"}:
         from .lean import evaluate
         return evaluate(payload["problem_id"], payload["answer"])

@@ -42,7 +42,22 @@ def point_sets(key, partition):
     return cases
 
 
-ROUND_GENERATORS = {"compression": corpus, "hidden-tsp": point_sets}
+def formulas(key, partition):
+    rng = random.Random(hmac.digest(key, f"hidden-sat/1/{partition}".encode(), hashlib.sha256))
+    cases = []
+    for variables in range(16, 32, 2):
+        truth = [bool(rng.getrandbits(1)) for _ in range(variables)]
+        clauses = {}
+        while len(clauses) < int(variables * 4.2):
+            indices = sorted(rng.sample(range(1, variables + 1), 3))
+            clause = tuple(i if rng.getrandbits(1) else -i for i in indices)
+            if any(truth[abs(value) - 1] == (value > 0) for value in clause):
+                clauses[clause] = None
+        cases.append((variables, list(clauses)))
+    return cases
+
+
+ROUND_GENERATORS = {"compression": corpus, "hidden-tsp": point_sets, "hidden-sat": formulas}
 
 
 async def process_job(core, client):

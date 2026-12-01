@@ -1,0 +1,15 @@
+id: hidden-sat
+version: '1'
+title: Satisfy hidden 3-CNF formulas
+domain: Computing
+answer: optimize
+status: open
+tags: [SAT, boolean logic, WebAssembly]
+leak_tier: A
+verify: {checker: wasm-sat, metric: unsatisfied_clause_fraction, fuel_per_invocation: 4000000}
+solved_when: {at_most: 0}
+submission_format: {wasm: Base64-encoded WebAssembly binary with exported assign function and memory}
+public_files: [example.json, all-false.wat]
+baselines:
+  - {name: Expected random-assignment error, score: 0.125}
+credits: {curators: Up for Grabs}

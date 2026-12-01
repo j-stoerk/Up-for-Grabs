@@ -1,6 +1,6 @@
 # Catalog status
 
-The catalog contains 22 playable rounds. The published statements specify dataset provenance, verification, and score direction. The status below tracks additional work in section 8 of `PLAN.md`.
+The catalog contains 23 playable rounds. The published statements specify dataset provenance, verification, and score direction. The status below tracks additional work in section 8 of `PLAN.md`.
 
 | Planned problem | Current state |
 |---|---|
@@ -13,7 +13,7 @@ The catalog contains 22 playable rounds. The published statements specify datase
 | PDB temporal round | Choose and review a specific property and prospective split. |
 | Firm rank-size, lexical change, and citation growth | Pin licensed corpus vintages and define entity or temporal splits. City rank-size and scaling are playable. |
 | Fatigue, granular rheology, turbulence, battery life, and electromigration | Pin redistributable measurements and hold out entire test conditions, specimens, or flows. |
-| Chip placement, CPU SIMD, and SAT | Build fixed, private benchmark harnesses with independent correctness checks. TSP has a playable private-instance round. |
+| Chip placement and CPU SIMD | Build private benchmark harnesses with independent correctness checks. SAT and TSP have playable private-instance rounds. |
 | Erdős–Straus, union-closed sets, Collatz, and BB(6) | Require reviewed formal statements or a pinned certificate verifier before accepting submissions. The Erdős–Straus draft is in `verifier/challenges/`. |
 | Chromatic number of the plane | Validate unit distances exactly and verify a coloring or a certified lower-bound proof. |
 | GPU kernels | Needs an isolated GPU runner. |

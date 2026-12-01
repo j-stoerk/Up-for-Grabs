@@ -17,6 +17,7 @@ from verifier.compression import evaluate
 from verifier.lean import evaluate as check_proof
 from verifier.server import app
 from verifier.tsp import evaluate as check_tour
+from verifier.sat import evaluate as check_sat
 
 
 def codec(text=None):
@@ -68,6 +69,16 @@ def test_tsp_checks_every_visit():
     broken = source.replace("(local.get $i))\n      (local.set", "(i32.const 0))\n      (local.set")
     with pytest.raises(ValueError, match="visit each point"):
         check_tour(codec(broken), [round_, round_])
+
+
+def test_sat_scores_hidden_rounds_independently():
+    source = Path("problems/computing/hidden-sat/public/all-false.wat").read_text()
+    satisfied = [[3, [[-1, -2, -3]]]]
+    unsatisfied = [[3, [[1, 2, 3]]]]
+    result = check_sat(codec(source), [satisfied, unsatisfied])
+    assert result["score"] == 0
+    assert result["passed"] and not result["private_pass"] and not result["solved"]
+    assert check_sat(codec(source), [satisfied, satisfied])["solved"]
 
 
 def test_encrypted_restore(tmp_path, monkeypatch):

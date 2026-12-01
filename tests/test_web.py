@@ -34,6 +34,7 @@ def test_public_pages_and_performance_budget(core):
             ("/p/solar-flux", "Public observations"), ("/p/kissing-5", "D₅"),
             ("/p/logic-minimization", "majority"), ("/p/lifespan", "AnAge"),
             ("/p/cardinality", "Public training observations"), ("/p/hidden-tsp", "illustrative route"),
+            ("/p/hidden-sat", "Target 0 unsatisfied"),
         ]:
             response = client.get(path)
             assert response.status_code == 200, path

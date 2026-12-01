@@ -296,6 +296,20 @@ def certificate(spec, catalog):
     return {"svg": _svg("500 176", teaser, body), "data": {"captions": captions}, "caption": teaser}
 
 
+def clause_chart(spec, catalog):
+    example = json.loads(catalog.public_file(spec["id"], "example.json"))
+    values = [literal for clause in example["clauses"] for literal in clause]
+    body = [f'<circle class="certificate-cell{" filled" if value > 0 else ""}" '
+            f'cx="{37 + i % 3 * 38}" cy="{40 + i // 3 * 27}" r="6"/>'
+            for i, value in enumerate(values)]
+    body.extend((_text(205, 65, f"{len(example['clauses'])} clauses", "sv-big"),
+                 _text(205, 103, "Target 0 unsatisfied", "sv-target")))
+    label = "Public formula with one row per clause. Filled marks are positive literals."
+    return {"svg": _svg("500 152", label, body), "caption": label,
+            "data": {"captions": ["Each row has three literals.",
+                      "Every clause needs at least one true literal.", "Find a single assignment that satisfies them all."]}}
+
+
 def point_tour(spec, catalog):
     points = json.loads(catalog.public_file(spec["id"], "example.json"))
     placed = [(80 + x * 6, 33 + y * 3) for x, y in points]
@@ -329,10 +343,10 @@ def prediction_scatter(spec, catalog):
 
 KINDS = {"predict": series, "hadamard": matrix, "tensor_rank": tensor, "sorting_network": network,
          "ramsey": graph, "optimize": stream, "proof": proof,
-         "kissing": certificate, "majority_circuit": certificate, "wasm-tsp": point_tour}
+         "kissing": certificate, "majority_circuit": certificate, "wasm-tsp": point_tour, "wasm-sat": clause_chart}
 MODULES = {series: "series", matrix: "matrix", tensor: "tensor", network: "network",
            graph: "graph", stream: "stream", proof: "proof", certificate: "certificate",
-           prediction_scatter: "certificate", point_tour: "certificate"}
+           prediction_scatter: "certificate", point_tour: "certificate", clause_chart: "certificate"}
 
 
 def build(spec, catalog):
