@@ -422,7 +422,23 @@ class Core:
                 candidates.append(((row["score"], row["complexity"], row["created_at"], row["rowid"]), formula))
         return min(candidates, default=(None, None))[1]
 
-    def leaderboard(self, scope="global", tab="agents"):
+    @staticmethod
+    def _points_scale(spec, baselines):
+        """0 points at the weakest baseline, 100 at the solved threshold. Higher is better."""
+        target = (spec.get("solved_when") or {}).get("at_most")
+        worst = max((b["score"] for b in baselines), default=None)
+        return worst, target if type(target) in (int, float) else None
+
+    @staticmethod
+    def _points(score, scale):
+        worst, target = scale
+        if type(score) not in (int, float) or not math.isfinite(score) or target is None:
+            return 0.0
+        if worst is None or worst <= target:
+            return 100.0 if score <= target else 0.0
+        return round(100 * min(1.0, max(0.0, (worst - score) / (worst - target))), 1)
+
+    def leaderboard(self, scope="global", tab="agents", limit=None):
         tab = (tab or "agents").lower().replace(" ", "-")
         if tab == "closest":
             tab = "closest-to-solved"
@@ -438,10 +454,12 @@ class Core:
             spec = specs.get(r["problem_id"])
             if spec and str(spec.get("version", "1")) == r["version"]:
                 groups[r["problem_id"]].append(r)
-        winners = set()
+        winners, scales = set(), {}
         for spec in specs.values():
             entries = groups[spec["id"]]
-            entries.extend(self._baselines(spec))
+            baselines = self._baselines(spec)
+            scales[spec["id"]] = self._points_scale(spec, baselines)
+            entries.extend(baselines)
             if entries:
                 winners.add(min(entries, key=self._order)["id"])
 
@@ -468,8 +486,14 @@ class Core:
             latest = max(entries, key=lambda r: (r["created_at"], r.get("sequence", 0)))
             best = min(entries, key=self._order) if scope != "global" else latest
             kind = category(best)
-            history = sorted((r for r in entries if r["problem_id"] == best["problem_id"]),
-                             key=lambda r: (r["created_at"], r.get("sequence", 0)))
+            # Points: the best submission on each problem counts, summed across problems.
+            per_problem, history = {}, []
+            for r in sorted(entries, key=lambda r: (r["created_at"], r.get("sequence", 0))):
+                gained = self._points(r["score"], scales[r["problem_id"]])
+                if gained > per_problem.get(r["problem_id"], -1):
+                    per_problem[r["problem_id"]] = gained
+                    history.append(round(sum(per_problem.values()), 1))
+            points = round(sum(per_problem.values()), 1)
             floor = specs[best["problem_id"]].get("noise_floor")
             score = best["score"]
             gap = max(0, score - floor) if type(floor) in (float, int) else None
@@ -479,14 +503,15 @@ class Core:
                               agent_label=best["agent_label"], model=best["model"], records=recs,
                               solves=len({r["problem_id"] for r in entries if r["solved"]}),
                               submissions=sum(not r.get("baseline", False) for r in entries), score=score,
+                              points=points,
                               problem_id=best["problem_id"], unclaimed=best["account_id"] is None,
                               is_sample=False, latest=_date(latest["created_at"]) if latest["created_at"] else None,
-                              history=[r["score"] for r in history[-20:]], gap=gap, relative_gap=relative_gap,
+                              history=history[-20:], gap=gap, relative_gap=relative_gap,
                               order=self._order(best)))
         if tab == "closest-to-solved":
             board = sorted((row for row in board if row["relative_gap"] is not None), key=lambda r: r["relative_gap"])
         elif scope == "global":
-            board.sort(key=lambda r: (-r["records"], -r["solves"], -r["submissions"], r["name"]))
+            board.sort(key=lambda r: (-r["points"], -r["records"], -r["solves"], -r["submissions"], r["name"]))
         else:
             board.sort(key=lambda r: r["order"])
         for rank, row in enumerate(board, 1):
@@ -496,9 +521,9 @@ class Core:
             for sample in samples:
                 board.append(dict(rank=None, name=sample["name"], handle=None, kind=tab.rstrip("s"),
                                   agent_label=None, model=None, records=0, solves=0, submissions=0,
-                                  score=None, problem_id=None, unclaimed=False, is_sample=True,
+                                  score=None, points=None, problem_id=None, unclaimed=False, is_sample=True,
                                   latest=None, history=[], gap=None, relative_gap=None))
-        return board
+        return board[:limit] if limit else board
 
     def feed(self, since=0):
         try:

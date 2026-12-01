@@ -4,6 +4,7 @@
 .uv-temp
 .ufg
 .env
+secrets.txt
 .pytest_cache
 **/__pycache__
 *.egg-info

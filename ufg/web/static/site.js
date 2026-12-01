@@ -47,6 +47,18 @@
       selection.addRange(range);
     }
   });
+  // Header popovers close on an outside click or Escape.
+  document.addEventListener("click", e => {
+    for (const menu of document.querySelectorAll("details.connect-menu[open],details.mobile-menu[open]"))
+      if (!menu.contains(e.target)) menu.open = false;
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    for (const menu of document.querySelectorAll("details.connect-menu[open]")) {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    }
+  });
   const palette = document.getElementById("palette");
   const openPalette = () => {
     palette.showModal();

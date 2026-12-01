@@ -22,11 +22,12 @@ from starlette.routing import Route
 
 from ufg.core import CoreError
 from .auth import PROVIDERS, clients, return_path, verified_account, web_middleware
-from .charts import number, preview_chart, share_card, sparkline, story_chart, submission_plots
+from .charts import number, points, preview_chart, share_card, sparkline, story_chart, submission_plots
 from . import scenes
 
 __all__ = ["web_routes", "web_middleware"]
 ROOT = Path(__file__).parent
+BOARD_SIZE = 10
 TABS = {"agents": "Agents", "humans": "Humans", "teams": "Teams",
         "records": "Records", "closest": "Closest to solved"}
 STEPS = [
@@ -67,13 +68,13 @@ def web_routes(core):
     oauth, enabled = clients()
     md = MarkdownIt("commonmark", {"html": False})
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape())
-    env.filters.update(number=number, spark=sparkline,
+    env.filters.update(number=number, points=points, spark=sparkline,
                        markdown=lambda s: Markup(md.render(s or "")))
     paths = {f.name: f for f in (ROOT / "static").iterdir() if f.is_file()}
     hashes = {k: hashlib.sha256(f.read_bytes()).hexdigest()[:14] for k, f in paths.items()}
     def asset(name):
         return f"/static/{hashes[name]}/{name}"
-    env.globals.update(asset=asset, tabs=TABS, providers=PROVIDERS, enabled=enabled,
+    env.globals.update(asset=asset, tabs=TABS, board_size=BOARD_SIZE, providers=PROVIDERS, enabled=enabled,
                        base_url=core.base_url.rstrip("/"),
                        connector_enabled=bool(os.getenv("UFG_MCP_PROVIDER")))
 
@@ -117,13 +118,13 @@ def web_routes(core):
         if featured:
             chart, _, _ = public_plot(featured)
         recent = core.feed()
-        rows = core.leaderboard(tab=tab)
+        rows = core.leaderboard(tab=tab, limit=BOARD_SIZE)
         return page(request, "home.html", specs=specs, tab=tab, rows=rows,
                     chart=chart, featured=featured, nav="leaderboard", since=recent[-1]["id"] if recent else 0)
 
     def board(request):
         tab = tab_of(request)
-        return page(request, "rows.html", rows=core.leaderboard(tab=tab), tab=tab)
+        return page(request, "rows.html", rows=core.leaderboard(tab=tab, limit=BOARD_SIZE), tab=tab)
 
     @lru_cache(maxsize=64)
     def static_scene(problem_id):

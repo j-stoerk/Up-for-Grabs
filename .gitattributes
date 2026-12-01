@@ -9,3 +9,10 @@ lean-toolchain text eol=lf
 ufg/data/sources/Rotmod_LTG.zip binary
 ufg/data/sources/oni.txt -text
 problems/math/hadamard-668/public/witness.txt -text
+ufg/data/sources/aftershock-rates.csv -text
+ufg/data/sources/city-growth.csv -text
+ufg/data/sources/city-zipf.csv -text
+ufg/data/sources/lifespan.csv -text
+ufg/data/sources/metabolic-allometry.csv -text
+ufg/data/sources/solar-flux.csv -text
+ufg/data/sources/superconductivity.csv -text

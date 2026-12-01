@@ -14,6 +14,13 @@ def number(value):
     return "—"
 
 
+def points(value):
+    """Leaderboard points: whole numbers, one decimal only when it matters."""
+    if isinstance(value, (float, int)) and math.isfinite(value):
+        return f"{value:,.1f}".removesuffix(".0")
+    return "—"
+
+
 def tick(value):
     """Axis labels: three significant digits and a true minus sign, so they fit the margin."""
     return number(float(f"{value:.3g}")).replace("-", "−") if math.isfinite(value) else "—"

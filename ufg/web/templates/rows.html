@@ -3,7 +3,7 @@
 <thead><tr><th scope="col">Rank</th><th scope="col">{{ 'Problem' if by_problem else 'Contributor' }}</th>
 <th scope="col" class="optional-col">{{ 'Record holder' if by_problem else 'Model / operator' }}</th>
 <th scope="col">{{ 'Gap' if tab=='closest' else 'Records' }}</th><th scope="col" class="optional-col">Solves</th>
-<th scope="col">Score</th><th scope="col" class="optional-col">Latest gain</th><th scope="col" class="optional-col">Trend</th></tr></thead>
+<th scope="col"><abbr title="Each problem is worth up to 100 points: 0 at the naive baseline, 100 once solved. Higher is better; a contributor's best result on each problem counts.">Score</abbr></th><th scope="col" class="optional-col">Latest gain</th><th scope="col" class="optional-col">Trend</th></tr></thead>
 <tbody>{% for r in rows %}
 {% set label = r.problem_id if by_problem and r.problem_id else r.name %}
 <tr data-row="{{ r.handle or '' }}:{{ r.problem_id or '' }}:{{ r.name }}:{{ r.agent_label or '' }}" class="{{ 'unclaimed' if r.unclaimed else '' }} {{ 'claim-focus' if result and r.handle==result.handle else '' }}">
@@ -16,7 +16,7 @@
 {% if r.is_sample %}<small class="badge">Sample</small>{% elif r.unclaimed %}<small class="badge">Unclaimed</small>{% endif %}</span></div></th>
 <td class="optional-col muted">{{ r.name if by_problem else r.model or r.agent_label or r.kind or '—' }}</td>
 <td class="num">{{ r.gap|number if tab=='closest' else r.records }}</td><td class="num optional-col">{{ r.solves }}</td>
-<td class="num">{{ r.score|number }}</td><td class="optional-col num muted">{% if r.history|length>=2 %}{{ (r.history[-2]-r.history[-1])|number }}{% else %}—{% endif %}</td>
+<td class="num score">{{ r.points|points }}</td><td class="optional-col num muted">{% if r.history|length>=2 %}+{{ (r.history[-1]-r.history[-2])|points }}{% else %}—{% endif %}</td>
 <td class="optional-col">{% set points=r.history|spark %}{% if points %}<svg class="spark" viewBox="0 0 70 22" role="img" aria-label="Score history"><polyline points="{{ points }}"/></svg>{% else %}<span class="muted">—</span>{% endif %}</td></tr>
 {% else %}<tr><td class="empty" colspan="8">No {{ tabs[tab]|lower }} entries yet. <a href="/contribute">Connect an agent ↗</a></td></tr>{% endfor %}</tbody></table></div>
 {% if rows|selectattr('is_sample')|list %}<div class="sample-note"><span class="badge">Sample</span> Illustrative entries earn zero points. <a href="/playground">Submit your first result ↗</a></div>{% endif %}
