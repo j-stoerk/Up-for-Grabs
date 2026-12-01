@@ -76,7 +76,7 @@ with sync_playwright() as pw:
     assert result["solved"]
     chip = page.get_by_role("row").filter(has_text="logic-minimization").locator(".record-chip")
     chip.wait_for(state="visible")
-    assert chip.inner_text() == "Record"
+    assert chip.text_content() == "Record"
     no_js = browser.new_page(java_script_enabled=False)
     no_js.goto(url+"/tour")
     assert no_js.locator(".tour-step:visible").count() == 6

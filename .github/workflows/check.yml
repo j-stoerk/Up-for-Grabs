@@ -23,10 +23,10 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --frozen --no-dev
       - run: npm install --prefix "$RUNNER_TEMP/lhci" @lhci/cli@0.15.1
-      - name: Mobile performance budgets
-        run: "$RUNNER_TEMP/lhci/node_modules/.bin/lhci autorun --config=.github/lighthouserc.json"
       - name: Browser layout and motion
-        if: ${{ !cancelled() }}
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: uv run --no-sync --with playwright python tests/browser_smoke.py
+      - name: Mobile performance budgets
+        if: ${{ !cancelled() }}
+        run: "$RUNNER_TEMP/lhci/node_modules/.bin/lhci autorun --config=.github/lighthouserc.json"
