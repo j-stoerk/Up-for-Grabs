@@ -6,10 +6,12 @@
   <p class="id-line">{{ spec.id }}@{{ spec.version }} · {{ spec.answer }} · Leakage tier {{ spec.leak_tier }}</p>
 </header>
 <div class="columns"><article class="reading">
-  {% if chart %}<figure class="figure"><div data-scene="story">{{ chart_plot(chart) }}</div>
-  <figcaption>Public measurements{% if chart.log_axes %} on log₁₀ axes{% endif %} · {{ spec.variables[0] }} versus {{ spec.target }}</figcaption>
-  <ul class="chart-legend"><li><i class="swatch law"></i> Best law</li>{% if chart.theory %}<li><i class="swatch theory"></i> Newtonian prediction</li>{% endif %}{% if chart.model %}<li><i class="swatch model"></i> Gradient boosting (training fit)</li>{% endif %}{% if chart.band %}<li><i class="swatch band"></i> Measurement uncertainty</li>{% endif %}</ul>
-  <code>{{ formula }}</code></figure>{% endif %}
+  {% if chart %}<figure class="figure"><div class="stage" data-scene="story" data-module="{{ asset('scene-law.js') }}">{{ chart_plot(chart) }}<script type="application/json" class="scene-data">{{ law_scene }}</script></div>
+  <figcaption>Public measurements{% if chart.log_axes %} on log₁₀ axes{% endif %} · {{ (spec.story or {}).x or spec.variables[0] }} versus {{ spec.target }}{% if chart.dots %} · predictions shown per measurement{% endif %}</figcaption>
+  <ul class="chart-legend"><li><i class="swatch law"></i> Best law</li>{% if chart.theory %}<li><i class="swatch theory"></i> {{ spec.story.theory_name }}</li>{% endif %}{% if chart.model %}<li><i class="swatch model"></i> Gradient boosting (training fit)</li>{% endif %}{% if chart.band %}<li><i class="swatch band"></i> Measurement uncertainty</li>{% endif %}</ul>
+  <code>{{ formula }}</code></figure>
+  {% elif scene %}<figure class="figure"><div class="stage" data-scene="{{ scene.module }}" data-module="{{ asset('scene-' ~ scene.module ~ '.js') }}">{{ scene.svg }}<script type="application/json" class="scene-data">{{ scene.json }}</script></div>
+  <figcaption>{{ scene.caption }}</figcaption></figure>{% endif %}
   <section class="prose">{{ spec.statement|markdown }}</section>
   <section><h2>Verification</h2><dl class="facts">{% for k,v in spec.verify.items() %}<div><dt>{{ k|replace('_',' ') }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
   {% if spec.solved_when %}<p>Solution threshold</p><pre>{{ spec.solved_when|tojson(indent=2) }}</pre>{% endif %}

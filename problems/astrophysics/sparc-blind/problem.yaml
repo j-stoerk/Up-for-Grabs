@@ -13,6 +13,7 @@ solved_when: {at_most: 0.1}
 leak_tier: B
 freeze_date: '2026-12-01'
 submission_format: {formula: 'sqrt(x)'}
+story: {log_axes: true}
 data:
   adapter: sparc_rotmod
   source: Rotmod_LTG.zip

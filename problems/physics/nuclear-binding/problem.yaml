@@ -1,0 +1,36 @@
+id: nuclear-binding
+version: '1'
+title: Nuclear binding energies
+domain: Nuclear physics
+answer: law
+status: open
+tags: [nuclei, mass models, liquid drop, AME2020]
+summary: Predict how tightly each measured nucleus is bound from its mass number and proton number.
+variables: [A, Z]
+target: BA
+units: {A: mass number, Z: proton number, BA: MeV per nucleon}
+verify: {metric: rmse, complexity_cap: 64, direction: minimize}
+solved_when: {at_most: 0.02}
+leak_tier: B
+freeze_date: '2026-12-01'
+submission_format: {formula: '15.75 - 17.8/A**(1/3) - 23.7*(A - 2*Z)**2/A**2'}
+story:
+  theory: '15.75 - 17.8/A**(1/3) - 0.711*Z*(Z - 1)/A**(4/3) - 23.7*(A - 2*Z)**2/A**2'
+  theory_name: Liquid drop without pairing
+data:
+  adapter: ame_mass
+  source: ame2020_mass.txt
+  url: https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt
+  doi: 10.1088/1674-1137/abddaf
+  sha256: e8599c6d7f724fac91934e59f1b9de8fb8f63e820f4b39456b790665ed2a3307
+  license: CC-BY-3.0
+  min_mass_number: 16
+  split: ame2020-elements-v1
+baselines:
+  - name: Semi-empirical mass formula
+    formula: '15.75 - 17.8/A**(1/3) - 0.711*Z*(Z - 1)/A**(4/3) - 23.7*(A - 2*Z)**2/A**2 + 11.18*(cos(3.14159265*Z) + cos(3.14159265*(A - Z)))/(2*A**1.5)'
+credits:
+  data_contributors: [Meng Wang, W. J. Huang, F. G. Kondev, Georges Audi, Sarah Naimi]
+references:
+  - https://doi.org/10.1088/1674-1137/abddaf
+  - https://doi.org/10.1088/1674-1137/abddb0

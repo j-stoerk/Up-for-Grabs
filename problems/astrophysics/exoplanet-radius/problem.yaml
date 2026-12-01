@@ -1,0 +1,41 @@
+id: exoplanet-radius
+version: '1'
+title: Exoplanet mass–radius relation
+domain: Astrophysics
+answer: law
+status: open
+tags: [exoplanets, planet structure, hot Jupiters, NASA Exoplanet Archive]
+summary: Predict a planet's radius from its mass and the starlight it receives.
+variables: [mass, flux]
+target: radius
+units: {mass: Earth masses, flux: Earth insolation, radius: Earth radii}
+verify: {metric: log_rmse, complexity_cap: 80, direction: minimize}
+solved_when: {at_most: 0.07}
+leak_tier: B
+freeze_date: '2026-12-01'
+submission_format: {formula: 'mass**0.5'}
+story:
+  log_axes: true
+  theory: '1.008*mass**0.279'
+  theory_name: Rocky-planet power law
+data:
+  adapter: csv
+  source: exoplanets_2026-12-01.csv
+  url: https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+pl_name,hostname,disc_year,pl_bmasse,pl_bmasseerr1,pl_bmasseerr2,pl_rade,pl_radeerr1,pl_radeerr2,pl_insol+from+pscomppars
+  doi: 10.26133/NEA13
+  sha256: 7066dda393b842727e8f68eb7ec01d21e42f01729a03aa0358f4a8098c59a563
+  license: NASA Exoplanet Archive (public; acknowledgment requested)
+  columns: {mass: pl_bmasse, radius: pl_rade, flux: pl_insol}
+  sigma_dex: [pl_rade, pl_radeerr1, pl_radeerr2]
+  bounds: {mass: [0.1, 4000], flux: [0.001, 100000]}
+  id_column: pl_name
+  group_column: hostname
+  split: exoplanet-hosts-v1
+baselines:
+  - name: Chen & Kipping (2017) three-regime relation
+    formula: '((1.008*mass**0.279 + 0.808*mass**0.589 + abs(1.008*mass**0.279 - 0.808*mass**0.589))/2 + 14.29*(mass/131.6)**(-0.044) - abs((1.008*mass**0.279 + 0.808*mass**0.589 + abs(1.008*mass**0.279 - 0.808*mass**0.589))/2 - 14.29*(mass/131.6)**(-0.044)))/2'
+credits:
+  data_contributors: [NASA Exoplanet Archive]
+references:
+  - https://doi.org/10.3847/1538-4357/834/1/17
+  - https://doi.org/10.26133/NEA13

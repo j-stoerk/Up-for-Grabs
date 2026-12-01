@@ -6,6 +6,7 @@ import inspect
 import json
 import os
 import secrets
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode
 
@@ -22,6 +23,7 @@ from starlette.routing import Route
 from ufg.core import CoreError
 from .auth import PROVIDERS, clients, return_path, verified_account, web_middleware
 from .charts import number, preview_chart, share_card, sparkline, story_chart, submission_plots
+from . import scenes
 
 __all__ = ["web_routes", "web_middleware"]
 ROOT = Path(__file__).parent
@@ -35,6 +37,10 @@ STEPS = [
     ("Set a record.", "Track how much each verified submission improves the score.", "View records", "/?tab=records"),
     ("Name the people.", "Claim your session to put your name beside your work. The problem also credits its sources and reviewers.", "Read the credits", "/p/sparc#credits"),
 ]
+
+
+def chart_options(spec):
+    return {"log_axes": bool(spec.get("story", {}).get("log_axes")), "dots": len(spec.get("variables", [])) > 1}
 
 
 async def form_fields(request, check=True):
@@ -99,7 +105,7 @@ def web_routes(core):
         if not expr:
             return {}, None, ""
         preview = core.catalog.preview(spec["id"], expr)
-        chart = preview_chart(preview, log_axes=spec["id"] == "sparc")
+        chart = preview_chart(preview, **chart_options(spec))
         return chart, preview.get("score"), expr
 
     def home(request):
@@ -119,6 +125,10 @@ def web_routes(core):
         tab = tab_of(request)
         return page(request, "rows.html", rows=core.leaderboard(tab=tab), tab=tab)
 
+    @lru_cache(maxsize=64)
+    def static_scene(problem_id):
+        return scenes.build(core.problem(problem_id), core.catalog)
+
     def problem(request):
         spec = core.problem(request.path_params["id"])
         subs = core.submissions(spec["id"])
@@ -128,7 +138,7 @@ def web_routes(core):
             expr = core.best_law(spec["id"])
             if expr:
                 try:
-                    chart = story_chart(core.catalog.story(spec["id"], expr), log_axes=spec["id"] == "sparc")
+                    chart = story_chart(core.catalog.story(spec["id"], expr), **chart_options(spec))
                 except ValueError:
                     # A hidden-scoring formula can be undefined for a public input.
                     chart, _, expr = public_plot(spec)
@@ -137,7 +147,11 @@ def web_routes(core):
         score = record.get("score")
         floor = spec.get("noise_floor")
         gap = max(0, score - floor) if score is not None and isinstance(floor, (int, float)) else None
+        scene = static_scene(spec["id"]) if spec["answer"] != "law" else None
+        law_scene = Markup(json.dumps({"theory": spec.get("story", {}).get("theory_name"),
+                                       "dots": bool(chart.get("dots"))}).replace("<", "\u003c"))
         return page(request, "problem.html", spec=spec, subs=subs, chart=chart, formula=expr,
+                    scene=scene, law_scene=law_scene,
                     trend=trend, pareto=pareto, score=score, gap=gap, nav="catalog",
                     title=spec["title"], og=f"/og/{spec['id']}.png")
 

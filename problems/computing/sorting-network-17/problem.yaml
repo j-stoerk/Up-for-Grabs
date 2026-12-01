@@ -1,0 +1,20 @@
+id: sorting-network-17
+version: '1'
+title: Sorting 17 inputs with fewer comparators
+domain: Computing
+answer: construct
+status: open
+tags: [sorting networks, comparators, exact certificate, combinatorial search]
+summary: Find a comparator network that sorts any 17 inputs using fewer than 71 compare-exchange steps.
+verify: {checker: sorting_network, inputs: 17, direction: minimize}
+solved_when: {at_most: 70}
+leak_tier: N/A
+freeze_date: '2026-12-01'
+public_files: [record-71.json]
+submission_format: {comparators: ['[i, j] with 0 <= i < j < 17, applied in order']}
+baselines: [{name: Valsalam & Miikkulainen (2013), score: 71}]
+credits:
+  construction: [Vinod K. Valsalam, Risto Miikkulainen, Bert Dobbelaere]
+references:
+  - https://jmlr.org/papers/v14/valsalam13a.html
+  - https://bertdobbelaere.github.io/sorting_networks_extended.html

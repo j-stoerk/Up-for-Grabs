@@ -14,6 +14,11 @@ def number(value):
     return "—"
 
 
+def tick(value):
+    """Axis labels: three significant digits and a true minus sign, so they fit the margin."""
+    return number(float(f"{value:.3g}")).replace("-", "−") if math.isfinite(value) else "—"
+
+
 def scale(values, start, end):
     lo, hi = min(values), max(values)
     if hi == lo:
@@ -21,7 +26,7 @@ def scale(values, start, end):
     return [round(start + (v - lo) / (hi - lo) * (end - start), 2) for v in values]
 
 
-def preview_chart(preview, log_axes=False):
+def preview_chart(preview, log_axes=False, dots=False):
     raw = [(r["x"], r["observed"], r["predicted"]) for r in preview.get("points", [])]
     rows = sorted(r for r in raw if all(math.isfinite(v) for v in r)
                   and (not log_axes or min(r) > 0))
@@ -34,16 +39,19 @@ def preview_chart(preview, log_axes=False):
     height = scale(ys + ps, 165, 12)
     observed, pred = height[:len(x)], height[len(x):]
     return {
-        "points": list(zip(x, observed)),
-        "curve": " ".join(f"{a},{b}" for a, b in zip(x, pred)),
-        "xmin": number(min(xs)), "xmax": number(max(xs)),
-        "ymin": number(min(ys + ps)), "ymax": number(max(ys + ps)),
+        "points": list(zip(x, observed)), "dots": dots,
+        "curve": list(zip(x, pred)) if dots else " ".join(f"{a},{b}" for a, b in zip(x, pred)),
+        "xmin": tick(min(xs)), "xmax": tick(max(xs)),
+        "ymin": tick(min(ys + ps)), "ymax": tick(max(ys + ps)),
         "log_axes": log_axes,
     }
 
 
-def story_chart(preview, log_axes=False):
-    """Put all public curves and the reported measurement band on the same axes."""
+def story_chart(preview, log_axes=False, dots=False):
+    """Put all public curves and the reported measurement band on the same axes.
+
+    With several input variables a prediction is not a function of the plotted axis,
+    so predictions are returned as points instead of polylines."""
     series = []
     for row in preview.get("points", []):
         x, y, prediction = row["x"], row["observed"], row["predicted"]
@@ -70,10 +78,10 @@ def story_chart(preview, log_axes=False):
     def curve(index):
         return [(x, coord(row[index], ymin, ymax, 165, 12)) for x,row in zip(xs,series) if row[index] is not None]
     def pairs(points):
-        return " ".join(f"{x},{y}" for x,y in points)
+        return points if dots else " ".join(f"{x},{y}" for x,y in points)
     return {"points": curve(1), "curve": pairs(curve(2)), "model": pairs(curve(3)),
-            "theory": pairs(curve(4)), "band": pairs(curve(6)+curve(5)[::-1]) if log_axes else "",
-            "xmin":number(xmin), "xmax":number(xmax), "ymin":number(ymin), "ymax":number(ymax),
+            "theory": pairs(curve(4)), "dots": dots, "band": " ".join(f"{x},{y}" for x, y in curve(6) + curve(5)[::-1]) if log_axes and not dots else "",
+            "xmin":tick(xmin), "xmax":tick(xmax), "ymin":tick(ymin), "ymax":tick(ymax),
             "log_axes":log_axes}
 
 

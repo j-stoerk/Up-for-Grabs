@@ -9,7 +9,7 @@ import numpy as np
 import yaml
 
 from .data.recipes import csv_resource, materialize, split_key
-from .verify.construct import hadamard, tensor_rank
+from .verify.construct import hadamard, ramsey, sorting_network, tensor_rank
 from .verify.law import parse_formula, score_metric
 from .verify.predict import prediction_scores
 
@@ -20,7 +20,15 @@ _PUBLIC_FIELDS = {
     "id", "version", "title", "domain", "answer", "status", "tags", "leak_tier",
     "variables", "target", "units", "verify", "solved_when", "credits", "freeze_date",
     "submission_format", "noise_floor", "public_files", "references", "statement",
-    "summary", "baselines",
+    "summary", "baselines", "story",
+}
+
+
+CHECKS = {
+    "hadamard": ["shape", "entries are ±1", "every row pair orthogonal"],
+    "tensor_rank": ["shape", "integer coefficients", "exact identity"],
+    "sorting_network": ["comparator ranges", "all 2^n zero-one inputs sorted"],
+    "ramsey": ["simple graph", "five-cliques and independent sets counted exactly"],
 }
 
 
@@ -168,7 +176,8 @@ class Catalog:
         expr = parse_formula(formula, spec["variables"], spec["verify"]["complexity_cap"])
         rows = self._round(slug)["public"]
         score, predictions = _eval(spec, rows, expr)
-        xvar = spec["variables"][0]
+        story_spec = spec.get("story", {})
+        xvar = story_spec.get("x", spec["variables"][0])
         order = sorted(range(len(rows)), key=lambda i: rows[i][xvar])
         selected = np.linspace(0, len(order)-1, min(80, len(rows)), dtype=int)
         indices = [order[j] for j in selected]
@@ -180,8 +189,11 @@ class Catalog:
                 point["black_box"] = float(black_box)
                 if "sigma_dex" in row:
                     point["sigma_dex"] = row["sigma_dex"]
-                if slug == "sparc":
-                    point["theory"] = row["gbar"]
+            if theory := story_spec.get("theory"):
+                curve = parse_formula(theory, spec["variables"], 128)
+                values = curve.evaluate({x: np.array([r[x] for r in sample]) for x in spec["variables"]}, len(sample))
+                for point, value in zip(points, values, strict=True):
+                    point["theory"] = float(value)
         return {"points": points, "score": score, "complexity": expr.complexity}
 
     def story(self, problem_id, formula=None):
@@ -202,12 +214,16 @@ class Catalog:
                 score = hadamard(answer, settings["order"])
             elif settings["checker"] == "tensor_rank":
                 score = tensor_rank(answer, settings["dimension"])
+            elif settings["checker"] == "sorting_network":
+                score = sorting_network(answer, settings["inputs"])
+            elif settings["checker"] == "ramsey":
+                score = ramsey(answer, settings["vertices"], settings["clique"])
             else:
                 raise ValueError("Unknown certificate checker.")
             passes = score <= spec["solved_when"]["at_most"]
             return {"score": score, "complexity": 0, "passed": True, "private_pass": passes,
                     "solved": passes and spec["status"] != "explained",
-                    "checks": ["shape", "integer coefficients", "exact identity"]}
+                    "checks": CHECKS[settings["checker"]]}
         if kind not in ("law", "predict"):
             raise ValueError("This answer type requires the isolated verifier.")
         data = self._round(slug)

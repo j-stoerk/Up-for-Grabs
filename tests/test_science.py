@@ -8,7 +8,7 @@ import pytest
 
 from ufg.catalog import Catalog
 from ufg.data.recipes import load_rows, split_groups
-from ufg.verify.construct import hadamard, tensor_rank
+from ufg.verify.construct import hadamard, ramsey, sorting_network, tensor_rank
 from ufg.verify.law import parse_formula, score_metric
 
 
@@ -123,6 +123,50 @@ def test_strassen_and_laderman(catalog):
     witness["terms"][0][0][0] += 1
     with pytest.raises(ValueError, match="identity"):
         catalog.verify("matmul-rank", witness)
+
+
+def test_sorting_network_record_and_corruption(catalog):
+    record = json.loads(catalog.public_file("sorting-network-17", "record-71.json"))
+    assert catalog.verify("sorting-network-17", {"comparators": record["comparators"]})["score"] == 71
+    with pytest.raises(ValueError, match="unsorted"):
+        catalog.verify("sorting-network-17", {"comparators": record["comparators"][:-1]})
+    # Odd-even transposition sort on 5 wires: 10 comparators in 5 rounds.
+    bubble = [[i, i + 1] for r in range(5) for i in range(r % 2, 4, 2)]
+    assert sorting_network({"comparators": bubble}, 5) == len(bubble)
+    for bad in ([[1, 1]], [[2, 1]], [[0, 17]], [[0, True]]):
+        with pytest.raises(ValueError):
+            sorting_network({"comparators": bad}, 17)
+
+
+def test_ramsey_counts_match_brute_force_and_published_graphs(catalog):
+    import itertools
+    import random
+    rng = random.Random(3)
+    n = 15
+    rows = [[0] * n for _ in range(n)]
+    for i, j in itertools.combinations(range(n), 2):
+        rows[i][j] = rows[j][i] = rng.randint(0, 1)
+    brute = sum(len({rows[a][b] for a, b in itertools.combinations(s, 2)}) == 1
+                for s in itertools.combinations(range(n), 4))
+    assert ramsey({"adjacency": ["".join(map(str, r)) for r in rows]}, n, 4) == brute
+    first = catalog.public_file("ramsey-r55", "r55_42some.g6").split()[0]
+    assert ramsey({"graph6": first}, 42, 5) == 0
+    baseline = catalog.public_file("ramsey-r55", "k43-baseline.txt").split()
+    assert catalog.verify("ramsey-r55", {"adjacency": baseline})["score"] == 15
+    with pytest.raises(ValueError):
+        catalog.verify("ramsey-r55", {"graph6": first})  # 42 vertices, not 43
+    asym = [r[:1] + ("1" if r[1] == "0" else "0") + r[2:] if i == 0 else r for i, r in enumerate(baseline)]
+    with pytest.raises(ValueError, match="symmetric"):
+        ramsey({"adjacency": asym}, 43, 5)
+
+
+def test_new_law_baselines_reproduce(catalog):
+    for pid in ("nuclear-binding", "exoplanet-radius"):
+        spec = catalog.problem(pid)
+        named = next(b for b in spec["baselines"] if "formula" in b)
+        result = catalog.verify(pid, {"formula": named["formula"]})
+        assert result["score"] == named["score"] and not result["solved"]
+        assert "theory" in catalog.story(pid)["points"][0]
 
 
 def test_hadamard_428():

@@ -106,3 +106,23 @@ blockquote{border-left:2px solid var(--line);padding-left:1rem;margin-left:0}cit
 .theory-curve,.model-curve{fill:none;stroke:var(--soft);stroke-width:1.55}.theory-curve{stroke-dasharray:5 3}.model-curve{stroke:var(--ink);opacity:.45}.noise-band{fill:var(--soft);opacity:.12}
 .chart-legend{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:.45rem 1rem;margin:.5rem 0;font-size:.67rem;color:var(--soft)}.swatch{display:inline-block;width:12px;vertical-align:middle;border-bottom:2px solid var(--soft);margin-right:.15rem}.swatch.law{border-color:var(--red)}.swatch.theory{border-bottom-style:dashed}.swatch.model{opacity:.6}.swatch.band{border-bottom:5px solid var(--line)}
 @media(max-width:630px){.mobile-menu{display:block;position:relative;font-size:.81rem}.mobile-menu summary{cursor:pointer}.mobile-menu[open] nav{display:grid;position:absolute;z-index:3;top:2rem;right:0;min-width:9rem;padding:.85rem;background:var(--card);border:1px solid var(--line);border-radius:3px}}
+/* Scenes: a static SVG end frame (every tier) under a tier-2 canvas film that ends on it. */
+.scene-svg{width:100%;height:auto;display:block}.data-chart{overflow:visible}
+.scene-svg text{font-family:var(--mono);font-size:10px;fill:var(--soft)}
+.scene-svg .sv-label{font-size:9px;font-weight:500}.scene-svg .sv-big{font-size:26px;font-weight:600;fill:var(--ink)}.scene-svg .sv-huge{font-size:64px;font-weight:600;fill:var(--ink)}
+.scene-svg .sv-ok{font-size:12px;font-weight:600;fill:var(--green)}.scene-svg .sv-struck{font-size:14px;text-decoration:line-through}
+.scene-svg .sv-target{font-size:11px;font-weight:600;fill:var(--red)}.scene-svg .sv-code,.scene-svg .sv-check{font-size:12px;fill:var(--ink)}.scene-svg .sv-code{white-space:pre}.scene-svg .sv-bad-label{font-weight:600;fill:var(--red)}
+.sv-zero{stroke:var(--soft);opacity:.5}.sv-warm{fill:var(--red);opacity:.16}.sv-cool{fill:var(--soft);opacity:.2}
+.sv-series{fill:none;stroke:var(--ink);stroke-width:1.2;stroke-linejoin:round}.sv-vault{fill:var(--card);stroke:var(--soft)}.sv-hatch{fill:none;stroke:var(--soft);opacity:.35}
+.sv-frame{fill:none;stroke:var(--line)}.sv-cells{fill:none;stroke:var(--ink)}.sv-pos{fill:var(--ink)}.sv-neg{fill:none;stroke:var(--ink)}
+.sv-wire{stroke:var(--line);fill:none}.sv-comparator{stroke:var(--ink);stroke-width:1.3;stroke-linecap:round}.sv-joint,.sv-vertex{fill:var(--ink)}
+.sv-edge-a,.sv-edge-b{fill:none;stroke-width:.5}.sv-edge-a{stroke:var(--ink);opacity:.32}.sv-edge-b{stroke:var(--line);opacity:.9}.sv-bad{fill:none;stroke:var(--red);stroke-width:1.4;stroke-linecap:round}
+.sv-byte{fill:var(--ink)}.sv-bar{fill:var(--soft);opacity:.45}.sv-slot{fill:none;stroke:var(--soft);stroke-dasharray:3 2}.sv-goal{stroke:var(--red);stroke-width:1.2;stroke-dasharray:3 3}
+.model-dot{fill:var(--ink);opacity:.45}.theory-dot{fill:none;stroke:var(--soft);stroke-width:1.55;opacity:.9}.law-dot{fill:var(--red)}
+.stage canvas{transition:opacity .7s var(--ease)}.stage:not(.playing) canvas{opacity:0}.stage.playing canvas{transition:none}
+.stage.playing .scene-svg,.stage.playing .data-chart>:not(.grid-line,.tick){visibility:hidden}
+.scene-caption{position:absolute;left:0;right:0;top:100%;margin:.5rem 0 0;padding-bottom:.2rem;background:var(--card);font-size:.84rem;opacity:0;transition:opacity .14s}.scene-caption.on{opacity:1}
+.figure:has(.stage.playing)>figcaption{visibility:hidden}
+.scene-replay{position:absolute;top:-.4rem;right:-.4rem;padding:.2rem .5rem;font:.7rem var(--mono);color:var(--soft);background:var(--card);border:1px solid var(--line);border-radius:4px}.scene-replay:hover{color:var(--ink)}
+.scene-replay{opacity:0;transition:opacity .2s}.stage:hover .scene-replay,.scene-replay:focus-visible{opacity:1}
+@media(max-width:630px){.js .head-actions .key{display:none!important}.head-actions a,.mobile-menu summary{white-space:nowrap}}

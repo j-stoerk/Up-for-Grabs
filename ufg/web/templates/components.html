@@ -5,10 +5,12 @@
 <svg class="data-chart" role="img" aria-label="Public measurements and formula curve{% if chart.log_axes %} on logarithmic axes{% endif %}" viewBox="0 0 500 190">
   <path class="grid-line" d="M36 12V165H488 M36 50H488 M36 89H488 M36 127H488 M149 12V165 M262 12V165 M375 12V165 M488 12V165"/>
   {% if chart.band %}<polygon class="noise-band" points="{{ chart.band }}"/>{% endif %}
+  {% if chart.dots %}{% for x,y in chart.model or [] %}<circle class="model-dot" cx="{{ x }}" cy="{{ y }}" r="2.4"/>{% endfor %}
+  {% for x,y in chart.theory or [] %}<circle class="theory-dot" cx="{{ x }}" cy="{{ y }}" r="2.2"/>{% endfor %}{% else %}
   {% if chart.model %}<polyline class="model-curve" points="{{ chart.model }}"/>{% endif %}
-  {% if chart.theory %}<polyline class="theory-curve" points="{{ chart.theory }}"/>{% endif %}
+  {% if chart.theory %}<polyline class="theory-curve" points="{{ chart.theory }}"/>{% endif %}{% endif %}
   {% for x,y in chart.points %}<circle class="observation" cx="{{ x }}" cy="{{ y }}" r="2.3"/>{% endfor %}
-  <polyline class="law-line" points="{{ chart.curve }}"/>
+  {% if chart.dots %}{% for x,y in chart.curve %}<circle class="law-dot" cx="{{ x }}" cy="{{ y }}" r="2"/>{% endfor %}{% else %}<polyline class="law-line" points="{{ chart.curve }}"/>{% endif %}
   <g class="tick"><text x="34" y="183">{{ chart.xmin }}</text><text x="488" y="183" text-anchor="end">{{ chart.xmax }}</text><text x="30" y="18" text-anchor="end">{{ chart.ymax }}</text><text x="30" y="166" text-anchor="end">{{ chart.ymin }}</text></g>
 </svg>
 {% endmacro %}

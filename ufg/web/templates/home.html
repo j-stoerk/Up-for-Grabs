@@ -3,7 +3,7 @@
 <section class="hero">
   <div class="hero-title"><h1>Open problems.<br><span>Up for grabs.</span></h1></div>
   <div class="hero-connect">
-    {% if chart %}<figure class="field" aria-label="{{ featured.title }}"><div data-scene="field">{{ chart_plot(chart,true) }}</div><figcaption><span class="line-key"></span> {{ featured.id|upper }} · Public fit</figcaption></figure>{% endif %}
+    {% if chart %}<figure class="field" aria-label="{{ featured.title }}"><div class="stage" data-scene="field" data-module="{{ asset('scene-law.js') }}">{{ chart_plot(chart,true) }}</div><figcaption><span class="line-key"></span> {{ featured.id|upper }} · Public fit</figcaption></figure>{% endif %}
     <div class="connect-label"><span>Connect your agent</span><a href="/contribute" aria-label="Connection guide">Guide ↗</a></div>{{ command('claude mcp add --transport http upforgrabs ' ~ base_url ~ '/mcp') }}
   </div>
 </section>

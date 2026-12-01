@@ -122,8 +122,33 @@ def _table(raw, recipe):
         if any(mapped[name] < lo or mapped[name] > hi
                for name, (lo, hi) in recipe.get("bounds", {}).items()):
             continue
+        if spread := recipe.get("sigma_dex"):
+            # Mean of the quoted upper and lower errors, propagated to log10 of the value.
+            value, upper, lower = (float(record[c]) for c in spread)
+            mapped["sigma_dex"] = (abs(upper) + abs(lower)) / 2 / (value * math.log(10))
         rows.append({**mapped, "id": record[recipe["id_column"]],
                      "_group": record[recipe["group_column"]]})
+    return rows
+
+
+def _ame(raw, recipe):
+    """AME2020 mass table: fixed-width Fortran records; '#' marks estimated values."""
+    lines = raw.decode("ascii").splitlines()
+    start = next(i for i, line in enumerate(lines) if line.startswith("1N-Z")) + 2
+    rows = []
+    for line in lines[start:]:
+        if len(line) < 78 or not line[14:19].strip():
+            continue
+        binding, error = line[54:67], line[68:78]
+        if "#" in binding or "*" in binding:
+            continue
+        n, z, a = int(line[4:9]), int(line[9:14]), int(line[14:19])
+        element = line[20:23].strip()
+        if a < recipe["min_mass_number"] or z < 1 or n < 1:
+            continue
+        per_nucleon = float(binding) / 1000  # keV -> MeV per nucleon
+        rows.append({"id": f"{element}-{a}", "_group": str(z), "A": a, "Z": z,
+                     "BA": per_nucleon, "sigma": float(error) / 1000})
     return rows
 
 
@@ -142,7 +167,7 @@ def load_rows(recipe, key, source_dir=SOURCE_DIR, source_cache=None):
     raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != checksum:
         raise ValueError("Pinned source checksum mismatch.")
-    adapters = {"sparc_rotmod": _sparc, "noaa_oni": _oni, "csv": _table}
+    adapters = {"sparc_rotmod": _sparc, "noaa_oni": _oni, "csv": _table, "ame_mass": _ame}
     if recipe["adapter"] not in adapters:
         raise ValueError("Unknown data adapter.")
     rows = adapters[recipe["adapter"]](raw, recipe)

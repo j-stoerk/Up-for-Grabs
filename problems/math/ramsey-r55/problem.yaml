@@ -1,0 +1,20 @@
+id: ramsey-r55
+version: '1'
+title: Ramsey number R(5,5)
+domain: Mathematics
+answer: construct
+status: open
+tags: [Ramsey theory, graph coloring, exact certificate, combinatorics]
+summary: Color the edges of a 43-vertex complete graph in two colors with as few single-color five-cliques as possible.
+verify: {checker: ramsey, vertices: 43, clique: 5, direction: minimize}
+solved_when: {at_most: 0}
+leak_tier: N/A
+freeze_date: '2026-12-01'
+public_files: [r55_42some.g6, k43-baseline.txt]
+submission_format: {graph6: '<graph6 string for 43 vertices>', adjacency: '<or 43 rows of 43 zeros and ones>'}
+baselines: [{name: Published 42-vertex graph plus one searched vertex, score: 15}]
+credits:
+  construction: [Geoffrey Exoo, Brendan McKay, Stanisław Radziszowski]
+references:
+  - https://users.cecs.anu.edu.au/~bdm/data/ramsey.html
+  - https://doi.org/10.37236/21
