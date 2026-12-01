@@ -1,0 +1,20 @@
+id: matmul-rank
+version: '1'
+title: Matrix multiplication in 23 products
+domain: Computing
+answer: construct
+status: explained
+tags: [tensor rank, integer coefficients, algorithms]
+summary: Certify an exact bilinear algorithm for multiplying two three-by-three matrices.
+verify: {checker: tensor_rank, dimension: 3, direction: minimize}
+solved_when: {at_most: 23}
+leak_tier: N/A
+freeze_date: '2026-12-01'
+public_files: [laderman.json]
+submission_format: {terms: ['[u,v,w] where each vector has 9 integer coefficients']}
+baselines: [{name: Laderman, score: 23}, {name: Schoolbook multiplication, score: 27}]
+credits:
+  construction: [Julian D. Laderman]
+references:
+  - https://doi.org/10.1090/S0002-9904-1976-13988-2
+  - https://arxiv.org/abs/2610.11823

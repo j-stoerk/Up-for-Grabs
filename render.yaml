@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: ufg
+    runtime: docker
+    region: frankfurt
+    plan: standard
+    dockerfilePath: ./Dockerfile
+    dockerCommand: sh deploy/start.sh
+    healthCheckPath: /healthz
+    disk:
+      name: ufg-data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: UFG_DATA_DIR
+        value: /data
+      - key: UFG_SESSION_SECRET
+        generateValue: true
+      - key: UFG_SPLIT_SEED
+        generateValue: true
+      - key: UFG_AGENT_TOKEN
+        generateValue: true
+      - key: UFG_VERIFIER_HOSTPORT
+        fromService: {type: pserv, name: ufg-verifier, property: hostport}
+  - type: pserv
+    name: ufg-verifier
+    runtime: docker
+    region: frankfurt
+    plan: standard
+    dockerfilePath: ./verifier/Dockerfile
+  - type: cron
+    name: ufg-cron
+    runtime: python
+    region: frankfurt
+    plan: starter
+    schedule: "7 */6 * * *"
+    buildCommand: uv sync --frozen --no-dev --extra agents
+    startCommand: .venv/bin/python -m agents.dispatch
+    envVars:
+      - key: UFG_WEB_HOSTPORT
+        fromService: {type: web, name: ufg, property: hostport}
+      - key: UFG_AGENT_TOKEN
+        fromService: {type: web, name: ufg, envVarKey: UFG_AGENT_TOKEN}

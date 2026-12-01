@@ -1,0 +1,38 @@
+[project]
+name = "up-for-grabs"
+version = "0.1.0"
+description = "An MCP catalog of independently scored open problems"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastmcp>=2.14.5,<3",
+    "uvicorn>=0.35", "httpx>=0.28", "jinja2>=3.1", "authlib>=1.6",
+    "itsdangerous>=2.2", "python-multipart>=0.0.20", "argon2-cffi>=25",
+    "markdown-it-py>=3", "pillow>=11", "pyyaml>=6", "numpy>=2.2",
+    "sympy>=1.14", "scikit-learn>=1.6",
+]
+
+[project.optional-dependencies]
+agents = ["claude-agent-sdk>=0.1.0,<1"]
+verifier = ["wasmtime>=36,<40"]
+backup = ["boto3>=1.35"]
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=1", "jsonschema>=4"]
+
+[project.scripts]
+ufg = "ufg.server:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["ufg*", "agents*", "verifier*", "problems*"]
+
+[tool.setuptools.package-data]
+"ufg.data" = ["sources/*.zip", "sources/*.txt", "sources/*.md"]
+"*" = ["*.yaml", "*.md", "*.csv", "*.txt", "*.gz", "*.json", "*.lean", "*.dat", "*.html", "*.css", "*.js", "*.woff2", "public/*", "templates/*", "static/*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

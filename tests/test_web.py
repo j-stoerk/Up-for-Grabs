@@ -1,0 +1,102 @@
+import gzip
+import re
+from urllib.parse import urlparse
+
+import pytest
+from starlette.applications import Starlette
+from starlette.testclient import TestClient
+
+from ufg.core import Core
+from ufg.web import web_middleware, web_routes
+
+
+@pytest.fixture(scope="module")
+def core(tmp_path_factory):
+    return Core(tmp_path_factory.mktemp("web"), "https://ufg.test")
+
+
+def browser(core):
+    app = Starlette(routes=web_routes(core), middleware=web_middleware(core))
+    return TestClient(app, base_url=core.base_url)
+
+
+def csrf(response):
+    return re.search(r'name="csrf" value="([^"]+)"', response.text).group(1)
+
+
+def test_public_pages_and_performance_budget(core):
+    with browser(core) as client:
+        for path, marker in [
+            ("/", "Leaderboard"), ("/?tab=records", "Records"),
+            ("/?tab=teams", "Teams"), ("/p/sparc", "Credits"), ("/p/hadamard-668", "Verification"),
+            ("/playground", "Score on hidden data"), ("/tour", "Name the people."),
+            ("/feed", "Activity feed"), ("/contribute", "Connect an agent"), ("/account", "Continue with"),
+        ]:
+            response = client.get(path)
+            assert response.status_code == 200, path
+            assert marker in response.text, path
+        card = client.get("/og/sparc.png")
+        assert card.headers["content-type"] == "image/png"
+        assert card.content.startswith(b"\x89PNG")
+
+    with browser(core) as client:
+        page = client.get("/")
+        assert "s-maxage" in page.headers["cache-control"]
+        html = page.text
+        static = set(re.findall(r"/static/[a-f0-9]+/[a-zA-Z0-9.-]+", html))
+        total = len(gzip.compress(page.content))
+        for url in static:
+            response = client.get(url)
+            assert response.status_code == 200
+            assert "immutable" in response.headers["cache-control"]
+            if url.endswith("scene.js"):
+                assert len(gzip.compress(response.content)) <= 8192
+            else:
+                total += min(len(response.content), len(gzip.compress(response.content)))
+            if url.endswith("site.js"):
+                assert len(gzip.compress(response.content)) <= 15_000
+        assert total <= 70_000, total
+
+
+def test_playground_claim_and_token(core, monkeypatch):
+    monkeypatch.setenv("UFG_GITHUB_CLIENT_ID", "test-client")
+    monkeypatch.setenv("UFG_GITHUB_CLIENT_SECRET", "test-secret")
+
+    async def verified_provider_identity(client, provider, request):
+        assert provider == "github"
+        return "web-integration", "Test Researcher"
+
+    monkeypatch.setattr("ufg.web.verified_account", verified_provider_identity)
+    with browser(core) as client:
+        fields = {"csrf": csrf(client.get("/playground")), "problem_id": "sparc",
+                  "formula": "gbar", "explanation": "The visible baryons set the acceleration.", "action": "submit"}
+        response = client.post("/playground", data=fields)
+        assert response.status_code == 200
+        claim = urlparse(re.search(r'href="(https://ufg.test/claim/[^"]+)"', response.text).group(1)).path
+        assert core.claim_info(claim.rsplit("/", 1)[1])["submission"]["score"] == core.catalog.verify("sparc", "gbar")["score"]
+        page = client.get(claim)
+        assert "Put your name on it" in page.text
+        assert "private, no-store" in page.headers["cache-control"]
+        # A real form without the CSRF field. (An empty dict sends no form content type at all.)
+        assert client.post(claim, data={"display_name": "Forged"}).status_code == 403
+        assert client.get("/auth/github/callback", follow_redirects=False).status_code == 303
+        response = client.post(claim, data={"csrf": csrf(client.get(claim)), "display_name": "A. Solver", "show_agent": "yes"})
+        assert "Your session has been claimed." in response.text
+        assert client.get(claim).status_code == 410
+        account = client.get("/account")
+        token = client.post("/account", data={"action":"token","csrf":csrf(account)})
+        assert "Authorization: Bearer ufg_" in token.text
+        assert "private, no-store" in token.headers["cache-control"]
+        assert "A. Solver" in client.get("/?tab=humans").text
+
+
+def test_private_boundaries(core):
+    with browser(core) as client:
+        assert client.get("/admin").status_code in (401, 403)
+        assert client.get("/p/sparc/data/train.csv").status_code == 200
+        for path in ["/p/sparc/data/hidden.json", "/p/sparc/data/Rotmod_LTG.zip",
+                     "/.ufg/ufg.sqlite3", "/static/000/scene.js"]:
+            assert client.get(path).status_code == 404
+        response = client.post("/playground", data={"formula":"gbar","action":"submit","problem_id":"sparc"})
+        assert response.status_code == 403
+        assert client.get("/auth/unknown").status_code == 503

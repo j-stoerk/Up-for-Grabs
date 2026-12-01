@@ -1,0 +1,29 @@
+id: sparc-blind
+version: '1'
+title: Blind acceleration relation
+domain: Astrophysics
+answer: law
+status: open
+tags: [blind twin, equation discovery]
+summary: Recover a compact relation from anonymized observations on rescaled axes.
+variables: [x]
+target: y
+verify: {metric: log_rmse, complexity_cap: 48, direction: minimize}
+solved_when: {at_most: 0.1}
+leak_tier: B
+freeze_date: '2026-12-01'
+submission_format: {formula: 'sqrt(x)'}
+data:
+  adapter: sparc_rotmod
+  source: Rotmod_LTG.zip
+  url: https://zenodo.org/records/16284118/files/Rotmod_LTG.zip
+  sha256: 0a80cc90714828cc28b7dd57923576714d209f2490328c087c4a4ad607faf588
+  license: CC-BY-4.0
+  disk_m_l: 0.5
+  bulge_m_l: 0.7
+  max_frac_error: 0.1
+  split: sparc-galaxies-v1
+  blind: true
+baselines: []
+credits:
+  data_contributors: [Federico Lelli, Stacy McGaugh, James Schombert]

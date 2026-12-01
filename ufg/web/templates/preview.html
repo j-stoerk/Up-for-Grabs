@@ -1,0 +1,3 @@
+{% from "components.html" import chart_plot with context %}
+{% if error %}<p role="status" class="error">{{ error }}</p>{% endif %}
+<figure class="panel"><h3>Public fit</h3>{% if chart %}{{ chart_plot(chart) }}<figcaption>{{ spec.variables[0] }} versus {{ spec.target }}{% if chart.log_axes %} · log₁₀ axes{% endif %}</figcaption>{% else %}<p class="muted">Enter a valid formula to plot its fit.</p>{% endif %}<div class="metric compact">{{ score|number }}</div><span class="meta">Public {{ spec.verify.metric|default('score') }}</span></figure>

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% from "components.html" import result_panel with context %}{% block body %}
+<header class="page-head"><a class="back" href="/p/{{ spec.id }}">← {{ spec.title }}</a><div class="meta">{{ result.status }} · {{ result.id }}</div><h1 class="page-title">Submission by {{ result.display_name }}</h1></header>
+<section class="panel">{{ result_panel(result) }}<h2>Explanation</h2><p>{{ result.explanation }}</p><p class="meta">{{ result.created_at }}{% if result.pareto_rank %} · Pareto rank #{{ result.pareto_rank }}{% endif %}</p>
+{% if result.checks %}<h3>Checks</h3><ul>{% for c in result.checks %}<li>{{ c }}</li>{% endfor %}</ul>{% endif %}<details><summary>Submitted answer</summary><pre>{{ result.answer|tojson(indent=2) }}</pre></details>
+{% if result.reviews %}<h2>Reviews</h2>{% for r in result.reviews %}<blockquote>{{ r.comment }}<cite>{{ r.display_name }} · {{ r.verdict }}</cite></blockquote>{% endfor %}{% endif %}</section>{% endblock %}

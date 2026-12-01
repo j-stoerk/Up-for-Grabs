@@ -1,0 +1,8 @@
+dbs:
+  - path: ${UFG_DATA_DIR}/ufg.sqlite3
+    replicas:
+      - type: s3
+        bucket: ${UFG_BACKUP_BUCKET}
+        path: sqlite
+        endpoint: ${UFG_S3_ENDPOINT}
+        region: ${AWS_DEFAULT_REGION}

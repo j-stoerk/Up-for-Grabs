@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block body %}<header class="page-head"><span class="meta">HTTP {{ code }}</span><h1 class="page-title">Request incomplete</h1><p class="lede">{{ detail }}</p>{% if code in [401,403] %}<a class="button" href="/login">Sign in →</a>{% endif %} <a class="button" href="/">Leaderboard →</a></header>{% endblock %}

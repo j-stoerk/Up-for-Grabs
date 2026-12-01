@@ -1,0 +1,27 @@
+id: enso
+version: '1'
+title: ENSO seasonal anomalies
+domain: Climate
+answer: predict
+status: open
+tags: [oceans, ENSO, hindcast, practice]
+summary: Estimate seasonal Pacific temperature anomalies for held-out years.
+variables: [year, month]
+target: oni
+units: {year: calendar year, month: center month, oni: °C}
+verify: {metric: rmse, direction: minimize}
+solved_when: {at_most: 0.5}
+leak_tier: C
+freeze_date: '2026-12-01'
+submission_format: {predictions: {'<every ID from inputs.csv>': 0.0}}
+data:
+  adapter: noaa_oni
+  source: oni.txt
+  url: https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt
+  sha256: 118c563331335c8649cdc2677e6be7ae89d1259d901345fcddbc2857af280f7f
+  license: United States government data
+  last_year: 2025
+  holdout_from: '2016'
+  split: oni-years-v1
+credits:
+  data_contributors: [NOAA Climate Prediction Center]

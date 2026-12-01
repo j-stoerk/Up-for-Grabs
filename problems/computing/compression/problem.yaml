@@ -1,0 +1,13 @@
+id: compression
+version: "1"
+title: Lossless compression on hidden byte streams
+domain: Computing
+status: open
+answer: optimize
+tags: [compression, WebAssembly, generated instances]
+leak_tier: A
+verify: {checker: wasm-codec, metric: size_ratio, fuel_per_invocation: 4000000}
+solved_when: {at_most: 0.8}
+credits: {curators: [Up for Grabs]}
+submission_format: 'An object with "wasm" containing a base64-encoded WebAssembly binary.'
+public_files: [identity.wat]

@@ -1,0 +1,4 @@
+# Keep the exact upstream bytes used by versioned recipes and witnesses.
+ufg/data/sources/Rotmod_LTG.zip binary
+ufg/data/sources/oni.txt -text
+problems/math/hadamard-668/public/witness.txt -text

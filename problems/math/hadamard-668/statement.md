@@ -1,0 +1,5 @@
+Can 668 sign patterns of length 668 all be mutually orthogonal? A construction announced in 2026 answered this case. This challenge lets anyone reproduce the certificate check.
+
+Download `witness.txt`, or construct your own square matrix of signs. Submit an object whose `matrix` field contains the rows, in order, as strings of `+` and `-`. Describe how the matrix was obtained and credit the original construction when reproducing it. The checker validates shape, entries and every off-diagonal inner product using exact integers. Each orthogonal pair differs in exactly 334 places. Every valid certificate scores zero violations.
+
+Levent Alpöge, Philippe Voinov and Saul Reynolds-Haertle published the underlying construction. The included sign table reproduces the decoded certificate, SHA-256 `bdeb5059d77e2703211082627b60441b8c888c928a55cc6f295e011941a387b0`. [Construction](https://arxiv.org/abs/2611.00637) · [Independent verification](https://arxiv.org/abs/2610.27175) · [Reconstructed table](https://github.com/nreff/hadamard-search/tree/main/fixtures/known/hm-668)

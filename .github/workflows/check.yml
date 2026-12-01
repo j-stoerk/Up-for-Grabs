@@ -1,0 +1,27 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: {enable-cache: true}
+      # --locked fails if uv.lock is stale; --frozen would silently install an outdated set.
+      - run: uv sync --locked --extra verifier
+      - run: uv run --no-sync pytest -q
+      - name: Validate Render Blueprint schema
+        run: |
+          curl --fail --retry 3 https://render.com/schema/render.yaml.json -o "$RUNNER_TEMP/render.json"
+          uv run --no-sync python -c "import json,jsonschema,yaml,os; jsonschema.validate(yaml.safe_load(open('render.yaml')), json.load(open(os.environ['RUNNER_TEMP']+'/render.json')))"
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --no-dev
+      - run: npm install --prefix "$RUNNER_TEMP/lhci" @lhci/cli@0.15.1
+      - name: Mobile performance budgets
+        run: "$RUNNER_TEMP/lhci/node_modules/.bin/lhci autorun --config=.github/lighthouserc.json"

@@ -1,0 +1,228 @@
+"""The repository catalog and its public-data boundary."""
+
+from copy import deepcopy
+from functools import lru_cache
+import re
+from pathlib import Path
+
+import numpy as np
+import yaml
+
+from .data.recipes import csv_resource, materialize, split_key
+from .verify.construct import hadamard, tensor_rank
+from .verify.law import parse_formula, score_metric
+from .verify.predict import prediction_scores
+
+
+_NAME = re.compile(r"[a-z0-9][a-z0-9_-]*")
+_FILE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
+_PUBLIC_FIELDS = {
+    "id", "version", "title", "domain", "answer", "status", "tags", "leak_tier",
+    "variables", "target", "units", "verify", "solved_when", "credits", "freeze_date",
+    "submission_format", "noise_floor", "public_files", "references", "statement",
+    "summary", "baselines",
+}
+
+
+def _eval(spec, rows, expr):
+    features = {x: np.array([r[x] for r in rows]) for x in spec["variables"]}
+    y = [r[spec["target"]] for r in rows]
+    predicted = expr.evaluate(features, len(rows))
+    return score_metric(spec["verify"]["metric"], predicted, y), predicted
+
+
+class Catalog:
+    def __init__(self, state_dir: Path, catalog_dir: Path | None = None, *, seed=None,
+                 source_cache=None):
+        self.state = Path(state_dir)
+        self.key = split_key(self.state) if seed is None else seed
+        self.source_cache = self.state / "approved-sources" if source_cache is None else source_cache
+        self.root = Path(catalog_dir) if catalog_dir else Path(__file__).resolve().parents[1] / "problems"
+        self.specs = {}
+        self.locations = {}
+        for path in sorted(self.root.glob("*/*/problem.yaml")):
+            spec = yaml.safe_load(path.read_text(encoding="utf-8"))
+            slug = spec["id"]
+            if (not _NAME.fullmatch(slug) or slug in self.specs
+                    or not _FILE.fullmatch(str(spec["version"]))):
+                raise ValueError(f"Invalid problem ID or version in {path.name}.")
+            spec["statement"] = (path.parent / "statement.md").read_text(encoding="utf-8")
+            spec.setdefault("summary", spec["statement"].split("\n\n")[0])
+            self.specs[slug] = spec
+            self.locations[slug] = path.parent
+        # Cache per instance so temporary test/staging catalogs can be collected.
+        self._round = lru_cache(maxsize=32)(self._load_round)
+        self._boost = lru_cache(maxsize=32)(self._fit_boost)
+        self._describe = lru_cache(maxsize=256)(self._describe_problem)
+
+    def _slug(self, problem_id):
+        if not isinstance(problem_id, str):
+            raise KeyError("Unknown problem.")
+        slug, separator, version = problem_id.partition("@")
+        if slug not in self.specs or (separator and version != str(self.specs[slug]["version"])):
+            raise KeyError("Unknown problem or version.")
+        return slug
+
+    def _load_round(self, slug):
+        return materialize(self.specs[slug], self.state, self.key, self.source_cache)
+
+    def _fit_boost(self, slug):
+        from sklearn.ensemble import GradientBoostingRegressor
+
+        spec = self.specs[slug]
+        rows = self._round(slug)["public"]
+        y = np.array([r[spec["target"]] for r in rows])
+        model = GradientBoostingRegressor(n_estimators=48, max_depth=2, random_state=0)
+        model.fit([[r[k] for k in spec["variables"]] for r in rows],
+                  np.log10(y) if spec["verify"]["metric"] == "log_rmse" else y)
+        return model
+
+    def _boost_predictions(self, slug, rows):
+        spec = self.specs[slug]
+        values = self._boost(slug).predict([[r[k] for k in spec["variables"]] for r in rows])
+        return 10**values if spec["verify"]["metric"] == "log_rmse" else values
+
+    def _describe_problem(self, slug):
+        spec = self.specs[slug]
+        result = {k: v for k, v in spec.items() if k in _PUBLIC_FIELDS}
+        result.setdefault("public_files", [])
+        result.setdefault("baselines", [])
+        result.setdefault("noise_floor", None)
+        result.setdefault("credits", {})
+        result.setdefault("tags", [])
+        if spec["answer"] not in ("law", "predict"):
+            return result
+        data = self._round(slug)
+        train, scored = data["public"], data["hidden_public"]
+        target = spec["target"]
+        result["public_files"] = ["train.csv", *result["public_files"]]
+        if spec["answer"] == "predict":
+            result["public_files"].append("inputs.csv")
+        result["public_rows"] = len(train)
+        if spec["data"].get("blind"):
+            result["data"] = {"variant": "anonymized and rescaled", "split": "grouped"}
+        else:
+            result["data"] = {k: v for k, v in spec["data"].items() if k != "source"}
+        if "sigma_dex" in train[0]:
+            result["noise_floor"] = float(np.sqrt(np.mean([r["sigma_dex"]**2 for r in train])))
+        y = np.array([r[target] for r in train])
+        center = np.mean(np.log10(y)) if spec["verify"]["metric"] == "log_rmse" else np.mean(y)
+        constant = float(10**center if spec["verify"]["metric"] == "log_rmse" else center)
+        scores = []
+        if spec["answer"] == "law":
+            laws = [*result["baselines"], {"name": "Training mean", "formula": repr(constant)}]
+            for record in laws:
+                expr = parse_formula(record["formula"], spec["variables"], spec["verify"]["complexity_cap"])
+                score, _ = _eval(spec, scored, expr)
+                scores.append({**record, "score": score, "complexity": expr.complexity})
+        else:
+            score = score_metric(spec["verify"]["metric"], [constant]*len(scored),
+                                 [r[target] for r in scored])
+            scores.append({"name": "Training mean", "score": score})
+        # Fit to public rows only. Score the same hidden_public rows as a submission.
+        p = self._boost_predictions(slug, scored)
+        scores.append({"name": "Gradient boosting", "score": score_metric(
+            spec["verify"]["metric"], p, [r[target] for r in scored])})
+        result["baselines"] = scores
+        return result
+
+    def problems(self, query=None, domain=None, answer=None, status=None):
+        result = []
+        for slug, spec in self.specs.items():
+            if any(value and spec[key].casefold() != value.casefold()
+                   for key, value in (("domain", domain), ("answer", answer), ("status", status))):
+                continue
+            text = " ".join((slug, spec["title"], spec["domain"], *spec.get("tags", []))).casefold()
+            if query and not all(word in text for word in query.casefold().split()):
+                continue
+            result.append(self.problem(slug))
+        return result
+
+    def problem(self, problem_id):
+        return deepcopy(self._describe(self._slug(problem_id)))
+
+    def public_file(self, problem_id, name) -> str:
+        slug = self._slug(problem_id)
+        spec = self.specs[slug]
+        if not isinstance(name, str) or not _FILE.fullmatch(name):
+            raise KeyError("Unknown public file.")
+        if name == "train.csv" and spec["answer"] in ("law", "predict"):
+            return csv_resource(self._round(slug)["public"], ["id", *spec["variables"], spec["target"]])
+        if name == "inputs.csv" and spec["answer"] == "predict":
+            data = self._round(slug)
+            rows = sorted(data["hidden_public"] + data["hidden_private"], key=lambda r: r["id"])
+            return csv_resource(rows, ["id", *spec["variables"]])
+        if name not in spec.get("public_files", []):
+            raise KeyError("Unknown public file.")
+        folder = self.locations[slug] / "public"
+        path = (folder / name).resolve()
+        if not path.is_relative_to(folder.resolve()) or not path.is_file():
+            raise KeyError("Unknown public file.")
+        return path.read_text(encoding="utf-8")
+
+    def preview(self, problem_id, formula, *, story=False):
+        slug = self._slug(problem_id)
+        spec = self.specs[slug]
+        if spec["answer"] != "law":
+            raise ValueError("Preview requires a law problem.")
+        expr = parse_formula(formula, spec["variables"], spec["verify"]["complexity_cap"])
+        rows = self._round(slug)["public"]
+        score, predictions = _eval(spec, rows, expr)
+        xvar = spec["variables"][0]
+        order = sorted(range(len(rows)), key=lambda i: rows[i][xvar])
+        selected = np.linspace(0, len(order)-1, min(80, len(rows)), dtype=int)
+        indices = [order[j] for j in selected]
+        points = [{"x": rows[i][xvar], "observed": rows[i][spec["target"]],
+                   "predicted": float(predictions[i])} for i in indices]
+        if story:
+            sample = [rows[i] for i in indices]
+            for point, row, black_box in zip(points, sample, self._boost_predictions(slug, sample), strict=True):
+                point["black_box"] = float(black_box)
+                if "sigma_dex" in row:
+                    point["sigma_dex"] = row["sigma_dex"]
+                if slug == "sparc":
+                    point["theory"] = row["gbar"]
+        return {"points": points, "score": score, "complexity": expr.complexity}
+
+    def story(self, problem_id, formula=None):
+        spec = self.problem(problem_id)
+        if spec["answer"] != "law":
+            raise ValueError("A curve story requires a law problem.")
+        if formula is None:
+            formula = next(b["formula"] for b in spec["baselines"] if "formula" in b)
+        return self.preview(problem_id, formula, story=True)
+
+    def verify(self, problem_id, answer):
+        slug = self._slug(problem_id)
+        spec = self.specs[slug]
+        kind = spec["answer"]
+        settings = spec["verify"]
+        if kind == "construct":
+            if settings["checker"] == "hadamard":
+                score = hadamard(answer, settings["order"])
+            elif settings["checker"] == "tensor_rank":
+                score = tensor_rank(answer, settings["dimension"])
+            else:
+                raise ValueError("Unknown certificate checker.")
+            passes = score <= spec["solved_when"]["at_most"]
+            return {"score": score, "complexity": 0, "passed": True, "private_pass": passes,
+                    "solved": passes and spec["status"] != "explained",
+                    "checks": ["shape", "integer coefficients", "exact identity"]}
+        if kind not in ("law", "predict"):
+            raise ValueError("This answer type requires the isolated verifier.")
+        data = self._round(slug)
+        splits = (data["hidden_public"], data["hidden_private"])
+        complexity = 0
+        if kind == "law":
+            formula = answer.get("formula") if isinstance(answer, dict) else answer
+            expr = parse_formula(formula, spec["variables"], settings["complexity_cap"])
+            score, private = [_eval(spec, rows, expr)[0] for rows in splits]
+            complexity = expr.complexity
+        else:
+            score, private = prediction_scores(answer, splits, spec["target"], settings["metric"])
+        threshold = spec["solved_when"]["at_most"]
+        passes = private <= threshold
+        return {"score": score, "private_score": private, "complexity": complexity,
+                "passed": True, "private_pass": passes,
+                "solved": passes and score <= threshold and spec["leak_tier"] != "C",
+                "checks": ["validated answer", "hidden_public scored", "hidden_private evaluated"]}

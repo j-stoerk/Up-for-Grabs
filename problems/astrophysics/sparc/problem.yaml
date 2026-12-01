@@ -1,0 +1,37 @@
+id: sparc
+version: '1'
+title: SPARC rotation curves
+domain: Astrophysics
+answer: law
+status: open
+tags: [galaxies, rotation curves, radial acceleration]
+summary: Predict the acceleration of a rotating galaxy from the gravity of its visible matter.
+variables: [gbar]
+target: gobs
+units: {gbar: '10⁻¹⁰ m/s²', gobs: '10⁻¹⁰ m/s²'}
+verify: {metric: log_rmse, complexity_cap: 48, direction: minimize}
+solved_when: {at_most: 0.1}
+leak_tier: B
+freeze_date: '2026-12-01'
+submission_format: {formula: 'gbar / (1 - exp(-sqrt(gbar / 1.2)))'}
+data:
+  adapter: sparc_rotmod
+  source: Rotmod_LTG.zip
+  url: https://zenodo.org/records/16284118/files/Rotmod_LTG.zip
+  doi: 10.5281/zenodo.16284118
+  sha256: 0a80cc90714828cc28b7dd57923576714d209f2490328c087c4a4ad607faf588
+  license: CC-BY-4.0
+  disk_m_l: 0.5
+  bulge_m_l: 0.7
+  max_frac_error: 0.1
+  split: sparc-galaxies-v1
+baselines:
+  - name: Radial acceleration relation
+    formula: gbar / (1 - exp(-sqrt(gbar / 1.2)))
+  - name: Baryonic Newtonian prediction
+    formula: gbar
+credits:
+  data_contributors: [Federico Lelli, Stacy McGaugh, James Schombert]
+references:
+  - https://doi.org/10.3847/0004-6256/152/6/157
+  - https://doi.org/10.1103/PhysRevLett.117.201101

@@ -1,0 +1,25 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "uv run --no-sync ufg",
+      "startServerReadyPattern": "Uvicorn running",
+      "url": ["http://127.0.0.1:8000/", "http://127.0.0.1:8000/p/sparc", "http://127.0.0.1:8000/playground"],
+      "numberOfRuns": 3,
+      "settings": {
+        "onlyCategories": ["performance"],
+        "formFactor": "mobile",
+        "screenEmulation": {"mobile": true, "width": 412, "height": 823, "deviceScaleFactor": 1.75, "disabled": false},
+        "throttling": {"rttMs": 150, "throughputKbps": 1638.4, "cpuSlowdownMultiplier": 4}
+      }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", {"minScore": 0.98}],
+        "largest-contentful-paint": ["error", {"maxNumericValue": 1500}],
+        "cumulative-layout-shift": ["error", {"maxNumericValue": 0.02}],
+        "total-blocking-time": ["error", {"maxNumericValue": 100}]
+      }
+    },
+    "upload": {"target": "filesystem", "outputDir": ".lighthouseci"}
+  }
+}

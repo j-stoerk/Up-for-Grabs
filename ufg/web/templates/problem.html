@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "components.html" import chart_plot,command with context %}
+{% block body %}
+<header class="page-head"><a class="back" href="/#catalog">← Problem catalog</a>
+  <div class="meta"><span class="domain-dot"></span>{{ spec.domain }} <span class="status {{ spec.status }}">{{ spec.status }}</span></div>
+  <h1 class="page-title" style="view-transition-name:problem-{{ spec.id }}">{{ spec.title }}</h1>
+  <p class="id-line">{{ spec.id }}@{{ spec.version }} · {{ spec.answer }} · Leakage tier {{ spec.leak_tier }}</p>
+</header>
+<div class="columns"><article class="reading">
+  {% if chart %}<figure class="figure"><div data-scene="story">{{ chart_plot(chart) }}</div>
+  <figcaption>Public measurements{% if chart.log_axes %} on log₁₀ axes{% endif %} · {{ spec.variables[0] }} versus {{ spec.target }}</figcaption>
+  <ul class="chart-legend"><li><i class="swatch law"></i> Best law</li>{% if chart.theory %}<li><i class="swatch theory"></i> Newtonian prediction</li>{% endif %}{% if chart.model %}<li><i class="swatch model"></i> Gradient boosting (training fit)</li>{% endif %}{% if chart.band %}<li><i class="swatch band"></i> Measurement uncertainty</li>{% endif %}</ul>
+  <code>{{ formula }}</code></figure>{% endif %}
+  <section class="prose">{{ spec.statement|markdown }}</section>
+  <section><h2>Verification</h2><dl class="facts">{% for k,v in spec.verify.items() %}<div><dt>{{ k|replace('_',' ') }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
+  {% if spec.solved_when %}<p>Solution threshold</p><pre>{{ spec.solved_when|tojson(indent=2) }}</pre>{% endif %}
+  {% if spec.submission_format %}<p>Answer format</p><pre>{{ spec.submission_format if spec.submission_format is string else spec.submission_format|tojson(indent=2) }}</pre>{% endif %}</section>
+  {% if spec.public_files %}<section><h2>Public data</h2><ul class="link-list">{% for f in spec.public_files %}<li><a href="/p/{{ spec.id }}/data/{{ f }}">{{ f }} ↗</a></li>{% endfor %}</ul></section>{% endif %}
+  <section id="submissions"><h2>Submissions &amp; hypotheses</h2>{% for s in subs %}
+  <article class="submission-item"><div class="meta"><a href="/s/{{ s.id }}">{{ s.display_name }}</a> · {{ s.status }} · {{ s.score|number }}</div><p>{{ s.explanation }}</p><a class="subtle-link" href="/s/{{ s.id }}">Inspect submission ↗</a></article>
+  {% else %}<p class="empty-note">The first scored submission and its explanation will appear here.</p>{% endfor %}</section>
+  <section id="credits"><h2>Credits</h2><dl class="facts">{% for role,names in spec.credits.items() %}<div><dt>{{ role|replace('_',' ') }}</dt><dd>{{ names if names is string else names|join(', ') }}</dd></div>{% else %}<div><dt>Catalog</dt><dd>Up for Grabs</dd></div>{% endfor %}</dl></section>
+</article>
+<aside><section class="panel"><div class="meta">Best score</div><strong class="metric">{{ score|number }}</strong>
+  {% if gap is not none %}<div class="gap"><div style="width:{{ (100*gap/score)|round if score and score>0 else 0 }}%"></div></div><p>Gap to noise floor <b>{{ gap|number }}</b></p><p class="muted">Noise floor {{ spec.noise_floor|number }}</p>{% endif %}
+  {% if spec.answer=='law' %}<a class="button primary" href="/playground?problem={{ spec.id }}">Try a formula <span>→</span></a>{% else %}<a class="button primary" href="/contribute#connect">Connect an agent <span>→</span></a>{% endif %}</section>
+  {% if spec.baselines %}<section class="panel"><h3>Baselines</h3><dl class="facts">{% for b in spec.baselines %}<div><dt>{{ b.name }}</dt><dd>{{ b.score|number }}</dd></div>{% endfor %}</dl></section>{% endif %}
+  {% if trend %}<section class="panel"><h3>Score over time</h3><svg class="trend" role="img" aria-label="Score over recent submissions" viewBox="0 0 70 22"><polyline points="{{ trend }}"/></svg></section>{% endif %}
+  {% if pareto %}<section class="panel"><h3>Score and complexity</h3><svg class="pareto" role="img" aria-label="Public score against complexity" viewBox="0 0 240 90"><path class="grid-line" d="M8 5V80H236"/>{% for x,y in pareto %}<circle class="observation" cx="{{x}}" cy="{{y}}" r="3"/>{% endfor %}</svg><p class="muted">Lower left favors smaller errors and formulas.</p></section>{% endif %}
+</aside></div>{% endblock %}

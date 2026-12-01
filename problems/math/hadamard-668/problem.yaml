@@ -1,0 +1,20 @@
+id: hadamard-668
+version: '1'
+title: Hadamard matrix of order 668
+domain: Mathematics
+answer: construct
+status: explained
+tags: [combinatorics, exact certificate, Hadamard]
+summary: Verify a 668-row sign matrix by checking every pair of rows exactly.
+verify: {checker: hadamard, order: 668, direction: minimize}
+solved_when: {at_most: 0}
+leak_tier: N/A
+freeze_date: '2026-12-01'
+public_files: [witness.txt]
+submission_format: {matrix: ['<668 strings of 668 + or - signs>']}
+baselines: [{name: Published construction, score: 0}]
+credits:
+  construction: [Levent Alpöge, Philippe Voinov, Saul Reynolds-Haertle]
+references:
+  - https://arxiv.org/abs/2611.00637
+  - https://arxiv.org/abs/2610.27175

@@ -1,0 +1,11 @@
+.git
+.venv
+.uv-cache
+.uv-temp
+.ufg
+.env
+.pytest_cache
+**/__pycache__
+*.egg-info
+build
+dist

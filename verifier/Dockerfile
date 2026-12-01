@@ -1,0 +1,19 @@
+FROM python:3.12-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bubblewrap ca-certificates curl git zstd util-linux gcc libc6-dev libgmp10 libuv1 \
+    && rm -rf /var/lib/apt/lists/*
+ARG LEAN_VERSION=4.35.0
+RUN curl -fsSL --retry 4 "https://github.com/leanprover/lean4/releases/download/v${LEAN_VERSION}/lean-${LEAN_VERSION}-linux.tar.zst" -o /tmp/lean.zst \
+    && echo '7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d  /tmp/lean.zst' | sha256sum -c - \
+    && mkdir /opt/lean && tar --zstd -xf /tmp/lean.zst --strip-components=1 -C /opt/lean && rm /tmp/lean.zst
+ENV PATH="/opt/lean/bin:${PATH}" PYTHONDONTWRITEBYTECODE=1
+WORKDIR /opt/challenges
+COPY verifier/challenges/ ./
+RUN lake update && lake exe cache get Mathlib/Data/Nat/Basic.lean Mathlib/Data/Rat/Defs.lean \
+    && cp lean-warmup.lean Challenge.lean && lake build Challenge
+WORKDIR /app
+RUN pip install --no-cache-dir wasmtime==39.0.0 starlette==1.10.0 uvicorn==0.55.0 \
+    && useradd --create-home --uid 10001 checker
+COPY verifier/ verifier/
+USER checker
+CMD ["python", "-m", "uvicorn", "verifier.server:app", "--host", "0.0.0.0", "--port", "10000", "--no-access-log"]
