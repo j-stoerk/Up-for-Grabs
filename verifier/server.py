@@ -36,8 +36,11 @@ async def check(req: Request):
         cmd = [sys.executable, "-m", "verifier.runner"]
         linux = sys.platform.startswith("linux")
         if linux:
+            # No --nproc: RLIMIT_NPROC counts every process of this UID on the host, so on shared
+            # hosts it is already exhausted and wasmtime cannot start its compile threads. The
+            # timeout and process-group kill below bound the job; the container's pids cgroup caps forks.
             cmd = ["prlimit", "--core=0", "--cpu=75", "--fsize=134217728",
-                   "--nofile=256", "--nproc=96", *([] if problem == "compression" else ["--as=3221225472"]),
+                   "--nofile=256", *([] if problem == "compression" else ["--as=3221225472"]),
                    "--", *cmd]
         child = await asyncio.create_subprocess_exec(*cmd, stdin=asyncio.subprocess.PIPE,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
