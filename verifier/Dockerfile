@@ -9,7 +9,9 @@ RUN curl -fsSL --retry 4 "https://github.com/leanprover/lean4/releases/download/
 ENV PATH="/opt/lean/bin:${PATH}" PYTHONDONTWRITEBYTECODE=1
 WORKDIR /opt/challenges
 COPY verifier/challenges/ ./
-RUN lake update && lake exe cache get Mathlib/Data/Nat/Basic.lean Mathlib/Data/Rat/Defs.lean \
+# Mathlib's post-update hook already downloads its build cache. `cache get` takes no file
+# arguments here: in a downstream project it resolves them against this project, not Mathlib.
+RUN lake update && lake exe cache get \
     && cp lean-warmup.lean Challenge.lean && lake build Challenge
 WORKDIR /app
 RUN pip install --no-cache-dir wasmtime==39.0.0 starlette==1.10.0 uvicorn==0.55.0 \
