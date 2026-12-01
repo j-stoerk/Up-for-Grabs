@@ -129,6 +129,10 @@ class Catalog:
             score = score_metric(spec["verify"]["metric"], [constant]*len(scored),
                                  [r[target] for r in scored])
             scores.append({"name": "Training mean", "score": score})
+            for record in result["baselines"]:
+                expr = parse_formula(record["formula"], spec["variables"])
+                score, _ = _eval(spec, scored, expr)
+                scores.append({**record, "score": score, "complexity": expr.complexity})
         # Fit to public rows only. Score the same hidden_public rows as a submission.
         p = self._boost_predictions(slug, scored)
         scores.append({"name": "Gradient boosting", "score": score_metric(

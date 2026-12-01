@@ -38,8 +38,8 @@ def invoke(engine, module, name, data):
     return bytes(memory.read(store, 65536, 65536 + length))
 
 
-def evaluate(answer, rounds):
-    code = decode(answer["wasm"], 32768)
+def wasm_module(encoded):
+    code = decode(encoded, 32768)
     if code[:8] != b"\x00asm\x01\x00\x00\x00":
         raise ValueError("Expected WebAssembly binary")
     config = wasm.Config()
@@ -50,13 +50,18 @@ def evaluate(answer, rounds):
     module = wasm.Module(engine, code)
     if module.imports:
         raise ValueError("Imports unavailable")
+    return engine, module, len(code)
+
+
+def evaluate(answer, rounds):
+    engine, module, size = wasm_module(answer["wasm"])
     if not isinstance(rounds, list) or len(rounds) != 2:
         raise ValueError("Two rounds required")
     scores = []
     for batch in rounds:
         if not isinstance(batch, list) or not 1 <= len(batch) <= 16:
             raise ValueError("Invalid round length")
-        original_size, packed_size = 0, len(code)
+        original_size, packed_size = 0, size
         for sample in batch:
             raw = decode(sample, 32768)
             packed = invoke(engine, module, "compress", raw)
@@ -65,6 +70,6 @@ def evaluate(answer, rounds):
             original_size += len(raw)
             packed_size += len(packed)
         scores.append(packed_size / original_size)
-    return {"passed": True, "score": scores[0], "complexity": len(code),
+    return {"passed": True, "score": scores[0], "complexity": size,
             "private_pass": scores[1] <= 0.8, "solved": max(scores) <= 0.8,
             "checks": ["lossless round trip", "fuel limit", "module bytes included"]}

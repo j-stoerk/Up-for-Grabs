@@ -1,0 +1,15 @@
+id: hidden-tsp
+version: '1'
+title: Short tours of hidden point sets
+domain: Computing
+answer: optimize
+status: open
+tags: [travelling salesperson, WebAssembly, routing]
+leak_tier: A
+verify: {checker: wasm-tsp, metric: nearest_neighbor_ratio, fuel_per_invocation: 4000000}
+solved_when: {at_most: 0.94}
+submission_format: {wasm: Base64-encoded WebAssembly binary with exported tour function and memory}
+public_files: [example.json, in-order.wat]
+baselines:
+  - {name: Nearest neighbor from point zero, score: 1.0}
+credits: {curators: Up for Grabs}

@@ -99,13 +99,16 @@ def web_routes(core):
             raise HTTPException(400, "Unknown leaderboard tab.")
         return tab
 
-    def public_plot(spec, formula=None):
+    def public_plot(spec, formula=None, samples=None):
         baseline = min((b for b in spec.get("baselines", []) if b.get("formula")),
                        key=lambda b: b.get("score", float("inf")), default={})
         expr = formula if formula is not None else baseline.get("formula")
         if not expr:
             return {}, None, ""
         preview = core.catalog.preview(spec["id"], expr)
+        if samples and len(preview["points"]) > samples:
+            points = preview["points"]
+            preview["points"] = [points[i * (len(points) - 1) // (samples - 1)] for i in range(samples)]
         chart = preview_chart(preview, **chart_options(spec))
         return chart, preview.get("score"), expr
 
@@ -170,7 +173,7 @@ def web_routes(core):
         chart, score = {}, None
         if spec and not error:
             try:
-                chart, score, expr = public_plot(spec, expr)
+                chart, score, expr = public_plot(spec, expr, samples=48)
             except ValueError as exc:
                 error = str(exc)
         return page(request, "playground.html", title="Playground", nav="playground", private=True,
@@ -202,7 +205,7 @@ def web_routes(core):
         if spec["answer"] != "law":
             raise HTTPException(400, "Choose a law problem.")
         try:
-            chart, score, _ = await run_in_threadpool(public_plot, spec, fields.get("formula", ""))
+            chart, score, _ = await run_in_threadpool(public_plot, spec, fields.get("formula", ""), samples=48)
         except ValueError as exc:
             return page(request, "preview.html", chart={}, spec=spec, score=None, error=str(exc), private=True, status=422)
         return page(request, "preview.html", chart=chart, spec=spec, score=score, private=True)

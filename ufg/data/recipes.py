@@ -6,6 +6,7 @@ import json
 import math
 import os
 from pathlib import Path
+import random
 import secrets
 import tempfile
 import zipfile
@@ -152,7 +153,24 @@ def _ame(raw, recipe):
     return rows
 
 
+def _occupancy_rows(key, round_id):
+    rng = random.Random(digest(key, round_id, "instance generator"))
+    rows = []
+    for group in range(36):
+        for index in range(32):
+            # Alternate uniform and skewed cardinality distributions by group.
+            span = (rng.random() ** (1 + group % 3)) * 381
+            cardinality = 4 + int(span)
+            occupied = [len({rng.randrange(width) for _ in range(cardinality)}) for width in (64, 128)]
+            ident = digest(key, round_id, f"{group}:{index}").hex()[:24]
+            rows.append({"id": ident, "_group": group,
+                         "occupied_64": occupied[0], "occupied_128": occupied[1], "distinct": cardinality})
+    return rows
+
+
 def load_rows(recipe, key, source_dir=SOURCE_DIR, source_cache=None):
+    if recipe["adapter"] == "occupancy_sketch":
+        return split_groups(_occupancy_rows(key, recipe["split"]), key, recipe["split"])
     # Sources may only enter the verifier by a pinned digest from the approved store.
     filename = recipe["source"]
     if not filename or Path(filename).name != filename or ":" in filename:

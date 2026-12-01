@@ -93,8 +93,9 @@ async function run(region, mod) {
   const caption = document.createElement("p");
   caption.className = "scene-caption"; caption.setAttribute("aria-hidden", "true");
   const replay = document.createElement("button");
-  replay.type = "button"; replay.className = "scene-replay"; replay.hidden = true;
-  replay.innerHTML = '<span aria-hidden="true">↻</span> Replay';
+  replay.type = "button"; replay.className = "scene-replay";
+  replay.hidden = !region.hasAttribute("data-manual");
+  replay.textContent = region.hasAttribute("data-manual") ? "Play animation" : "↻ Replay";
   region.append(canvas);
   if (!scene.loop) region.append(caption, replay);
 
@@ -129,6 +130,7 @@ async function run(region, mod) {
     playing = false; done = true;
     region.classList.remove("playing");
     caption.classList.remove("on");
+    replay.textContent = "↻ Replay";
     replay.hidden = false;
   }
   function fallback() {
@@ -162,7 +164,7 @@ async function run(region, mod) {
   replay.addEventListener("click", play);
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible && !done && !playing) play();
+    if (visible && !done && !playing && !region.hasAttribute("data-manual")) play();
     else if (visible && playing) { cancelAnimationFrame(frame); frame = requestAnimationFrame(tick); }
   }, {threshold: .35});
   observer.observe(region);

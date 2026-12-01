@@ -9,7 +9,8 @@
     (navigator.deviceMemory && navigator.deviceMemory < 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4);
   root.dataset.motion = limited ? "0" : "1";
   const ease = "cubic-bezier(.2,.8,.2,1)";
-  const move = (node, frames, ms = 200) => root.dataset.motion !== "0" && node.animate?.(frames, {duration: ms, easing: ease});
+  const move = (node, frames, ms = 200, delay = 0) => root.dataset.motion !== "0" &&
+    node.animate?.(frames, {duration:ms, delay, easing:ease, fill:delay ? "backwards" : "none"});
 
   if (!limited && !matchMedia("(pointer: coarse)").matches &&
       document.querySelector("[data-scene],.tour-step,#formula-form")) {
@@ -123,6 +124,7 @@
     try {
       if (!sessionStorage.getItem(key)) {
         sessionStorage.setItem(key, "seen");
+        document.querySelector(".stage[data-module]")?.setAttribute("data-manual", "");
         const reveal = document.createElement("span");
         reveal.className = "daybreak";
         reveal.setAttribute("aria-hidden", "true");
@@ -142,15 +144,17 @@
       clearTimeout(timer);
       controller?.abort();
       timer = setTimeout(async () => {
-        controller = new AbortController();
+        const request = controller = new AbortController();
         try {
           const response = await fetch("/playground/preview", {
-            method: "POST", body: new URLSearchParams(new FormData(form)), signal: controller.signal,
+            method: "POST", body: new URLSearchParams(new FormData(form)), signal: request.signal,
           });
           if (!response.ok && response.status !== 422) return;
+          const html = await response.text();
+          if (request.signal.aborted) return;
           const oldChart = preview.querySelector("svg");
           const previous = Number(preview.querySelector("[data-score]")?.dataset.score);
-          preview.innerHTML = await response.text();
+          preview.innerHTML = html;
           morphChart(oldChart, preview.querySelector("svg"));
           const score = preview.querySelector("[data-score]");
           countTo(score, previous, Number(score?.dataset.score), 320);
@@ -210,7 +214,7 @@
       .finished.then(() => wash.remove(), () => wash.remove());
     const bar = row.querySelector("[data-gap]");
     if (bar && Number.isFinite(previousGap)) move(bar, [{transform:`scaleX(${previousGap})`},
-      {transform:`scaleX(${gapValue(row)})`}], 520);
+      {transform:`scaleX(${gapValue(row)})`}], 420, 500);
     setTimeout(() => { row.classList.remove("record-row"); chip.hidden = true; }, 2400);
     cue();
   }
@@ -246,7 +250,7 @@
           const delta = previous ? previous.top - row.getBoundingClientRect().top : 10;
           const record = row.dataset.records.split(" ").some(id => recordIds.has(id));
           if (delta) move(row, [{transform:`translateY(${delta}px)`,opacity:previous ? 1 : .45},
-            {transform:"translateY(0)",opacity:1}], record ? 360 : 190);
+            {transform:"translateY(0)",opacity:1}], record ? 340 : 190, record ? 220 : 0);
           const score = row.querySelector("[data-score]");
           countTo(score, previous?.score, Number(score?.dataset.score), 360);
           if (record && !celebrated && row.dataset.records !== previous?.records) {

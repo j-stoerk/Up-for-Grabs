@@ -1,0 +1,18 @@
+id: cardinality
+version: '1'
+title: Cardinality from occupancy sketches
+domain: Computing
+answer: predict
+status: open
+tags: [streaming, estimation, occupancy]
+leak_tier: A
+variables: [occupied_64, occupied_128]
+target: distinct
+units: {occupied_64: buckets, occupied_128: buckets, distinct: distinct items}
+verify: {metric: log_rmse, direction: minimize}
+solved_when: {at_most: 0.095}
+submission_format: {predictions: {'<every ID from inputs.csv>': 10}}
+data: {adapter: occupancy_sketch, split: occupancy-v1}
+baselines:
+  - {name: Linear counting, formula: '-128*log((128.5-occupied_128)/128)'}
+credits: {curators: Up for Grabs}

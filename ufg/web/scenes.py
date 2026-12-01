@@ -296,15 +296,49 @@ def certificate(spec, catalog):
     return {"svg": _svg("500 176", teaser, body), "data": {"captions": captions}, "caption": teaser}
 
 
+def point_tour(spec, catalog):
+    points = json.loads(catalog.public_file(spec["id"], "example.json"))
+    placed = [(80 + x * 6, 33 + y * 3) for x, y in points]
+    path = " ".join(f"{x},{y}" for x, y in [*placed, placed[0]])
+    body = [f'<polyline class="tour-line theory-curve" points="{path}"/>']
+    body.extend(f'<circle class="certificate-cell filled" cx="{x}" cy="{y}" r="4"/>' for x, y in placed)
+    body.extend((_text(36, 22, "Illustrative input order"), _text(464, 228, "Visit all points once", anchor="end")))
+    label = "Public point set with an illustrative route in input order"
+    return {"svg": _svg("500 244", label, body), "caption": label,
+            "data": {"radius": 4, "captions": ["Each input is a set of points.",
+                      "A loop in input order is a valid starting route.", "Reorder the visits to shorten the loop."]}}
+
+
+def prediction_scatter(spec, catalog):
+    rows = list(csv.DictReader(io.StringIO(catalog.public_file(spec["id"], "train.csv"))))
+    variable = spec["variables"][-1]
+    samples = [(float(row[variable]), float(row[spec["target"]])) for row in rows[::max(1, len(rows) // 110)]]
+    xvals, yvals = zip(*samples)
+    x0, x1, y0, y1 = min(xvals), max(xvals), min(yvals), max(yvals)
+    xs = [40 + 445 * (value - x0) / (x1 - x0 or 1) for value in xvals]
+    ys = [156 - 134 * (value - y0) / (y1 - y0 or 1) for value in yvals]
+    body = ['<path class="grid-line" d="M37 18v142h451"/>']
+    body.extend(f'<circle class="certificate-cell filled" cx="{_r(x)}" cy="{_r(y)}" r="2"/>'
+                for x, y in zip(xs, ys))
+    body.extend((_text(38, 13, spec["target"]), _text(488, 177, variable, anchor="end")))
+    label = f"Public training observations, {variable} against {spec['target']}"
+    return {"svg": _svg("500 182", label, body), "caption": label,
+            "data": {"radius": 2, "captions": ["Training pairs appear one by one.",
+                      "Compare the inputs with the known training targets.", "Predict the targets for unseen inputs."]}}
+
+
 KINDS = {"predict": series, "hadamard": matrix, "tensor_rank": tensor, "sorting_network": network,
          "ramsey": graph, "optimize": stream, "proof": proof,
-         "kissing": certificate, "majority_circuit": certificate}
+         "kissing": certificate, "majority_circuit": certificate, "wasm-tsp": point_tour}
 MODULES = {series: "series", matrix: "matrix", tensor: "tensor", network: "network",
-           graph: "graph", stream: "stream", proof: "proof", certificate: "certificate"}
+           graph: "graph", stream: "stream", proof: "proof", certificate: "certificate",
+           prediction_scatter: "certificate", point_tour: "certificate"}
 
 
 def build(spec, catalog):
     builder = KINDS.get(spec["verify"].get("checker")) or KINDS.get(spec["answer"])
+    if builder is series and not (spec.get("story", {}).get("series") or {"year", "month"} <= set(spec["variables"])):
+        builder = prediction_scatter
     if builder is None:
         return None
     scene = builder(spec, catalog)

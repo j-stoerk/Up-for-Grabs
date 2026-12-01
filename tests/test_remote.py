@@ -16,6 +16,7 @@ from ufg.jobs import corpus, process_job
 from verifier.compression import evaluate
 from verifier.lean import evaluate as check_proof
 from verifier.server import app
+from verifier.tsp import evaluate as check_tour
 
 
 def codec(text=None):
@@ -44,6 +45,29 @@ async def test_job_through_private_service(tmp_path):
         assert await process_job(core, client)
     result = core.result(queued["submission_id"])
     assert result["status"] == "verified" and result["score"] > 1
+
+
+async def test_tsp_through_private_service(tmp_path):
+    source = Path("problems/computing/hidden-tsp/public/in-order.wat").read_text()
+    core = Core(tmp_path, "http://localhost")
+    actor = core.identity("mcp-tsp-test")
+    queued = core.submit(actor, "hidden-tsp", codec(source), "Visit points in input order.")
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://verifier") as client:
+        assert await process_job(core, client)
+    result = core.result(queued["submission_id"])
+    assert result["status"] == "verified"
+    assert result["score"] > 1 and not result["private_pass"]
+    assert "private_score" not in result
+
+
+def test_tsp_checks_every_visit():
+    source = Path("problems/computing/hidden-tsp/public/in-order.wat").read_text()
+    round_ = [[[0, 0], [1, 0], [1, 1], [0, 1]]]
+    score = check_tour(codec(source), [round_, round_])
+    assert score["score"] == 1
+    broken = source.replace("(local.get $i))\n      (local.set", "(i32.const 0))\n      (local.set")
+    with pytest.raises(ValueError, match="visit each point"):
+        check_tour(codec(broken), [round_, round_])
 
 
 def test_encrypted_restore(tmp_path, monkeypatch):

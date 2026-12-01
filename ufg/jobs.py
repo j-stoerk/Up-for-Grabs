@@ -24,14 +24,35 @@ def corpus(key, partition):
     return chunks
 
 
+def point_sets(key, partition):
+    rng = random.Random(hmac.digest(key, f"hidden-tsp/1/{partition}".encode(), hashlib.sha256))
+    cases = []
+    for index in range(12):
+        count = 16 + (index % 4) * 16
+        centers = [(rng.randrange(64, 960), rng.randrange(64, 960)) for _ in range(4)]
+        points = {}
+        while len(points) < count:
+            if index % 2:
+                cx, cy = rng.choice(centers)
+                point = (cx + rng.randint(-64, 64), cy + rng.randint(-64, 64))
+            else:
+                point = (rng.randrange(1024), rng.randrange(1024))
+            points[point] = None
+        cases.append(list(points))
+    return cases
+
+
+ROUND_GENERATORS = {"compression": corpus, "hidden-tsp": point_sets}
+
+
 async def process_job(core, client):
     job = await asyncio.to_thread(core.next_job)
     if job is None:
         return False
     try:
         payload = {"problem_id": job["problem_id"].split("@")[0], "answer": job["answer"]}
-        if payload["problem_id"] == "compression":
-            payload["rounds"] = [corpus(core.catalog.key, p) for p in ("public", "private")]
+        if generator := ROUND_GENERATORS.get(payload["problem_id"]):
+            payload["rounds"] = [generator(core.catalog.key, p) for p in ("public", "private")]
         resp = await client.post("/verify", json=payload)
         resp.raise_for_status()
         await asyncio.to_thread(core.finish_job, job["job_id"], resp.json(), job["lease"])
