@@ -1,3 +1,10 @@
+# Files run inside Linux containers must keep LF even in Windows checkouts.
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+lean-toolchain text eol=lf
+
 # Keep the exact upstream bytes used by versioned recipes and witnesses.
 ufg/data/sources/Rotmod_LTG.zip binary
 ufg/data/sources/oni.txt -text
