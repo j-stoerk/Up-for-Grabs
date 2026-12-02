@@ -243,7 +243,7 @@
       const maxCols = Math.max(4, Math.floor((width + gap) / (118 + gap)));
       const maxRows = Math.max(3, Math.floor((height + gap) / (84 + gap)));
       const capacity = maxCols * maxRows - fixedCells;
-      const roomyCells = Math.floor((width + gap) / (148 + gap)) * Math.floor((height + gap) / (104 + gap));
+      const roomyCells = Math.floor((width + gap) / (184 + gap)) * Math.floor((height + gap) / (128 + gap));
       const room = Math.min(capacity, Math.max(8, roomyCells - fixedCells));
       const paged = chosen.length > room;
       // Leave space for wide problem tiles on full pages.

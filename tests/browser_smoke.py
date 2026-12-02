@@ -38,6 +38,8 @@ with sync_playwright() as pw:
     shown = page.locator(".problem-tile:visible").count()
     assert 0 < shown <= every and (shown == every or page.locator("[data-pager]").is_visible())
     assert page.locator(".problem-tile[data-grown]:visible").count() >= 3
+    assert page.locator(".problem-tile:visible").evaluate_all(
+        "tiles => tiles.every(tile => tile.offsetWidth >= 196 && tile.offsetHeight >= 120)")
     page.locator(".cat[data-category=Mathematics]").click()
     pager = page.locator("[data-pager]")
     if pager.is_visible():
@@ -77,12 +79,12 @@ with sync_playwright() as pw:
     held.hover()
     carousel.clock.run_for(6000)
     assert snapshot() == first
-    carousel.clock.run_for(3500)
+    carousel.clock.run_for(4500)
     middle = snapshot()
     changed = sum(first[cell] != middle[cell] for cell in first)
     assert 0 < changed < len(first)
     assert first.keys() == middle.keys()
-    carousel.clock.run_for(3900)
+    carousel.clock.run_for(2900)
     latest = snapshot()
     assert first.keys() == latest.keys() and len(set(latest.values())) == len(first)
     assert any(first[cell] != latest[cell] for cell in wide)
