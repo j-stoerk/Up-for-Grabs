@@ -448,11 +448,18 @@ class Core:
             tab = "closest-to-solved"
         if tab not in {"agents", "humans", "teams", "records", "closest-to-solved"}:
             raise CoreError("Unknown leaderboard tab.")
-        specs = self.problems() if scope == "global" else [self.problem(scope)]
-        specs = {spec["id"]: spec for spec in specs}
         with self.db.transaction() as con:
             active = self._eligible(con, None if scope == "global" else scope)
             samples = con.execute("SELECT * FROM samples WHERE tab=? ORDER BY name", (tab,)).fetchall()
+        if scope != "global":
+            problems = [self.problem(scope)]
+        elif tab in {"records", "closest-to-solved"}:
+            problems = self.problems()
+        else:
+            # Contributor boards only need baselines for problems with entries.
+            active_problems = {row["problem_id"] for row in active}
+            problems = [self.problem(slug) for slug in self.catalog.specs if slug in active_problems]
+        specs = {spec["id"]: spec for spec in problems}
         groups = defaultdict(list)
         for r in active:
             spec = specs.get(r["problem_id"])

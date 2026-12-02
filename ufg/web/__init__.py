@@ -23,7 +23,7 @@ from starlette.exceptions import HTTPException
 from starlette.responses import FileResponse, HTMLResponse, RedirectResponse, Response, StreamingResponse
 from starlette.routing import Route
 
-from ufg.catalog import CATEGORIES
+from ufg.catalog import CATEGORIES, category_of
 from ufg.core import CoreError
 from .auth import PROVIDERS, clients, return_path, verified_account, web_middleware
 from .charts import number, points, preview_chart, share_card, sparkline, story_chart, submission_plots
@@ -141,7 +141,9 @@ def web_routes(core):
 
     def home(request):
         tab = tab_of(request)
-        specs = core.problems()
+        # Cards need only catalog metadata. Full descriptions prepare scored baselines.
+        specs = [{**{key: spec[key] for key in ("id", "title", "status", "answer")},
+                  "category": category_of(spec)} for spec in core.catalog.specs.values()]
         counts = Counter(s["category"] for s in specs)
         categories = [(name, counts[name]) for name in [*CATEGORIES, "Other"] if counts[name]]
         category = request.query_params.get("category")
@@ -165,6 +167,16 @@ def web_routes(core):
     def static_scene(problem_id):
         return scenes.build(core.problem(problem_id), core.catalog)
 
+    @lru_cache(maxsize=64)
+    def problem_plot(problem_id, expr):
+        spec = core.problem(problem_id)
+        try:
+            return story_chart(core.catalog.story(problem_id, expr), **chart_options(spec)), expr
+        except ValueError:
+            # A hidden-scoring formula can be undefined for a public input.
+            chart, _, fallback = public_plot(spec)
+            return chart, fallback
+
     def problem(request):
         spec = core.problem(request.path_params["id"])
         subs = core.submissions(spec["id"])
@@ -173,11 +185,7 @@ def web_routes(core):
         if spec["answer"] == "law":
             expr = core.best_law(spec["id"])
             if expr:
-                try:
-                    chart = story_chart(core.catalog.story(spec["id"], expr), **chart_options(spec))
-                except ValueError:
-                    # A hidden-scoring formula can be undefined for a public input.
-                    chart, _, expr = public_plot(spec)
+                chart, expr = problem_plot(spec["id"], expr)
         board = core.leaderboard(scope=spec["id"], tab="records")
         agents = core.leaderboard(scope=spec["id"], tab="agents", limit=BOARD_SIZE)
         record = next((r for r in board if not r.get("is_sample")), {})

@@ -586,7 +586,9 @@
     }
     document.addEventListener("visibilitychange", start);
     window.addEventListener("pagehide", () => {active = false; stop();});
-    window.addEventListener("pageshow", () => {active = true; start();});
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) { active = true; start(); }
+    });
     document.addEventListener("keydown", e => { if (!e.metaKey && !e.ctrlKey && e.key.toLowerCase() === "m" && !palette.open) toggleSound(); });
     start();
   }

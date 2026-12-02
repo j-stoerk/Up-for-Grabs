@@ -45,8 +45,10 @@ body.tiles.fit{overflow:hidden}
 #catalog-board::backdrop{background:#0007}
 #catalog-board form{display:flex;justify-content:flex-end;margin-bottom:8px}
 @media(max-width:520px){.mosaic{padding:8px;--gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:no-preference){.mosaic>.tile:not(.t-brand){animation:tile-in .46s var(--ease) backwards}.mosaic>.tile:nth-child(9n+1){animation-delay:0.025s}.mosaic>.tile:nth-child(9n+2){animation-delay:0.050s}.mosaic>.tile:nth-child(9n+3){animation-delay:0.075s}.mosaic>.tile:nth-child(9n+4){animation-delay:0.100s}.mosaic>.tile:nth-child(9n+5){animation-delay:0.125s}.mosaic>.tile:nth-child(9n+6){animation-delay:0.150s}.mosaic>.tile:nth-child(9n+7){animation-delay:0.175s}.mosaic>.tile:nth-child(9n+8){animation-delay:0.200s}.mosaic>.tile:nth-child(9n+9){animation-delay:0.225s}}
-@keyframes tile-in{from{opacity:0;transform:translateY(10px) scale(.98)}}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+  html:not(.returning-home) .mosaic>.tile:not(.t-brand,.is-solved){animation:tile-in .18s var(--ease) backwards}
+}
+@keyframes tile-in{from{opacity:0;transform:translateY(4px)}}
 
 .t-board tr.slot th,.t-board tr.slot td{color:var(--soft);font-weight:400;opacity:.7}
 .t-board tr.slot th{font-style:italic}
@@ -87,7 +89,7 @@ body.tiles.fit{overflow:hidden}
 .check circle{stroke-width:2.4;stroke-dasharray:139;stroke-dashoffset:139;transform:rotate(-90deg);transform-origin:center}
 .check path{stroke-width:3.4;stroke-dasharray:34;stroke-dashoffset:34}
 @media(prefers-reduced-motion:no-preference){
-  .mosaic>.tile.is-solved{animation:tile-in .46s var(--ease) backwards,solve-dark var(--darken-duration) var(--darken-ease) var(--darken-delay) both}
+  .mosaic>.tile.is-solved{animation:solve-dark var(--darken-duration) var(--darken-ease) var(--darken-delay) both}
   .is-solved strong{animation:solve-text var(--darken-duration) var(--darken-ease) var(--darken-delay) both}
   .is-solved .meta,.is-solved .foot{animation:solve-soft var(--darken-duration) var(--darken-ease) var(--darken-delay) both}
   .is-solved .check{animation:check-pop 1.8s cubic-bezier(.3,1.5,.5,1) calc(var(--d) + .2s) both}

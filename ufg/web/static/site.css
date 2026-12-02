@@ -86,11 +86,7 @@ blockquote{border-left:2px solid var(--line);padding-left:1rem;margin-left:0}cit
 #tour:fullscreen{background:var(--paper);overflow:auto;padding:2rem}.js-only,[hidden]{display:none!important}.js .js-only:not([hidden]){display:inline-flex!important}
 [data-scene]{position:relative}[data-scene] canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #palette{width:min(90vw,26rem);padding:1.2rem;color:var(--ink)}#palette::backdrop{background:#0007}#palette form,#palette nav{display:flex;justify-content:space-between;gap:.4rem;margin-bottom:.65rem}#palette nav{flex-direction:column;margin:.6rem 0 0}#palette nav a{padding:.3rem}
-@media(prefers-reduced-motion:no-preference){
-  @view-transition{navigation:auto}
-  ::view-transition-group(*){animation-duration:280ms;animation-timing-function:var(--ease)}
-  .button,.tabs a{transition:opacity .18s var(--ease)}
-}
+@media(prefers-reduced-motion:no-preference){.button,.tabs a{transition:opacity .18s var(--ease)}}
 #board-rows{position:relative;isolation:isolate;overflow:hidden}
 .record-wash{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,var(--wash),transparent);z-index:1}
 .record-chip{color:var(--red);margin-left:.3rem}
@@ -145,21 +141,11 @@ main.wrap .reading>section>h2:first-child,main.wrap aside>section>h3:first-child
 }
 
 
-/* Page transitions. A problem tile opens into its page header and closes back into the tile;
-   navigation tiles fly into the tile bar and the headline shrinks into the logo. Everything else
-   recedes and the new page rises in. */
-@media(prefers-reduced-motion:no-preference){
-  ::view-transition-group(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
-  ::view-transition-old(*),::view-transition-new(*){animation-duration:.24s;animation-timing-function:ease}
-  ::view-transition-old(root){animation:vt-recede .24s ease-in both}
-  ::view-transition-new(root){animation:vt-rise .34s cubic-bezier(.22,1,.36,1) .06s both}
-  ::view-transition-old(*):only-child{animation:vt-fade-out .2s ease both}
-  ::view-transition-new(*):only-child{animation:vt-fade-in .28s ease .08s both}
-  ::view-transition-old(*),::view-transition-new(*){height:100%;width:100%;object-fit:cover;overflow:clip}
+/* A short shared-element transition keeps the selected tile connected to its title. */
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  @view-transition{navigation:auto}
+  ::view-transition-group(*){animation-duration:160ms;animation-timing-function:var(--ease)}
 }
-@keyframes vt-recede{to{opacity:0;transform:scale(.985)}}
-@keyframes vt-rise{from{opacity:0;transform:translateY(8px)}}
-@keyframes vt-fade-out{to{opacity:0}}@keyframes vt-fade-in{from{opacity:0}}
 /* Proposing a problem is the one call to action that stands out: solid red. */
 .tile.nav.t-propose{background:var(--red);border-color:var(--red);color:#fff}.tile.nav.t-propose:hover{background:color-mix(in srgb,var(--red) 86%,#000);border-color:color-mix(in srgb,var(--red) 86%,#000)}.tile.nav.t-propose b{color:#fff;opacity:.85}
 /* Give the action its own row and keep paired fields within the form. */

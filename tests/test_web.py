@@ -92,6 +92,36 @@ def test_public_pages_and_performance_budget(core):
         assert total <= 75_000, total
 
 
+def test_catalog_cards_do_not_prepare_full_problem_descriptions(tmp_path, monkeypatch):
+    core = Core(tmp_path, "https://ufg.test")
+
+    def unexpected_description(_slug):
+        raise AssertionError("Rendering catalog cards requested a full problem description")
+
+    monkeypatch.setattr(core.catalog, "_describe", unexpected_description)
+    with browser(core) as client:
+        response = client.get("/")
+        assert response.status_code == 200 and 'href="/p/sparc"' in response.text
+
+
+def test_problem_chart_is_reused_until_the_formula_changes(core, monkeypatch):
+    formulas = iter(("gbar", "gbar", "2 * gbar"))
+    monkeypatch.setattr(core, "best_law", lambda problem_id: next(formulas))
+    story = core.catalog.story
+    requests = []
+
+    def tracked_story(problem_id, formula):
+        requests.append((problem_id, formula))
+        return story(problem_id, formula)
+
+    monkeypatch.setattr(core.catalog, "story", tracked_story)
+    with browser(core) as client:
+        for formula in ("gbar", "gbar", "2 * gbar"):
+            response = client.get("/p/sparc")
+            assert response.status_code == 200 and f"<code>{formula}</code>" in response.text
+    assert requests == [("sparc", "gbar"), ("sparc", "2 * gbar")]
+
+
 def test_playground_claim_and_token(core, monkeypatch):
     monkeypatch.setenv("UFG_GITHUB_CLIENT_ID", "test-client")
     monkeypatch.setenv("UFG_GITHUB_CLIENT_SECRET", "test-secret")

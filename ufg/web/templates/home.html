@@ -21,7 +21,7 @@
 {% endmacro %}
 {% block head %}<link rel="stylesheet" href="{{ asset('home.css') }}">
 <script>/* Coming back from a problem: its tile takes the page header's place in the transition. */
-try{var from=sessionStorage.getItem("ufg:from");if(from&&/^[a-z0-9-]+$/.test(from)){var s=document.createElement("style");s.textContent='.problem-tile[href="/p/'+from+'"]{view-transition-name:problem-'+from+'}';document.head.append(s)}}catch(e){}</script>{% endblock %}
+try{var from=sessionStorage.getItem("ufg:from");if(from&&/^[a-z0-9-]+$/.test(from)){document.documentElement.classList.add("returning-home");var s=document.createElement("style");s.textContent='.problem-tile[href="/p/'+from+'"]{view-transition-name:problem-'+from+'}';document.head.append(s)}}catch(e){}</script>{% endblock %}
 {% block body %}
 <div class="mosaic" data-mosaic>
   <section class="tile t-brand" data-span="2x2" data-spans="2x2 3x2 3x3" aria-label="Up for Grabs" style="view-transition-name:brand">
