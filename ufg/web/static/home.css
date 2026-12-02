@@ -78,7 +78,7 @@ body.tiles.fit{overflow:hidden}
   .is-solved .meta,.is-solved .foot{animation:solve-soft 4s cubic-bezier(.45,0,.25,1) var(--d) both}
   .is-solved .check{animation:check-pop 1.8s cubic-bezier(.3,1.5,.5,1) calc(var(--d) + .2s) both}
   .is-solved .check circle{animation:draw 2.3s cubic-bezier(.65,0,.35,1) calc(var(--d) + .3s) forwards}
-  .is-solved .check path{animation:draw 1.4s cubic-bezier(.5,0,.2,1) calc(var(--d) + 2.4s) forwards}
+  .is-solved .check path{animation:draw .35s cubic-bezier(.4,0,.2,1) calc(var(--d) + 2.5s) forwards}
 }
 @media(prefers-reduced-motion:reduce){.is-solved{background:var(--solved-bg);border-color:var(--solved-bg)}.is-solved strong{color:var(--solved-fg)}.is-solved .meta,.is-solved .foot{color:var(--solved-soft)}.check circle,.check path{stroke-dashoffset:0}}
 @keyframes solve-dark{to{background:var(--solved-bg);border-color:var(--solved-bg)}}
