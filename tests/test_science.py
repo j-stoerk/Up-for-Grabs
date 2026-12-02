@@ -168,7 +168,10 @@ def test_ramsey_counts_match_brute_force_and_published_graphs(catalog):
 
 def test_new_law_baselines_reproduce(catalog):
     for pid in ("nuclear-binding", "exoplanet-radius", "aftershock-rates", "city-growth",
-                "city-zipf", "lifespan", "metabolic-allometry", "superconductivity"):
+                "city-zipf", "lifespan", "metabolic-allometry", "superconductivity",
+                "aqueous-solubility", "hydration-free-energy", "molecular-polarizability", "alpha-decay",
+                "ionization-energies", "preston-curve", "qt-interval", "mortality-curve",
+                "electrolyte-conductivity", "solid-electrolytes", "thermal-runaway"):
         spec = catalog.problem(pid)
         named = next(b for b in spec["baselines"] if "formula" in b)
         result = catalog.verify(pid, {"formula": named["formula"]})
@@ -229,3 +232,13 @@ def test_approved_preparation_exports_only_public_data(catalog, tmp_path):
         _check_url("http://127.0.0.1/dataset.csv")
     with pytest.raises(ValueError, match="HTTPS source"):
         _check_url("https://zenodo.org.example.com/dataset.csv")
+
+
+def test_categories_cover_the_sciences(catalog):
+    from collections import Counter
+    counts = Counter(p["category"] for p in catalog.problems())
+    assert "Other" not in counts
+    assert counts["Chemistry"] >= 3 and counts["Physics"] >= 3 and counts["Medicine"] >= 3
+    batteries = [p for p in catalog.problems() if "batteries" in p["tags"]]
+    assert len(batteries) == 3 and {p["category"] for p in batteries} == {"Chemistry"}
+    assert {p["id"] for p in catalog.problems(category="medicine")} >= {"qt-interval", "preston-curve", "mortality-curve"}

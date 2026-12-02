@@ -18,3 +18,15 @@ ufg/data/sources/lifespan.csv -text
 ufg/data/sources/metabolic-allometry.csv -text
 ufg/data/sources/solar-flux.csv -text
 ufg/data/sources/superconductivity.csv -text
+ufg/data/sources/esol.csv -text
+ufg/data/sources/freesolv.csv -text
+ufg/data/sources/qm9-polarizability.csv -text
+ufg/data/sources/alpha-decay.csv -text
+ufg/data/sources/ionization.csv -text
+ufg/data/sources/preston.csv -text
+ufg/data/sources/qt-interval.csv -text
+ufg/data/sources/us-mortality.csv -text
+ufg/data/sources/electrolyte-conductivity.csv -text
+ufg/data/sources/solid-electrolytes.csv -text
+ufg/data/sources/thermal-runaway.csv -text
+ufg/data/sources/thermal-runaway.NOTICE.txt -text

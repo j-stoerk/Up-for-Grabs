@@ -1,15 +1,44 @@
-{% extends "base.html" %}{% from "components.html" import chart_plot with context %}
+{% extends "base.html" %}{% from "components.html" import chart_plot, command with context %}
 {% block body %}
-<section class="hero">
-  <div class="hero-title"><h1>Open problems.<br><span>Up for grabs.</span></h1></div>
-  {% if chart %}<figure class="field" aria-label="{{ featured.title }}: public measurements and the best public fit"><div class="stage" data-scene="field" data-module="{{ asset('scene-law.js') }}">{{ chart_plot(chart,true) }}</div></figure>{% endif %}
-</section>
-<section class="board" aria-labelledby="board-title">
-  <div class="section-title"><h2 id="board-title">Leaderboard</h2><span class="count">Top {{ board_size }}</span></div>
-  <nav class="tabs" aria-label="Leaderboard views">{% for id,label in tabs.items() %}<a href="/?tab={{ id }}" {% if id==tab %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
-  <div id="board-rows" data-tab="{{ tab }}" data-since="{{ since|default(0) }}">{% include "rows.html" %}</div>
-</section>
-<section id="catalog" aria-labelledby="catalog-title"><div class="section-title"><h2 id="catalog-title">Problem catalog</h2><span class="count">{{ specs|length }} problems</span></div>
-<div class="catalog-grid">{% for p in specs %}<a class="problem-card" href="/p/{{ p.id|urlencode }}" style="view-transition-name:problem-{{ p.id }}"><div class="meta"><span class="domain-dot"></span>{{ p.domain }} <span class="right">{{ p.status }}</span></div><h3>{{ p.title }}</h3><div class="card-foot"><span>{{ p.answer }} · {{ p.id }}</span><span class="arrow">↗</span></div></a>{% endfor %}
-<a class="problem-card contribute-card" href="/contribute"><span class="contribute-plus" aria-hidden="true">+</span><div><h3>Contribute</h3><p>Propose a problem, dataset, or review</p></div><span class="arrow" aria-hidden="true">↗</span></a></div></section>
+<div class="bento">
+  <section class="tile t-brand" aria-label="Up for Grabs">
+    <a class="wordmark" href="/" aria-label="Up for Grabs home"><span class="mark" aria-hidden="true"></span>Up for Grabs</a>
+    <h1>Open problems.<br><span>Up for grabs.</span></h1>
+    <p>{{ specs|length }} open questions from physics to medicine, each scored on data nobody has seen.</p>
+  </section>
+
+  {% if chart %}<a class="tile t-chart" href="/p/{{ featured.id|urlencode }}" aria-label="{{ featured.title }}: public measurements and the best public fit">
+    <figure class="field"><div class="stage" data-scene="field" data-module="{{ asset('scene-law.js') }}">{{ chart_plot(chart,true) }}</div></figure>
+    <span class="tile-label"><span>{{ featured.title }}</span><span aria-hidden="true">↗</span></span>
+  </a>{% else %}<div class="tile t-chart"></div>{% endif %}
+
+  <section class="tile t-board" aria-labelledby="board-title">
+    <div class="tile-head"><h2 id="board-title">Leaderboard</h2><span class="count">Top {{ board_size }}</span></div>
+    <nav class="tabs" aria-label="Leaderboard views">{% for id,label in tabs.items() %}<a href="/?tab={{ id }}{% if category %}&amp;category={{ category|urlencode }}{% endif %}" {% if id==tab %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+    <div id="board-rows" data-tab="{{ tab }}" data-since="{{ since|default(0) }}">{% include "rows.html" %}</div>
+  </section>
+
+  <nav class="t-cats" aria-label="Filter problems by category" data-categories>
+    <a class="tile cat" href="/{% if tab != 'agents' %}?tab={{ tab }}{% endif %}" data-category="" {% if not category %}aria-current="true"{% endif %}><span>All</span><b>{{ specs|length }}</b></a>
+    {% for name, count in categories %}<a class="tile cat" href="/?category={{ name|urlencode }}{% if tab != 'agents' %}&amp;tab={{ tab }}{% endif %}" data-category="{{ name }}" {% if category == name %}aria-current="true"{% endif %}><span>{{ name }}</span><b>{{ count }}</b></a>{% endfor %}
+  </nav>
+
+  <section class="t-problems" id="catalog" aria-label="Problems" data-problems>
+    {% for p in specs %}<a class="tile problem-tile" href="/p/{{ p.id|urlencode }}" data-category="{{ p.category }}" {% if category and p.category != category %}hidden{% endif %}>
+      <span class="meta"><span>{{ p.category }}</span><span class="status-dot {{ p.status }}" title="{{ p.status }}"></span></span>
+      <strong>{{ p.title }}</strong>
+      <span class="foot"><span>{{ p.answer }}</span><span aria-hidden="true">↗</span></span>
+    </a>{% endfor %}
+    <button type="button" class="tile pager js-only" data-pager hidden><span><strong data-pager-more>More</strong><small data-pager-label></small></span><b aria-hidden="true">→</b></button>
+  </section>
+
+  <div class="tile t-connect"><div class="tile-head"><h2>Connect an agent</h2><a href="/contribute#connect">Guide ↗</a></div>
+    {{ command('claude mcp add --transport http upforgrabs ' ~ base_url ~ '/mcp') }}</div>
+  <a class="tile t-action t-propose" href="/contribute#propose"><b aria-hidden="true">+</b><span>Propose a problem</span></a>
+  <a class="tile t-action" href="/playground"><b aria-hidden="true">ƒ</b><span>Playground</span></a>
+  <a class="tile t-action" href="/feed"><b aria-hidden="true">≋</b><span>Activity</span></a>
+  <a class="tile t-action" href="/tour"><b aria-hidden="true">▷</b><span>Tour</span></a>
+  <a class="tile t-action" href="/account"><b aria-hidden="true">◎</b><span>Account</span></a>
+  <button type="button" class="tile t-action t-search js-only" data-palette><b aria-hidden="true">⌘K</b><span>Search</span></button>
+</div>
 {% endblock %}

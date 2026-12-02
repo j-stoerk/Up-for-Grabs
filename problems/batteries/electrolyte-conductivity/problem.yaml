@@ -1,0 +1,74 @@
+id: electrolyte-conductivity
+title: Conductivity of lithium-ion battery electrolytes
+domain: Electrochemistry
+category: Chemistry
+tags:
+- batteries
+- electrolytes
+- LiPF6
+- ionic conductivity
+- CALiSol-23
+summary: Predict the ionic conductivity of LiPF6 carbonate electrolytes from salt concentration, temperature and solvent blend.
+variables:
+- c
+- T
+- ec
+- pc
+- dmc
+- emc
+- dec
+target: k
+units:
+  c: mol LiPF6 per kg solvent
+  T: K
+  ec: EC weight fraction
+  pc: PC weight fraction
+  dmc: DMC weight fraction
+  emc: EMC weight fraction
+  dec: DEC weight fraction
+  k: mS/cm
+verify:
+  metric: log_rmse
+  complexity_cap: 80
+  direction: minimize
+solved_when:
+  at_most: 0.15
+submission_format:
+  formula: 10*c*exp(-0.5*c)*exp(-600/(T - 160))
+story:
+  x: c
+data:
+  adapter: csv
+  source: electrolyte-conductivity.csv
+  url: https://doi.org/10.11583/DTU.24559960.v1
+  sha256: 396094b4ecf499579fce8c45ffdfc8d04e132da2e7f2ba8d3fac1bee40ad1697
+  license: CC-BY-4.0
+  columns:
+    c: c
+    T: T
+    ec: ec
+    pc: pc
+    dmc: dmc
+    emc: emc
+    dec: dec
+    k: k
+  id_column: id
+  group_column: group
+  split: calisol-blends-v1
+baselines:
+- name: Log-linear trend
+  formula: 10**(-4.379 - 0.4893*c + 0.02243*T - 0.7076*ec - 1.3578*pc - 0.6454*dmc - 0.8584*emc - 0.8098*dec)
+credits:
+  data_contributors:
+  - Paolo Vincenzo Freiesleben de Blasio
+  - Jonas Thusgaard Elsborg
+  - Tejs Vegge
+  - Eibar Flores
+  - Arghya Bhowmik
+references:
+- https://doi.org/10.11583/DTU.24559960.v1
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'

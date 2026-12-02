@@ -1,0 +1,58 @@
+id: preston-curve
+title: 'The Preston curve: income and life expectancy'
+domain: Public health
+category: Medicine
+tags:
+- life expectancy
+- income
+- global health
+- Preston curve
+summary: Predict a country's life expectancy from its income per person and the calendar year.
+variables:
+- gdp
+- year
+target: life
+units:
+  gdp: GDP per capita (constant international $)
+  year: calendar year
+  life: life expectancy at birth (years)
+verify:
+  metric: rmse
+  complexity_cap: 64
+  direction: minimize
+solved_when:
+  at_most: 4.5
+submission_format:
+  formula: 7*log(gdp) + 0.2*(year - 2000)
+story:
+  x: gdp
+  log_axes: true
+data:
+  adapter: csv
+  source: preston.csv
+  url: https://ourworldindata.org/grapher/life-expectancy-vs-gdp-per-capita
+  sha256: eefa7d32302a075c97ca1a44ccde671e40ba51e017e206ad01fe31fa6ccf4500
+  license: CC-BY-4.0
+  columns:
+    year: year
+    gdp: gdp
+    life: life
+  id_column: id
+  group_column: group
+  split: owid-countries-v1
+baselines:
+- name: Preston curve with a time trend
+  formula: 0.797 + 7.4733*log(gdp) + 0.1655*(year - 2000)
+credits:
+  data_contributors:
+  - Our World in Data
+  - UN World Population Prospects
+  - Maddison Project Database
+references:
+- https://doi.org/10.1080/00324728.1975.10410201
+- https://ourworldindata.org/life-expectancy
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'

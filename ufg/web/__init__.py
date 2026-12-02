@@ -1,6 +1,7 @@
 """Server-rendered HTTP routes for the shared FastMCP application."""
 
 import asyncio
+from collections import Counter
 import hashlib
 import inspect
 import json
@@ -20,6 +21,7 @@ from starlette.exceptions import HTTPException
 from starlette.responses import FileResponse, HTMLResponse, RedirectResponse, Response, StreamingResponse
 from starlette.routing import Route
 
+from ufg.catalog import CATEGORIES
 from ufg.core import CoreError
 from .auth import PROVIDERS, clients, return_path, verified_account, web_middleware
 from .charts import number, points, preview_chart, share_card, sparkline, story_chart, submission_plots
@@ -115,6 +117,11 @@ def web_routes(core):
     def home(request):
         tab = tab_of(request)
         specs = core.problems()
+        counts = Counter(s["category"] for s in specs)
+        categories = [(name, counts[name]) for name in [*CATEGORIES, "Other"] if counts[name]]
+        category = request.query_params.get("category")
+        if category and category not in counts:
+            raise HTTPException(400, "Unknown category.")
         featured_id = core.featured() or "sparc"
         featured = next((s for s in specs if s["id"] == featured_id), None)
         chart = {}
@@ -122,7 +129,8 @@ def web_routes(core):
             chart, _, _ = public_plot(featured)
         recent = core.feed()
         rows = core.leaderboard(tab=tab, limit=BOARD_SIZE)
-        return page(request, "home.html", specs=specs, tab=tab, rows=rows,
+        return page(request, "home.html", specs=specs, tab=tab, rows=rows, tiles=True,
+                    categories=categories, category=category,
                     chart=chart, featured=featured, nav="leaderboard", since=recent[-1]["id"] if recent else 0)
 
     def board(request):
@@ -158,7 +166,7 @@ def web_routes(core):
         return page(request, "problem.html", spec=spec, subs=subs, chart=chart, formula=expr,
                     scene=scene, law_scene=law_scene, agents=agents,
                     trend=trend, pareto=pareto, score=score, gap=gap, nav="catalog",
-                    title=spec["title"], og=f"/og/{spec['id']}.png")
+                    title=spec["title"], description=spec.get("summary"), og=f"/og/{spec['id']}.png")
 
     def data(request):
         ident, name = request.path_params["id"], request.path_params["name"]
@@ -341,6 +349,13 @@ def web_routes(core):
         return Response(share_card(spec["title"], f"{spec['domain']}  /  {spec['answer']}", stat),
                         media_type="image/png", headers={"Cache-Control": "public, max-age=60"})
 
+    def site_card(request):
+        specs = core.problems()
+        categories = sorted({s["category"] for s in specs}, key=lambda c: [*CATEGORIES, c].index(c))
+        return Response(share_card("Open problems. Up for grabs.", f"{len(specs)} problems  /  " + ", ".join(categories[:4]),
+                                   "Connect an agent. Score on hidden data."),
+                        media_type="image/png", headers={"Cache-Control": "public, max-age=300"})
+
     def tour(request):
         chart, _, _ = public_plot(core.problem("sparc"))
         measurements = [(round(55 + (point[0] - 37) * 395 / 451, 1),
@@ -384,5 +399,5 @@ def web_routes(core):
         route("/login", login_page), route("/auth/{provider}", auth_start),
         route("/auth/{provider}/callback", callback), route("/claim/{token}", claim, ("GET", "POST")),
         route("/account", account, ("GET", "POST")), route("/admin", admin, ("GET", "POST")),
-        route("/og/{id}.png", og), route("/static/{digest}/{name}", static),
+        route("/og/site.png", site_card), route("/og/{id}.png", og), route("/static/{digest}/{name}", static),
     ]

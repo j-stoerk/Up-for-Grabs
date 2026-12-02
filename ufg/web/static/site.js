@@ -110,6 +110,73 @@
       menu.querySelector("summary").focus();
     }
   });
+  // Tile homepage: the category filter and the pager keep every problem inside the viewport.
+  const problemGrid = document.querySelector("[data-problems]");
+  if (problemGrid) {
+    const tiles = [...problemGrid.querySelectorAll(".problem-tile")];
+    const pager = problemGrid.querySelector("[data-pager]"), pagerLabel = pager.querySelector("[data-pager-label]");
+    const cats = [...document.querySelectorAll("[data-categories] [data-category]")];
+    let category = cats.find(c => c.hasAttribute("aria-current"))?.dataset.category || "", pageIndex = 0;
+    const fits = () => matchMedia("(min-width: 1001px) and (min-height: 601px)").matches;
+    const layout = animate => {
+      const chosen = tiles.filter(t => !category || t.dataset.category === category);
+      let capacity = chosen.length, columns = 0, rows = 0;
+      delete problemGrid.dataset.paged;
+      problemGrid.style.gridTemplateRows = problemGrid.style.gridTemplateColumns = "";
+      if (fits()) {
+        const style = getComputedStyle(problemGrid), gap = parseFloat(style.rowGap) || 8;
+        const width = problemGrid.clientWidth, height = problemGrid.clientHeight;
+        const maxCols = style.gridTemplateColumns.split(" ").length;
+        const maxRows = Math.max(1, Math.floor((height + gap) / (92 + gap)));
+        capacity = maxCols * maxRows;
+        [columns, rows] = [maxCols, maxRows];
+        if (chosen.length && chosen.length <= capacity) {
+          // Few tiles grow to fill the area, close to a 1.6:1 shape, with few empty cells.
+          let best = Infinity;
+          for (let c = 1; c <= maxCols; c++) {
+            const r = Math.ceil(chosen.length / c);
+            if (r > maxRows) continue;
+            const w = (width - (c - 1) * gap) / c, h = (height - (r - 1) * gap) / r;
+            const cost = Math.abs(Math.log(w / h / 1.6)) + (c * r - chosen.length) * .35;
+            if (cost < best) { best = cost; columns = c; rows = r; }
+          }
+        }
+        problemGrid.dataset.paged = "";
+        problemGrid.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
+        problemGrid.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
+      }
+      const paged = chosen.length > capacity, size = paged ? Math.max(1, capacity - 1) : capacity;
+      const pages = Math.max(1, Math.ceil(chosen.length / size));
+      pageIndex %= pages;
+      const shown = chosen.slice(pageIndex * size, pageIndex * size + size);
+      for (const t of tiles) t.hidden = !shown.includes(t);
+      pager.hidden = !paged;
+      if (paged) {
+        const rest = chosen.length - (pageIndex * size + shown.length);
+        pager.querySelector("[data-pager-more]").textContent = rest > 0 ? `${rest} more` : "Back to the start";
+        pagerLabel.textContent = `Page ${pageIndex + 1} of ${pages}`;
+      }
+      if (animate) shown.forEach((t, i) => move(t, [{opacity: 0, transform: "translateY(10px) scale(.96)"},
+                                                   {opacity: 1, transform: "none"}], 280, 40 + i * 16));
+    };
+    for (const link of cats) link.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      for (const other of cats) other.toggleAttribute("aria-current", other === link);
+      link.setAttribute("aria-current", "true");
+      category = link.dataset.category; pageIndex = 0;
+      history.replaceState(null, "", link.href);
+      layout(true);
+    });
+    pager.addEventListener("click", () => { pageIndex++; layout(true); });
+    // The clicked tile morphs into the problem page title across the navigation.
+    for (const tile of tiles) tile.addEventListener("click", () => {
+      tile.style.viewTransitionName = "problem-" + tile.pathname.split("/").pop();
+    });
+    let resizeTimer;
+    addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => layout(false), 120); });
+    layout(false);
+  }
   const palette = document.getElementById("palette");
   const openPalette = () => {
     palette.showModal();

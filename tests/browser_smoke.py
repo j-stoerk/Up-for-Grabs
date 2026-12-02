@@ -30,12 +30,24 @@ with sync_playwright() as pw:
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(url)
-    assert page.locator(".hero h1").count() == 1
+    # The tile homepage fills the viewport exactly and never scrolls on a desktop.
+    assert page.locator(".t-brand h1").count() == 1
+    assert page.evaluate("document.documentElement.scrollHeight === innerHeight")
+    assert page.get_by_role("link", name="Propose a problem").get_attribute("href") == "/contribute#propose"
+    every = page.locator(".problem-tile").count()
+    shown = page.locator(".problem-tile:visible").count()
+    assert 0 < shown <= every and (shown == every or page.locator("[data-pager]").is_visible())
+    page.locator(".cat[data-category=Chemistry]").click()
+    page.wait_for_url("**/?category=Chemistry")
+    tiles = page.locator(".problem-tile:visible")
+    assert tiles.count() >= 3 and all(t == "Chemistry" for t in tiles.evaluate_all("ts => ts.map(t => t.dataset.category)"))
+    assert page.evaluate("document.documentElement.scrollHeight === innerHeight")
+    page.goto(url+"/playground")
     assert page.locator("footer").inner_text() == "© 2026"
     assert page.locator(".mast-inner > nav").get_by_role("link", name="Tour", exact=True).count() == 1
-    assert page.get_by_role("link", name="Contribute Propose a problem, dataset, or review").get_attribute("href") == "/contribute"
     a, b = [page.locator(selector).bounding_box()["height"] for selector in ("[data-palette]", ".head-control[href='/account']")]
     assert a == b == 34, (a, b)
+    page.goto(url)
     for width in (1312, 1170, 1081, 1024, 941, 880, 630, 390, 320):
         page.set_viewport_size({"width":width, "height":825})
         assert page.evaluate("document.documentElement.scrollWidth === innerWidth"), width

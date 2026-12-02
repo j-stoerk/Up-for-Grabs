@@ -1,0 +1,62 @@
+id: thermal-runaway
+title: Heat released in battery thermal runaway
+domain: Electrochemistry
+category: Chemistry
+tags:
+- batteries
+- safety
+- thermal runaway
+- calorimetry
+summary: Predict how much heat a lithium-ion cell releases when it fails, from its stored energy, voltage and mass.
+variables:
+- energy
+- ocv
+- mass
+target: heat
+units:
+  energy: rated energy (Wh)
+  ocv: open-circuit voltage before the test (V)
+  mass: cell mass (g)
+  heat: total heat (kJ)
+verify:
+  metric: log_rmse
+  complexity_cap: 64
+  direction: minimize
+solved_when:
+  at_most: 0.1
+submission_format:
+  formula: 3.6*energy
+story:
+  x: energy
+  log_axes: true
+data:
+  adapter: csv
+  source: thermal-runaway.csv
+  url: https://www.nlr.gov/transportation/battery-failure.html
+  sha256: a86322050a78a20e017425f4a9c6471de537c1ead974cb2da9734150ae5e9095
+  license: NREL data notice (see thermal-runaway.NOTICE.txt)
+  columns:
+    energy: energy
+    ocv: ocv
+    mass: mass
+    heat: heat
+  id_column: id
+  group_column: group
+  split: bfd-cells-v1
+baselines:
+- name: Heat equals stored electrical energy
+  formula: 3.6*energy
+credits:
+  data_contributors:
+  - National Renewable Energy Laboratory
+  - NASA
+  - William Q. Walker
+  - Donal P. Finegan
+references:
+- https://www.nlr.gov/transportation/battery-failure.html
+- https://ntrs.nasa.gov/citations/20205010312
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'

@@ -1,4 +1,6 @@
+from collections import Counter
 import gzip
+from html import escape
 import re
 from urllib.parse import urlparse
 
@@ -47,9 +49,27 @@ def test_public_pages_and_performance_budget(core):
         page = client.get("/")
         assert "s-maxage" in page.headers["cache-control"]
         html = page.text
-        assert 'class="problem-card contribute-card" href="/contribute"' in html
-        assert '<footer class="wrap">© 2026</footer>' in html
-        assert re.search(r'<nav aria-label="Main">.*?<a href="/tour"[^>]*>Tour</a>', html)
+        # The homepage is one grid of tiles: no masthead or footer, every destination is a tile.
+        assert 'class="tile t-action t-propose" href="/contribute#propose"' in html
+        assert '<footer' not in html and '<header class="mast"' not in html
+        assert html.count('class="tile problem-tile"') == len(core.problems())
+        for name, count in Counter(p["category"] for p in core.problems()).items():
+            assert f'data-category="{escape(name)}"' in html
+        chemistry = client.get("/?category=Chemistry").text
+        hidden = re.findall(r'class="tile problem-tile"[^>]*data-category="([^"]+)"[^>]* hidden[ >]', chemistry)
+        assert hidden and "Chemistry" not in hidden
+        assert client.get("/?category=Astrology").status_code == 400
+        # Every page shares as a large card with a title, description and absolute image URL.
+        for tag in ('property="og:description"', 'name="twitter:card" content="summary_large_image"',
+                    f'property="og:image" content="{core.base_url}/og/site.png"', f'property="og:url" content="{core.base_url}/"'):
+            assert tag in html, tag
+        problem_page = client.get("/p/qt-interval").text
+        assert f'content="{core.base_url}/og/qt-interval.png"' in problem_page and "heart rate, age and sex" in problem_page
+        site = client.get("/og/site.png")
+        assert site.headers["content-type"] == "image/png" and site.content[16:24] == (1200).to_bytes(4, "big") + (630).to_bytes(4, "big")
+        inner = client.get("/playground").text
+        assert '<footer class="wrap">© 2026</footer>' in inner
+        assert re.search(r'<nav aria-label="Main">.*?<a href="/tour"[^>]*>Tour</a>', inner)
         static = set(re.findall(r"/static/[a-f0-9]+/[a-zA-Z0-9.-]+", html))
         total = len(gzip.compress(page.content))
         for url in static:
@@ -62,7 +82,8 @@ def test_public_pages_and_performance_budget(core):
                 total += min(len(response.content), len(gzip.compress(response.content)))
             if url.endswith("site.js"):
                 assert len(gzip.compress(response.content)) <= 15_000
-        assert total <= 70_000, total
+        # The tile homepage carries every problem in the catalog, so its budget is 75 KB.
+        assert total <= 75_000, total
 
 
 def test_playground_claim_and_token(core, monkeypatch):

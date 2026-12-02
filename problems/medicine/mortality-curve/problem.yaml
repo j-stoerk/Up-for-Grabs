@@ -1,0 +1,60 @@
+id: mortality-curve
+title: The age pattern of human mortality
+domain: Epidemiology
+category: Medicine
+tags:
+- mortality
+- Gompertz
+- life tables
+- ageing
+summary: Predict the probability of dying at each age from age, sex and a population's life expectancy.
+variables:
+- age
+- female
+- e0
+target: qx
+units:
+  age: years
+  female: 1 for female, 0 for male
+  e0: life expectancy at birth of the population (years)
+  qx: probability of dying before the next birthday
+verify:
+  metric: log_rmse
+  complexity_cap: 64
+  direction: minimize
+solved_when:
+  at_most: 0.1
+submission_format:
+  formula: 10**(-1.1 + 0.031*age - 0.036*e0)
+story:
+  x: age
+data:
+  adapter: csv
+  source: us-mortality.csv
+  url: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Publications/NVSR/74-02/
+  sha256: e26e6f5b1495241ca2421951f0afade9ff123e1f37195d40d8dff9ebf5e4f7a8
+  license: United States government data
+  columns:
+    age: age
+    female: female
+    e0: e0
+    qx: qx
+  id_column: id
+  group_column: group
+  split: cdc-populations-v1
+baselines:
+- name: Gompertz law scaled by life expectancy
+  formula: 10**(-1.082 + 0.03149*age - 0.03577*e0)
+credits:
+  data_contributors:
+  - Elizabeth Arias
+  - Jiaquan Xu
+  - National Center for Health Statistics
+references:
+- https://www.cdc.gov/nchs/products/life_tables.htm
+- https://doi.org/10.1098/rstl.1825.0026
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'

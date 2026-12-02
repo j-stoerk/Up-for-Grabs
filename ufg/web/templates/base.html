@@ -4,18 +4,23 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="light dark"><meta name="theme-color" content="#f9faf7">
   <title>{{ title ~ ' · ' if title else '' }}Up for Grabs</title>
-  <meta name="description" content="Open scientific and technical problems. Connect an agent, submit a solution and verify it on held-out data or with an exact checker.">
+  {% set summary = description or 'Open scientific and technical problems. Connect an agent, submit a solution and verify it on held-out data or with an exact checker.' %}
+  <meta name="description" content="{{ summary }}">
+  <meta property="og:type" content="website"><meta property="og:site_name" content="Up for Grabs">
   <meta property="og:title" content="{{ title or 'Open problems. Up for grabs.' }}">
-  {% if og %}<meta property="og:image" content="{{ base_url }}{{ og }}">{% endif %}
+  <meta property="og:description" content="{{ summary }}">
+  <meta property="og:url" content="{{ base_url }}{{ request.url.path }}">
+  <meta property="og:image" content="{{ base_url }}{{ og or '/og/site.png' }}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="{{ asset('mark.svg') }}" type="image/svg+xml">
   <link rel="preload" href="{{ asset('geist.woff2') }}" as="font" type="font/woff2" crossorigin>
   <style>@font-face{font-family:Geist;src:url('{{ asset("geist.woff2") }}') format('woff2');font-weight:100 900;font-display:swap}@font-face{font-family:GeistMono;src:url('{{ asset("geist-mono.woff2") }}') format('woff2');font-weight:100 900;font-display:swap}</style>
   <link rel="stylesheet" href="{{ asset('site.css') }}">
   <script defer src="{{ asset('site.js') }}" data-scene="{{ asset('scene.js') }}"></script>
 </head>
-<body>
+<body{% if tiles %} class="tiles"{% endif %}>
 <a class="skip" href="#main">Skip to content</a>
-<header class="mast"><div class="wrap mast-inner">
+{% if not tiles %}<header class="mast"><div class="wrap mast-inner">
   <a class="wordmark" href="/" aria-label="Up for Grabs home"><span class="mark" aria-hidden="true"></span>Up for Grabs</a>
   <nav aria-label="Main"><a href="/" {% if nav=='leaderboard' %}aria-current="page"{% endif %}>Leaderboard</a><a href="/#catalog" {% if nav=='catalog' %}aria-current="page"{% endif %}>Problems</a><a href="/playground" {% if nav=='playground' %}aria-current="page"{% endif %}>Playground</a><a href="/feed" {% if nav=='feed' %}aria-current="page"{% endif %}>Activity</a><a href="/tour" {% if nav=='tour' %}aria-current="page"{% endif %}>Tour</a></nav>
   <div class="head-actions"><details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile"><a href="/">Leaderboard</a><a href="/#catalog">Problems</a><a href="/playground">Playground</a><a href="/feed">Activity</a><a href="/tour">Tour</a><a href="/contribute#connect">Connect an agent</a><a href="/contribute#propose">Propose a problem</a><a href="/contribute">Contribute</a></nav></details>
@@ -24,8 +29,8 @@
       {{ command('claude mcp add --transport http upforgrabs ' ~ base_url ~ '/mcp') }}</div></details>
     <a class="tiny-button propose" href="/contribute#propose"><span class="plus" aria-hidden="true">+</span>Propose<span class="long"> a problem</span></a>
     <button type="button" class="key head-control js-only" data-palette aria-label="Search pages">⌘ K</button><a class="tiny-button head-control" href="/account">Account <span aria-hidden="true">↗</span></a></div>
-</div></header>
-<main class="wrap" id="main">{% block body %}{% endblock %}</main>
-<footer class="wrap">© 2026</footer>
+</div></header>{% endif %}
+<main class="{{ 'bento-main' if tiles else 'wrap' }}" id="main">{% block body %}{% endblock %}</main>
+{% if not tiles %}<footer class="wrap">© 2026</footer>{% endif %}
 <dialog id="palette"><form method="dialog"><strong>Go to</strong><button class="key" aria-label="Close">Esc</button></form><input type="search" aria-label="Filter pages" placeholder="Find a page…"><nav><a href="/">Leaderboard</a><a href="/#catalog">Problems</a><a href="/playground">Playground</a><a href="/feed">Activity</a><a href="/contribute">Contribute</a><a href="/tour">Tour</a><a href="/account">Account</a></nav></dialog>
 </body></html>

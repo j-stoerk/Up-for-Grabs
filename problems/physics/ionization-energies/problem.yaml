@@ -1,0 +1,63 @@
+id: ionization-energies
+title: Ionization energies of atoms and ions
+domain: Atomic physics
+category: Physics
+tags:
+- atoms
+- ions
+- ionization
+- NIST ASD
+- screening
+summary: Predict the energy needed to remove the outermost electron from any atom or ion.
+variables:
+- Z
+- electrons
+- n
+- l
+target: energy
+units:
+  Z: nuclear charge
+  electrons: electrons before ionization
+  n: principal quantum number of the outermost shell
+  l: orbital quantum number of the outermost subshell
+  energy: eV
+verify:
+  metric: log_rmse
+  complexity_cap: 80
+  direction: minimize
+solved_when:
+  at_most: 0.08
+submission_format:
+  formula: 13.6*(Z - electrons + 1)**2/n**2
+story:
+  x: Z
+  log_axes: true
+data:
+  adapter: csv
+  source: ionization.csv
+  url: https://physics.nist.gov/PhysRefData/ASD/ionEnergy.html
+  sha256: 2f5c3cf3bc68f1c4be690c88e383073ed1acd2fac4a6f6f6c9f1436a41945c4e
+  license: United States government data
+  columns:
+    Z: Z
+    electrons: electrons
+    n: n
+    l: l
+    energy: energy
+  id_column: id
+  group_column: group
+  split: nist-elements-v1
+baselines:
+- name: Fully screened hydrogen
+  formula: 13.6057*(Z - electrons + 1)**2/n**2
+credits:
+  data_contributors:
+  - NIST Atomic Spectra Database (A. Kramida, Yu. Ralchenko, J. Reader and the NIST ASD Team)
+references:
+- https://physics.nist.gov/asd
+- https://doi.org/10.18434/T4W30F
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'

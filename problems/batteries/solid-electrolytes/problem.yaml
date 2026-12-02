@@ -1,0 +1,62 @@
+id: solid-electrolytes
+title: Ionic conductivity of solid-state battery electrolytes
+domain: Electrochemistry
+category: Chemistry
+tags:
+- batteries
+- solid-state
+- ionic conductivity
+- OBELiX
+summary: Predict the room-temperature lithium-ion conductivity of a solid electrolyte from four descriptors of its composition and structure.
+variables:
+- li
+- volume
+- chalcogen
+- halogen
+target: sigma
+units:
+  li: Li atom fraction
+  volume: Å³ per atom
+  chalcogen: S+Se+Te atom fraction
+  halogen: F+Cl+Br+I atom fraction
+  sigma: S/cm
+verify:
+  metric: log_rmse
+  complexity_cap: 64
+  direction: minimize
+solved_when:
+  at_most: 1.0
+submission_format:
+  formula: 10**(-6 + 6*chalcogen)
+story:
+  x: li
+  log_axes: true
+data:
+  adapter: csv
+  source: solid-electrolytes.csv
+  url: https://github.com/NRC-Mila/OBELiX
+  sha256: e69f3d75798924d51b335aa1cdb8c9aa921b91dd69d7ab7d224003d1ffc7ba52
+  license: CC-BY-4.0
+  columns:
+    li: li
+    volume: volume
+    chalcogen: chalcogen
+    halogen: halogen
+    sigma: sigma
+  id_column: id
+  group_column: group
+  split: obelix-families-v1
+baselines:
+- name: Log-linear trend
+  formula: 10**(-4.488 - 3.048*li - 0.01895*volume + 4.169*chalcogen + 0.9661*halogen)
+credits:
+  data_contributors:
+  - Félix Therrien and the OBELiX team (National Research Council Canada and Mila)
+references:
+- https://arxiv.org/abs/2502.14234
+- https://github.com/NRC-Mila/OBELiX
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'

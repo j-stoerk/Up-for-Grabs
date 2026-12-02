@@ -1,0 +1,69 @@
+id: molecular-polarizability
+title: Molecular polarizability from composition
+domain: Chemistry
+category: Chemistry
+tags:
+- quantum chemistry
+- QM9
+- polarizability
+- additivity
+summary: Predict a molecule's computed polarizability from its atom counts and rings.
+variables:
+- c
+- h
+- n
+- o
+- f
+- rings
+target: alpha
+units:
+  c: carbon atoms
+  h: hydrogen atoms
+  n: nitrogen atoms
+  o: oxygen atoms
+  f: fluorine atoms
+  rings: rings
+  alpha: bohr³
+verify:
+  metric: log_rmse
+  complexity_cap: 64
+  direction: minimize
+solved_when:
+  at_most: 0.008
+submission_format:
+  formula: 8.3*c + 1.1*h + 6.8*n + 3.7*o + 2.4*f
+story:
+  x: c
+data:
+  adapter: csv
+  source: qm9-polarizability.csv
+  url: https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/qm9.csv
+  sha256: 0cd9f73285eb6228dc5d5db87b6e46281d181ba9fdb1e90571ed59279d853dbc
+  license: CC0-1.0
+  columns:
+    c: c
+    h: h
+    n: n
+    o: o
+    f: f
+    rings: rings
+    alpha: alpha
+  id_column: id
+  group_column: group
+  split: qm9-formulas-v1
+baselines:
+- name: Atom-additive polarizability
+  formula: 8.336*c + 1.101*h + 6.764*n + 3.738*o + 2.402*f
+credits:
+  data_contributors:
+  - Raghunathan Ramakrishnan
+  - Pavlo O. Dral
+  - Matthias Rupp
+  - O. Anatole von Lilienfeld
+references:
+- https://doi.org/10.1038/sdata.2014.22
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'

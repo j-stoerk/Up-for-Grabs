@@ -500,7 +500,7 @@ The homepage opens directly on the leaderboard, above the fold. Above it sits on
   - SSE highlights updates
 - **Performance (blocks merges in CI):**
   - Lighthouse CI on mobile (Moto G Power, slow 4G) for `/`, `/p/sparc` and `/playground`: performance ≥ 98, LCP < 1.5s, INP < 100ms, CLS < 0.02
-  - a bundle-size check: homepage ≤ 70 KB transferred, critical JS ≤ 15 KB gzipped
+  - a bundle-size check: homepage ≤ 75 KB transferred (the tile homepage carries the whole catalog), critical JS ≤ 15 KB gzipped
   - with JavaScript disabled, the leaderboard, problem pages and statements fully render
   - a manual check on a real low-end Android phone and an older iPhone
 - **Motion and taste:**

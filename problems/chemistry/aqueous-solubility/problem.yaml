@@ -1,0 +1,63 @@
+id: aqueous-solubility
+title: Aqueous solubility of organic molecules
+domain: Chemistry
+category: Chemistry
+tags:
+- solubility
+- ESOL
+- cheminformatics
+- drug discovery
+summary: Predict how well an organic molecule dissolves in water from four descriptors of its structure.
+variables:
+- logp
+- mw
+- rotatable
+- aromatic
+target: logs
+units:
+  logp: Crippen log P
+  mw: g/mol
+  rotatable: rotatable bonds
+  aromatic: aromatic atom fraction
+  logs: log10(mol/L)
+verify:
+  metric: rmse
+  complexity_cap: 64
+  direction: minimize
+solved_when:
+  at_most: 0.7
+submission_format:
+  formula: 0.5 - 0.8*logp - 0.006*mw
+story:
+  x: logp
+data:
+  adapter: csv
+  source: esol.csv
+  url: https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/delaney-processed.csv
+  sha256: 6fd26ed3771de96d5c7061100a018bc9c9ac3e6d594147b43a04d6e6cbeee528
+  license: MIT (DeepChem distribution)
+  columns:
+    logp: logp
+    mw: mw
+    rotatable: rotatable
+    aromatic: aromatic
+    logs: logs
+  id_column: id
+  group_column: group
+  split: esol-scaffolds-v1
+baselines:
+- name: ESOL (Delaney 2004)
+  formula: 0.16 - 0.63*logp - 0.0062*mw + 0.066*rotatable - 0.74*aromatic
+credits:
+  data_contributors:
+  - John S. Delaney
+  curators:
+  - DeepChem / MoleculeNet
+references:
+- https://doi.org/10.1021/ci034243x
+- https://doi.org/10.1039/C7SC02664A
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'

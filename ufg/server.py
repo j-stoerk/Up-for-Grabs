@@ -56,9 +56,11 @@ def build_mcp(core, *, auth=None, provider=None):
 
     @server.tool
     def problems(query: str | None = None, domain: str | None = None,
-                 answer: str | None = None, status: str | None = None) -> list[dict]:
-        """Search the public problem catalog."""
-        return core.problems(query, domain, answer, status)
+                 answer: str | None = None, status: str | None = None,
+                 category: str | None = None) -> list[dict]:
+        """Search the public problem catalog. Categories: Physics, Chemistry, Medicine, Life sciences,
+        Earth & space, Society, Mathematics, Computing."""
+        return core.problems(query, domain, answer, status, category)
 
     @server.tool
     def problem(id: str) -> dict:
@@ -161,7 +163,9 @@ def create_app(core=None):
             await stack.enter_async_context(public_lifespan(app))
             if connector:
                 await stack.enter_async_context(connector.router.lifespan_context(connector))
-            workers = [asyncio.create_task(verification_loop(core)), asyncio.create_task(nightly(core.data_dir))]
+            workers = [asyncio.create_task(verification_loop(core)), asyncio.create_task(nightly(core.data_dir)),
+                       # Describe every problem once in the background, so the first homepage visit is fast.
+                       asyncio.create_task(asyncio.to_thread(core.problems))]
             try:
                 yield
             finally:

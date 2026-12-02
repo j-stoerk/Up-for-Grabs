@@ -20,8 +20,25 @@ _PUBLIC_FIELDS = {
     "id", "version", "title", "domain", "answer", "status", "tags", "leak_tier",
     "variables", "target", "units", "verify", "solved_when", "credits", "freeze_date",
     "submission_format", "noise_floor", "public_files", "references", "statement",
-    "summary", "baselines", "story",
+    "summary", "baselines", "story", "category",
 }
+
+# Each problem belongs to one browsing category. A spec may name it; otherwise its domain decides.
+CATEGORIES = {
+    "Physics": ["Physics", "Nuclear physics", "Atomic physics", "Materials science"],
+    "Chemistry": ["Chemistry", "Electrochemistry"],
+    "Medicine": ["Medicine", "Public health", "Cardiology", "Epidemiology"],
+    "Life sciences": ["Biology", "Comparative biology"],
+    "Earth & space": ["Astrophysics", "Heliophysics", "Climate", "Earth science"],
+    "Society": ["Social science"],
+    "Mathematics": ["Mathematics"],
+    "Computing": ["Computing"],
+}
+_CATEGORY_OF = {domain: name for name, domains in CATEGORIES.items() for domain in domains}
+
+
+def category_of(spec):
+    return spec.get("category") or _CATEGORY_OF.get(spec.get("domain"), "Other")
 
 
 CHECKS = {
@@ -104,6 +121,7 @@ class Catalog:
         result.setdefault("noise_floor", None)
         result.setdefault("credits", {})
         result.setdefault("tags", [])
+        result["category"] = category_of(spec)
         if spec["answer"] not in ("law", "predict"):
             return result
         data = self._round(slug)
@@ -144,11 +162,13 @@ class Catalog:
         result["baselines"] = scores
         return result
 
-    def problems(self, query=None, domain=None, answer=None, status=None):
+    def problems(self, query=None, domain=None, answer=None, status=None, category=None):
         result = []
         for slug, spec in self.specs.items():
             if any(value and spec[key].casefold() != value.casefold()
                    for key, value in (("domain", domain), ("answer", answer), ("status", status))):
+                continue
+            if category and category_of(spec).casefold() != category.casefold():
                 continue
             text = " ".join((slug, spec["title"], spec["domain"], *spec.get("tags", []))).casefold()
             if query and not all(word in text for word in query.casefold().split()):

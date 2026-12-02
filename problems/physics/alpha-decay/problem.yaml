@@ -1,0 +1,67 @@
+id: alpha-decay
+title: Alpha-decay half-lives
+domain: Nuclear physics
+category: Physics
+tags:
+- nuclei
+- alpha decay
+- Geiger–Nuttall
+- NUBASE2020
+summary: Predict how long a heavy nucleus takes to emit an alpha particle from its charge, neutron number and decay energy.
+variables:
+- Z
+- N
+- Q
+target: half_life
+units:
+  Z: proton number
+  N: neutron number
+  Q: Q(α) in MeV
+  half_life: partial α half-life (s)
+verify:
+  metric: log_rmse
+  complexity_cap: 64
+  direction: minimize
+solved_when:
+  at_most: 0.6
+submission_format:
+  formula: 10**(1.6*Z/sqrt(Q) - 0.2*Z - 42)
+story:
+  x: Q
+  log_axes: true
+data:
+  adapter: csv
+  source: alpha-decay.csv
+  url: https://www-nds.iaea.org/amdc/ame2020/nubase_4.mas20.txt
+  sha256: 49569ef9dd70c1ee369f94a6a544547645fd5fd4e1a50bd98355008a5937b9e8
+  license: CC-BY-3.0
+  columns:
+    Z: Z
+    N: N
+    Q: Q
+    half_life: half_life
+  id_column: id
+  group_column: group
+  split: nubase-elements-v1
+  bounds:
+    Z:
+    - 52
+    - 200
+baselines:
+- name: Viola–Seaborg (Sobiczewski 1989)
+  formula: 10**((1.66175*Z - 8.5166)/sqrt(Q) - 0.20228*Z - 33.9069)
+credits:
+  data_contributors:
+  - F. G. Kondev
+  - Meng Wang
+  - W. J. Huang
+  - S. Naimi
+  - Georges Audi
+references:
+- https://doi.org/10.1088/1674-1137/abddae
+- https://doi.org/10.1088/1674-1137/abddaf
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'

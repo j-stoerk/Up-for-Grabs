@@ -12,4 +12,18 @@ The CSV snapshots below are derived by `problems/prepare_seeds.py` from the cite
 - `lifespan.csv` and `metabolic-allometry.csv`: mammals rated acceptable or high quality in AnAge, Human Ageing Genomic Resources, grouped by family. CC BY 3.0. [AnAge](https://genomics.senescence.info/species/)
 - `superconductivity.csv`: the UCI superconductivity dataset by Kam Hamidieh, derived from NIMS SuperCon, grouped by element set. CC BY 4.0. [UCI](https://archive.ics.uci.edu/dataset/464/superconductivty+data)
 
+`problems/prepare_more_seeds.py` derives the second wave of snapshots. It needs RDKit and openpyxl, which the app itself never imports.
+
+- `esol.csv`: Delaney's aqueous solubility set via DeepChem, with RDKit descriptors, grouped by ring scaffold. [Delaney 2004](https://doi.org/10.1021/ci034243x)
+- `freesolv.csv`: FreeSolv hydration free energies by Mobley and Guthrie, CC BY 4.0, with RDKit descriptors. [FreeSolv](https://github.com/MobleyLab/FreeSolv)
+- `qm9-polarizability.csv`: a fixed one-seventh sample of QM9 (CC0), with atom counts, grouped by molecular formula. [QM9](https://doi.org/10.1038/sdata.2014.22)
+- `alpha-decay.csv`: ground-state alpha emitters from NUBASE2020, with Q(α) from AME2020, grouped by element. [AMDC](https://www-nds.iaea.org/amdc/)
+- `ionization.csv`: NIST Atomic Spectra Database ionization energies of all atoms and ions, without bracketed extrapolations. [NIST ASD](https://physics.nist.gov/asd)
+- `preston.csv`: Our World in Data life expectancy versus GDP per capita, CC BY 4.0, every tenth year from 1960 plus 2019. [OWID](https://ourworldindata.org/life-expectancy)
+- `qt-interval.csv`: normal sinus-rhythm ECGs from PTB-XL with PTB-XL+ 12SL intervals, CC BY 4.0, grouped by patient. [PhysioNet](https://physionet.org/content/ptb-xl-plus/)
+- `us-mortality.csv`: ten sex-specific 2022 United States life tables from NCHS. United States government data. [NCHS](https://www.cdc.gov/nchs/products/life_tables.htm)
+- `electrolyte-conductivity.csv`: LiPF6 carbonate electrolytes from CALiSol-23 (DTU), CC BY 4.0, grouped by solvent blend. [Dataset](https://doi.org/10.11583/DTU.24559960.v1)
+- `solid-electrolytes.csv`: OBELiX solid lithium electrolytes, CC BY 4.0, with composition and lattice descriptors, grouped by structural family. [OBELiX](https://github.com/NRC-Mila/OBELiX)
+- `thermal-runaway.csv`: the NREL/NASA Battery Failure Databank, grouped by cell model. Its required notice is in `thermal-runaway.NOTICE.txt`. [Databank](https://www.nlr.gov/transportation/battery-failure.html)
+
 Each recipe specifies the SHA-256 digest of its source bytes. The app builds its server-specific group assignments in its state directory. Public data resources are generated from each problem's explicit allowlist.

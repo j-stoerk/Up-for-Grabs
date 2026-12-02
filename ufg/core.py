@@ -218,8 +218,11 @@ class Core:
                 if count > limit:
                     raise CoreError("Hourly rate limit reached. Try again next hour.", 429)
 
-    def problems(self, query=None, domain=None, answer=None, status=None):
-        return self.catalog.problems(query=query, domain=domain, answer=answer, status=status)
+    def problems(self, query=None, domain=None, answer=None, status=None, category=None):
+        filters = dict(query=query, domain=domain, answer=answer, status=status)
+        if category:
+            filters["category"] = category
+        return self.catalog.problems(**filters)
 
     def problem(self, id):
         try:

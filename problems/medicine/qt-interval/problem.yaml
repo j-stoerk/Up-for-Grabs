@@ -1,0 +1,66 @@
+id: qt-interval
+title: Heart-rate correction of the QT interval
+domain: Cardiology
+category: Medicine
+tags:
+- ECG
+- QT interval
+- Bazett
+- PTB-XL
+summary: Predict the QT interval of a normal ECG from heart rate, age and sex.
+variables:
+- rr
+- age
+- female
+target: qt
+units:
+  rr: mean RR interval (ms)
+  age: years
+  female: 1 for female, 0 for male
+  qt: QT interval (ms)
+verify:
+  metric: rmse
+  complexity_cap: 64
+  direction: minimize
+solved_when:
+  at_most: 16
+submission_format:
+  formula: 410*(rr/1000)**0.33
+story:
+  x: rr
+  theory: 422*sqrt(rr/1000)
+  theory_name: Bazett
+data:
+  adapter: csv
+  source: qt-interval.csv
+  url: https://physionet.org/content/ptb-xl-plus/1.0.1/
+  sha256: 34d1d26311b462e6e1c16596a75396498452bb32cf979a4867e58ecaadee3f28
+  license: CC-BY-4.0
+  columns:
+    rr: rr
+    age: age
+    female: female
+    qt: qt
+  id_column: id
+  group_column: group
+  split: ptbxl-patients-v1
+baselines:
+- name: Fridericia cube-root correction
+  formula: 413.3*(rr/1000)**(1/3)
+- name: Bazett square-root correction
+  formula: 422*sqrt(rr/1000)
+credits:
+  data_contributors:
+  - Patrick Wagner
+  - Nils Strodthoff
+  - Ralf-Dieter Bousseljot
+  - Tobias Schaeffter
+  - Physikalisch-Technische Bundesanstalt
+references:
+- https://doi.org/10.1038/s41597-020-0495-6
+- https://doi.org/10.1038/s41597-023-02153-8
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'

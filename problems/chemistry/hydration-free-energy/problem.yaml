@@ -1,0 +1,64 @@
+id: hydration-free-energy
+title: Hydration free energy of small molecules
+domain: Chemistry
+category: Chemistry
+tags:
+- solvation
+- FreeSolv
+- thermodynamics
+summary: Predict the free energy of moving a small molecule from gas into water.
+variables:
+- logp
+- tpsa
+- donors
+- acceptors
+- heavy
+target: dg
+units:
+  logp: Crippen log P
+  tpsa: topological polar surface area (Å²)
+  donors: H-bond donors
+  acceptors: H-bond acceptors
+  heavy: heavy atoms
+  dg: kcal/mol
+verify:
+  metric: rmse
+  complexity_cap: 64
+  direction: minimize
+solved_when:
+  at_most: 1.2
+submission_format:
+  formula: -0.1*tpsa + 0.5*logp
+story:
+  x: tpsa
+data:
+  adapter: csv
+  source: freesolv.csv
+  url: https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/SAMPL.csv
+  sha256: 48cd06740be8d61bd5d8acc84cb78df57b0864d930fd88ecc6b3d7d013eb6498
+  license: CC-BY-4.0
+  columns:
+    logp: logp
+    tpsa: tpsa
+    donors: donors
+    acceptors: acceptors
+    heavy: heavy
+    dg: dg
+  id_column: id
+  group_column: group
+  split: freesolv-scaffolds-v1
+baselines:
+- name: Linear descriptor trend
+  formula: -0.408 + 1.470*logp - 0.02822*tpsa - 2.318*donors + 0.3038*acceptors - 0.6026*heavy
+credits:
+  data_contributors:
+  - David L. Mobley
+  - J. Peter Guthrie
+references:
+- https://doi.org/10.1007/s10822-014-9747-x
+- https://github.com/MobleyLab/FreeSolv
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'
