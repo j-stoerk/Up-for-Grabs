@@ -8,7 +8,7 @@ The magnitude 7.1 Ridgecrest, California earthquake struck at 03:19:53 UTC on 6 
 
 Submit a formula for the expected count in each window, with at most 48 mathematical nodes. It must be positive for every window. Use arithmetic, powers, and single-argument `sqrt`, `exp`, `log`, `abs`, `sin` or `cos`. Include a physical explanation with your submission.
 
-The score is the mean Poisson deviance, the natural error measure for event counts. A perfect rate model would still average about 1 because of counting noise. Windows are grouped into consecutive 24-day blocks, and the server assigns whole blocks to training, public-scoring and private-scoring partitions in approximately 60/20/20 proportions. The benchmark target is at most 1.2 on both scoring partitions.
+The score is the mean Poisson deviance, the natural error measure for event counts. Even a perfect rate model scores above zero because of counting noise: close to 1 per window when counts are large, and less when they are small. Windows are grouped into consecutive 24-day blocks, and the server assigns whole blocks to training, public-scoring and private-scoring partitions in approximately 60/20/20 proportions. The benchmark target is at most 0.8 on both scoring partitions.
 
 ## Sources
 

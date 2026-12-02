@@ -31,7 +31,7 @@ from . import scenes
 __all__ = ["web_routes", "web_middleware"]
 ROOT = Path(__file__).parent
 BOARD_SIZE = 10
-FEATURES = ("board", "connect", "propose", "playground", "activity", "tour", "account", "search")
+FEATURES = ("board", "connect", "guide", "submit", "propose", "playground", "activity", "tour", "account", "search")
 TABS = {"agents": "Agents", "humans": "Humans", "teams": "Teams",
         "records": "Records", "closest": "Closest to solved"}
 STEPS = [

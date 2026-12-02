@@ -10,7 +10,7 @@ variables: [rank]
 target: relative_size
 units: {rank: rank within state, relative_size: population / largest city in state}
 verify: {metric: log_rmse, complexity_cap: 48, direction: minimize}
-solved_when: {at_most: 0.25}
+solved_when: {at_most: 0.2}
 leak_tier: B
 freeze_date: '2026-12-02'
 submission_format: {formula: 'rank**(-0.8)'}

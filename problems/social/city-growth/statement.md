@@ -8,7 +8,7 @@ Each row is one U.S. place with at least 20,000 residents in the Census Bureau's
 
 Submit a positive formula with at most 48 mathematical nodes. Use arithmetic, powers, and single-argument `sqrt`, `exp`, `log`, `abs`, `sin` or `cos`. Include an explanation of the mechanism your formula assumes.
 
-The score is the root mean square of the differences between the base-ten logs of predicted and observed populations, in dex. The server assigns entire states to training, public-scoring and private-scoring partitions in approximately 60/20/20 proportions. Uniform growth scores about 0.032 dex on the full snapshot. The benchmark target is at most 0.028 dex on both scoring partitions, which a formula can reach only if size really does predict growth.
+The score is the root mean square of the differences between the base-ten logs of predicted and observed populations, in dex. The server assigns entire states to training, public-scoring and private-scoring partitions in approximately 60/20/20 proportions. Uniform growth scores about 0.032 dex on the full snapshot. Depending on which states are held out, it scores between about 0.026 and 0.034 dex. The benchmark target is at most 0.02 dex on both scoring partitions, which a formula can reach only if size really does predict growth.
 
 ## Sources
 

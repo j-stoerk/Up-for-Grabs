@@ -3,6 +3,7 @@
 from copy import deepcopy
 from functools import lru_cache
 import re
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -78,8 +79,9 @@ class Catalog:
             self.specs[slug] = spec
             self.locations[slug] = path.parent
         # Cache per instance so temporary test/staging catalogs can be collected.
-        self._round = lru_cache(maxsize=32)(self._load_round)
-        self._boost = lru_cache(maxsize=32)(self._fit_boost)
+        self._round_lock = threading.Lock()
+        self._round = lru_cache(maxsize=128)(self._load_round)
+        self._boost = lru_cache(maxsize=128)(self._fit_boost)
         self._describe = lru_cache(maxsize=256)(self._describe_problem)
 
     def _slug(self, problem_id):
@@ -91,7 +93,9 @@ class Catalog:
         return slug
 
     def _load_round(self, slug):
-        return materialize(self.specs[slug], self.state, self.key, self.source_cache)
+        # The startup warm-up and the first requests may ask for the same round at once.
+        with self._round_lock:
+            return materialize(self.specs[slug], self.state, self.key, self.source_cache)
 
     def _fit_boost(self, slug):
         from sklearn.ensemble import GradientBoostingRegressor

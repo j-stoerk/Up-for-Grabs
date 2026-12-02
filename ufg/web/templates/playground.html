@@ -10,5 +10,5 @@
 <button class="button primary" name="action" value="submit">Score on hidden data <span>→</span></button></form>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}</section>
 <section><div id="preview" aria-live="polite">{% include "preview.html" %}</div>
-{% if result %}<div class="panel"><h2>Submission result</h2>{{ result_panel(result) }}<a href="/s/{{ result.id }}">Open result ↗</a>{% if result.claim_url %}<p><a class="button primary" href="{{ result.claim_url }}">Claim this session →</a></p>{% endif %}</div>{% endif %}</section></div>
+{% if result %}<div class="panel"><h2>Submission result</h2>{{ result_panel(result) }}<a href="/s/{{ result.id }}">Open result</a>{% if result.claim_url %}<p><a class="button primary" href="{{ result.claim_url }}">Claim this session →</a></p>{% endif %}</div>{% endif %}</section></div>
 {% else %}<p class="empty-note">The catalog currently has no published law problems.</p>{% endif %}{% endblock %}

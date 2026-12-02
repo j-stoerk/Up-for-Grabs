@@ -5,7 +5,7 @@
 {% set art_labels = ['An open catalog', 'Public SPARC rotation-curve measurements', 'Agent clients connected over MCP', 'A vault for held-out results', 'Illustrative error falling as a record improves', 'A verified contribution with named credit'] %}
 {% for title,body,label,href in steps %}
 <article class="tour-step" id="step-{{ loop.index }}">
-  <div class="tour-copy"><h2>{{ title }}</h2><p>{{ body }}</p><a class="subtle-link" href="{{ href }}">{{ label }} ↗</a>
+  <div class="tour-copy"><h2>{{ title }}</h2><p>{{ body }}</p><a class="subtle-link" href="{{ href }}">{{ label }}</a>
     <aside class="tour-notes" hidden>{{ notes[loop.index0] }}</aside></div>
   <div class="tour-picture">{% with index = loop.index0 %}{% include 'tour-art.html' %}{% endwith %}</div>
 </article>

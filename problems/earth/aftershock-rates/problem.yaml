@@ -10,7 +10,7 @@ variables: [days]
 target: count
 units: {days: days after the mainshock, count: M≥2.5 events per 6 days}
 verify: {metric: poisson_deviance, complexity_cap: 48, direction: minimize}
-solved_when: {at_most: 1.2}
+solved_when: {at_most: 0.8}
 leak_tier: B
 freeze_date: '2026-12-02'
 submission_format: {formula: '6*400/(days + 0.1)**1.1'}

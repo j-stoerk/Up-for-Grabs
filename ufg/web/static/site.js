@@ -110,83 +110,154 @@
       menu.querySelector("summary").focus();
     }
   });
-  // Tile homepage: one mosaic. On a desktop it fills the viewport exactly; the site's own tiles
-  // always stay, and the problems that do not fit move to further pages behind the pager tile.
+  // Tile homepage: one mosaic. On a desktop it fills the viewport exactly. The grid is chosen for
+  // the tiles on screen, so cells stay close to one shape; spare cells are taken up by problem tiles
+  // that grow to 2×1 or 1×2. Filtering by category re-plans the grid and the tiles glide to their places.
   const mosaic = document.querySelector("[data-mosaic]");
   if (mosaic) {
     const tiles = [...mosaic.querySelectorAll(".problem-tile")];
     const pager = mosaic.querySelector("[data-pager]"), pagerLabel = pager.querySelector("[data-pager-label]");
     const cats = [...document.querySelectorAll("[data-categories] [data-category]")];
+    const brand = mosaic.querySelector(".t-brand");
     let category = cats.find(c => c.hasAttribute("aria-current"))?.dataset.category || "", pageIndex = 0;
-    const fits = () => matchMedia("(min-width: 760px) and (min-height: 560px)").matches;
-    const overflowing = () => mosaic.scrollHeight > mosaic.clientHeight + 1;
-    const show = (chosen, size) => {
-      const pages = Math.max(1, Math.ceil(chosen.length / size));
+    const fits = () => matchMedia("(min-width: 760px) and (min-height: 540px)").matches;
+    const spanOf = el => (el.dataset.span || "1x1").split("x").map(Number);
+    const pick = list => list[Math.floor(Math.random() * list.length)];
+    const clear = el => { el.style.gridColumn = el.style.gridRow = ""; delete el.dataset.grown; };
+    const fixedTiles = () => [...mosaic.children].filter(el => el.classList.contains("tile") &&
+      !el.classList.contains("problem-tile") && el !== pager && getComputedStyle(el).display !== "none");
+
+    function pack(cols, rows, items, grow) {
+      const grid = Array.from({length: rows}, () => Array(cols).fill(null));
+      const fitsAt = (c, r, w, h) => r + h <= rows && c + w <= cols &&
+        grid.slice(r, r + h).every(line => line.slice(c, c + w).every(cell => !cell));
+      const put = (el, c, r, w, h) => { for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) grid[y][x] = el; return [c, r, w, h]; };
+      const placed = new Map();
+      // The headline opens the mosaic; other large tiles take random free spots.
+      for (const el of items.filter(el => spanOf(el)[0] * spanOf(el)[1] > 1)) {
+        const [w, h] = spanOf(el), spots = [];
+        if (el === brand) { placed.set(el, put(el, 0, 0, w, h)); continue; }
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (fitsAt(c, r, w, h)) spots.push([c, r]);
+        if (!spots.length) return null;
+        const [c, r] = pick(spots); placed.set(el, put(el, c, r, w, h));
+      }
+      for (const el of items.filter(el => spanOf(el)[0] * spanOf(el)[1] === 1)) {
+        const wide = grow.has(el);
+        let spot = null;
+        for (let r = 0; r < rows && !spot; r++) for (let c = 0; c < cols && !spot; c++) {
+          if (wide && fitsAt(c, r, 2, 1)) spot = [c, r, 2, 1];
+          else if (fitsAt(c, r, 1, 1)) spot = [c, r, 1, 1];
+        }
+        if (!spot) return null;
+        placed.set(el, put(el, ...spot));
+      }
+      // Any cell still empty is absorbed by a neighbouring single tile.
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        if (grid[r][c]) continue;
+        const near = [[c - 1, r, "x"], [c + 1, r, "x"], [c, r - 1, "y"], [c, r + 1, "y"]].find(([x, y]) => {
+          const el = grid[y]?.[x]; const box = el && placed.get(el);
+          return box && box[2] === 1 && box[3] === 1;
+        });
+        if (!near) continue;
+        const el = grid[near[1]][near[0]], box = placed.get(el);
+        const merged = near[2] === "x" ? [Math.min(c, box[0]), r, 2, 1] : [c, Math.min(r, box[1]), 1, 2];
+        placed.set(el, put(el, ...merged));
+      }
+      return placed;
+    }
+
+    // The category tile is 2×1 when its pills fit in one cell's height, otherwise 2×2.
+    const catTile = mosaic.querySelector(".t-cats");
+    const pillWidths = catTile ? [...catTile.querySelectorAll(".cat")].map(c => c.offsetWidth + 5) : [];
+    const catsFit = (cellW, cellH, gap) => {
+      let lines = 1, used = 0;
+      const room = 2 * cellW + gap - 26;
+      for (const w of pillWidths) { if (used + w > room) { lines++; used = 0; } used += w; }
+      return lines * 29 + 18 <= cellH;
+    };
+    function plan(chosen) {
+      const style = getComputedStyle(mosaic), gap = parseFloat(style.rowGap) || 10;
+      const width = mosaic.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const height = mosaic.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const fixed = fixedTiles(), fixedCells = fixed.reduce((n, el) => n + spanOf(el)[0] * spanOf(el)[1], 0);
+      const maxCols = Math.max(4, Math.floor((width + gap) / (118 + gap)));
+      const maxRows = Math.max(3, Math.floor((height + gap) / (84 + gap)));
+      const room = maxCols * maxRows - fixedCells;
+      const paged = chosen.length > room, size = paged ? Math.max(1, room - 1) : chosen.length;
+      const pages = Math.max(1, Math.ceil(chosen.length / Math.max(1, size)));
       pageIndex %= pages;
       const shown = chosen.slice(pageIndex * size, pageIndex * size + size);
-      for (const t of tiles) t.hidden = !shown.includes(t);
-      pager.hidden = pages < 2;
-      if (pages > 1) {
-        const rest = chosen.length - (pageIndex * size + shown.length);
-        pager.querySelector("[data-pager-more]").textContent = rest > 0 ? `${rest} more` : "Back to the start";
-        pagerLabel.textContent = `Page ${pageIndex + 1} of ${pages}`;
+      const total = fixedCells + shown.length + (paged ? 1 : 0);
+      // Pick the column count whose cells come closest to a 4:3 shape, with few spare cells.
+      let best = null;
+      for (let cols = 4; cols <= maxCols; cols++) {
+        const rows = Math.ceil(total / cols);
+        if (rows > maxRows || rows < 2) continue;
+        const cellW = (width - (cols - 1) * gap) / cols, cellH = (height - (rows - 1) * gap) / rows;
+        const cost = Math.abs(Math.log(cellW / cellH / 1.33)) + (cols * rows - total) * .06;
+        if (!best || cost < best.cost) best = {cols, rows, cellW, cellH, cost};
       }
-      return shown;
-    };
-    // Big tiles get explicit cells: the headline top left, the categories beside it, and the
-    // leaderboard and the agent command at random free spots. Every other tile is 1×1 and flows
-    // into the remaining cells, so the number of problems that fit is exact.
-    const big = [[mosaic.querySelector(".t-brand"), 3, 2], [mosaic.querySelector(".t-cats"), 2, 2],
-                 [mosaic.querySelector(".t-board"), 3, 3], [mosaic.querySelector(".t-connect"), 3, 1]].filter(b => b[0]);
-    let spots = {key: ""};
-    const plan = (cols, rows) => {
-      const key = cols + "x" + rows;
-      if (spots.key === key) return spots;
-      const taken = [], cells = {};
-      const free = (c, r, w, h) => taken.every(([c2, r2, w2, h2]) => c + w <= c2 || c2 + w2 <= c || r + h <= r2 || r2 + h2 <= r);
-      for (const [el, w, h] of big) {
-        let spot = null;
-        if (el.classList.contains("t-brand")) spot = [1, 1];
-        else if (el.classList.contains("t-cats") && free(4, 1, w, h) && cols >= 5) spot = [4, 1];
-        else {
-          const options = [];
-          for (let r = 1; r + h - 1 <= rows; r++) for (let c = 1; c + w - 1 <= cols; c++) if (free(c, r, w, h)) options.push([c, r]);
-          spot = options[Math.floor(Math.random() * options.length)];
-        }
-        if (spot) { taken.push([...spot, w, h]); cells[big.findIndex(b => b[0] === el)] = spot; }
-      }
-      return spots = {key, cells, used: taken.reduce((n, t) => n + t[2] * t[3], 0)};
-    };
+      best ||= {cols: maxCols, rows: maxRows, cellW: (width - (maxCols - 1) * gap) / maxCols, cellH: (height - (maxRows - 1) * gap) / maxRows};
+      return {...best, shown, paged, pages, fixed, spare: best.cols * best.rows - total};
+    }
+
     const layout = animate => {
       const chosen = tiles.filter(t => !category || t.dataset.category === category);
-      mosaic.style.gridTemplateRows = mosaic.style.gridAutoRows = "";
-      for (const [el] of big) el.style.gridColumn = el.style.gridRow = "";
-      if (!fits()) { delete mosaic.dataset.fit; show(chosen, chosen.length || 1); return; }
-      mosaic.dataset.fit = "";
-      const style = getComputedStyle(mosaic), gap = parseFloat(style.rowGap) || 10;
-      const inner = mosaic.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-      const cols = style.gridTemplateColumns.split(" ").length;
-      const rows = Math.max(4, Math.floor((inner + gap) / (104 + gap)));
-      mosaic.style.gridTemplateRows = `repeat(${rows}, minmax(104px, 1fr))`;
-      // Rows past the last one keep their full height, so a spill shows up as overflow.
-      mosaic.style.gridAutoRows = "104px";
-      const {cells, used} = plan(cols, rows);
-      big.forEach(([el, w, h], i) => {
-        if (cells[i]) { el.style.gridColumn = `${cells[i][0]} / span ${w}`; el.style.gridRow = `${cells[i][1]} / span ${h}`; }
-      });
-      const small = mosaic.querySelectorAll(".mosaic > .tile:not(.problem-tile):not(.pager):not(.t-brand):not(.t-cats):not(.t-board):not(.t-connect)");
-      const smallCount = [...small].filter(t => t.offsetParent !== null || !t.classList.contains("js-only")).length;
-      let room = cols * rows - used - smallCount;
-      let size = chosen.length <= room ? Math.max(1, chosen.length) : Math.max(1, room - 1), shown = show(chosen, size);
-      while (size > 1 && overflowing()) shown = show(chosen, --size);
-      if (animate) shown.forEach((t, i) => move(t, [{opacity: 0, transform: "translateY(10px) scale(.96)"},
-                                                   {opacity: 1, transform: "none"}], 280, 30 + i * 14));
+      if (catTile) catTile.dataset.span = "2x1";
+      const before = animate ? new Map([...mosaic.children].map(el => [el, el.getBoundingClientRect()])) : null;
+      [...mosaic.children].forEach(clear);
+      mosaic.style.gridTemplateColumns = mosaic.style.gridTemplateRows = "";
+      if (!fits()) {
+        delete mosaic.dataset.fit; document.body.classList.remove("fit");
+        for (const t of tiles) t.hidden = !chosen.includes(t);
+        pager.hidden = true;
+        return;
+      }
+      mosaic.dataset.fit = ""; document.body.classList.add("fit");
+      let g = plan(chosen);
+      if (catTile && !catsFit(g.cellW, g.cellH, parseFloat(getComputedStyle(mosaic).columnGap) || 10)) {
+        catTile.dataset.span = "2x2"; g = plan(chosen);
+      }
+      for (const t of tiles) t.hidden = !g.shown.includes(t);
+      pager.hidden = !g.paged;
+      if (g.paged) {
+        const rest = chosen.length - (pageIndex * g.shown.length + g.shown.length);
+        pager.querySelector("[data-pager-more]").textContent = rest > 0 ? `${rest} more` : "Back to the start";
+        pagerLabel.textContent = `Page ${pageIndex + 1} of ${g.pages}`;
+      }
+      const items = [...mosaic.children].filter(el => el.classList.contains("tile") && !el.hidden && getComputedStyle(el).display !== "none");
+      let placed = null;
+      for (let extra = g.spare, tries = 0; extra >= 0 && !placed; tries = (tries + 1) % 3, extra -= tries ? 0 : 1) {
+        const grow = new Set([...g.shown].sort(() => Math.random() - .5).slice(0, extra));
+        placed = pack(g.cols, g.rows, items, grow);
+      }
+      if (!placed) return;
+      mosaic.style.gridTemplateColumns = `repeat(${g.cols}, minmax(0, 1fr))`;
+      mosaic.style.gridTemplateRows = `repeat(${g.rows}, minmax(0, 1fr))`;
+      mosaic.style.setProperty("--cell-w", g.cellW + "px");
+      mosaic.style.setProperty("--cell-h", g.cellH + "px");
+      for (const [el, [c, r, w, h]] of placed) {
+        el.style.gridColumn = `${c + 1} / span ${w}`;
+        el.style.gridRow = `${r + 1} / span ${h}`;
+        if (el.classList.contains("problem-tile") && w * h > 1) el.dataset.grown = "";
+      }
+      if (!before || root.dataset.motion === "0") return;
+      // Tiles that stay glide from where they were; new ones grow in.
+      let i = 0;
+      for (const [el] of placed) {
+        const a = before.get(el), b = el.getBoundingClientRect();
+        if (a && a.width) {
+          el.animate([{transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, transformOrigin: "0 0"},
+                      {transform: "none", transformOrigin: "0 0"}], {duration: 420, easing: ease});
+        } else {
+          el.animate([{opacity: 0, transform: "scale(.92)"}, {opacity: 1, transform: "none"}], {duration: 340, delay: 60 + 12 * i++, easing: ease, fill: "backwards"});
+        }
+      }
     };
     for (const link of cats) link.addEventListener("click", event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
       for (const other of cats) other.toggleAttribute("aria-current", other === link);
-      link.setAttribute("aria-current", "true");
       category = link.dataset.category; pageIndex = 0;
       history.replaceState(null, "", link.href);
       layout(true);

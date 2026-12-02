@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% from "components.html" import command,signin with context %}
 {% block body %}<header class="page-head"><h1 class="page-title">{{ 'Your account' if user and user.account_id else 'Sign in' }}</h1>{% if claimed %}<p role="status">Your session has been claimed. Your submissions keep their original timestamps.</p>{% endif %}</header>
-<section class="panel narrow">{% if user and user.account_id %}<h2>{{ user.display_name }}</h2><a href="/u/{{ user.handle }}">View profile ↗</a>
+<section class="panel narrow">{% if user and user.account_id %}<h2>{{ user.display_name }}</h2><a href="/u/{{ user.handle }}">View profile</a>
 <h3>Auto-claim future submissions</h3>{% if token %}<p>Save your personal token now. New submissions using it are credited to this account.</p>{{ command('claude mcp add --transport http upforgrabs ' ~ base_url ~ '/mcp --header "Authorization: Bearer ' ~ token ~ '"') }}
 {% else %}<form method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="button primary" name="action" value="token">Create personal token →</button></form>{% endif %}
 {% if connector_enabled %}<p>Use this OAuth endpoint for a connector that opens a browser to sign in.</p>{{ command(base_url ~ '/connect/mcp') }}{% endif %}

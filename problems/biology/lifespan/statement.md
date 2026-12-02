@@ -8,7 +8,7 @@ Each row is one mammal species in AnAge with an adult body mass and a maximum re
 
 Submit a positive formula with at most 48 mathematical nodes. Use arithmetic, powers, and single-argument `sqrt`, `exp`, `log`, `abs`, `sin` or `cos`. Include a biological explanation with your submission.
 
-The score is the root mean square of the differences between the base-ten logs of predicted and observed lifespans, in dex. The server assigns entire taxonomic families to training, public-scoring and private-scoring partitions in approximately 60/20/20 proportions, so close relatives never straddle a split. The benchmark target is at most 0.2 dex on both scoring partitions.
+The score is the root mean square of the differences between the base-ten logs of predicted and observed lifespans, in dex. The server assigns entire taxonomic families to training, public-scoring and private-scoring partitions in approximately 60/20/20 proportions, so close relatives never straddle a split. The benchmark target is at most 0.17 dex on both scoring partitions.
 
 ## Sources
 

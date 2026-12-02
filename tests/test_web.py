@@ -50,7 +50,7 @@ def test_public_pages_and_performance_budget(core):
         assert "s-maxage" in page.headers["cache-control"]
         html = page.text
         # The homepage is one grid of tiles: no masthead or footer, every destination is a tile.
-        assert 'class="tile t-action t-propose" href="/contribute#propose"' in html
+        assert 'class="tile nav t-action" href="/contribute#propose"' in html and "Submit your first result" in html and "Top 10" not in html and "↗" not in html
         assert '<footer' not in html and '<header class="mast"' not in html
         assert html.count('class="tile problem-tile"') == len(core.problems())
         for name, count in Counter(p["category"] for p in core.problems()).items():
@@ -70,7 +70,7 @@ def test_public_pages_and_performance_budget(core):
         inner = client.get("/playground").text
         # Inner pages are tiles too: a bar of tiles instead of a masthead, and no footer.
         assert '<footer' not in inner
-        assert re.search(r'<nav class="wrap tilebar-inner" aria-label="Main">.*?<a class="tile nav-tile" href="/tour"[^>]*>Tour</a>', inner, re.S)
+        assert re.search(r'<nav class="wrap tilebar-inner" aria-label="Main">.*?<a class="tile nav nav-tile" href="/tour"[^>]*>Tour</a>', inner, re.S)
         # The site's own tiles are scattered among the problems, and every one of them is there.
         for marker in ('class="tile t-board"', 'class="tile t-connect"', 'href="/playground"', 'href="/feed"',
                        'href="/tour"', 'href="/account"', 'data-palette'):

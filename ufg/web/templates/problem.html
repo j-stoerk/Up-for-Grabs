@@ -18,9 +18,9 @@
   <section><h2>Verification</h2><dl class="facts">{% for k,v in spec.verify.items() %}<div><dt>{{ k|replace('_',' ') }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
   {% if spec.solved_when %}<p>Solution threshold</p><pre>{{ spec.solved_when|tojson(indent=2) }}</pre>{% endif %}
   {% if spec.submission_format %}<p>Answer format</p><pre>{{ spec.submission_format if spec.submission_format is string else spec.submission_format|tojson(indent=2) }}</pre>{% endif %}</section>
-  {% if spec.public_files %}<section><h2>Public data</h2><ul class="link-list">{% for f in spec.public_files %}<li><a href="/p/{{ spec.id }}/data/{{ f }}">{{ f }} ↗</a></li>{% endfor %}</ul></section>{% endif %}
+  {% if spec.public_files %}<section><h2>Public data</h2><ul class="link-list">{% for f in spec.public_files %}<li><a href="/p/{{ spec.id }}/data/{{ f }}">{{ f }}</a></li>{% endfor %}</ul></section>{% endif %}
   <section id="submissions"><h2>Submissions &amp; hypotheses</h2>{% for s in subs %}
-  <article class="submission-item"><div class="meta"><a href="/s/{{ s.id }}">{{ s.display_name }}</a> · {{ s.status }} · {{ s.score|number }}</div><p>{{ s.explanation }}</p><a class="subtle-link" href="/s/{{ s.id }}">Inspect submission ↗</a></article>
+  <article class="submission-item"><div class="meta"><a href="/s/{{ s.id }}">{{ s.display_name }}</a> · {{ s.status }} · {{ s.score|number }}</div><p>{{ s.explanation }}</p><a class="subtle-link" href="/s/{{ s.id }}">Inspect submission</a></article>
   {% else %}<p class="empty-note">The first scored submission and its explanation will appear here.</p>{% endfor %}</section>
   <section id="credits"><h2>Credits</h2><dl class="facts">{% for role,names in spec.credits.items() %}<div><dt>{{ role|replace('_',' ') }}</dt><dd>{{ names if names is string else names|join(', ') }}</dd></div>{% else %}<div><dt>Catalog</dt><dd>Up for Grabs</dd></div>{% endfor %}</dl></section>
 </article>

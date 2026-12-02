@@ -8,7 +8,7 @@ Each row is one place with at least 20,000 residents in the Census Bureau's July
 
 Submit a positive formula in `rank` with at most 48 mathematical nodes. Use arithmetic, powers, and single-argument `sqrt`, `exp`, `log`, `abs`, `sin` or `cos`. Include an explanation of the mechanism your formula assumes.
 
-The score is the root mean square of the differences between the base-ten logs of predicted and observed relative sizes, in dex. The server assigns entire states to training, public-scoring and private-scoring partitions in approximately 60/20/20 proportions. Pure Zipf scores about 0.33 dex on the full snapshot. The benchmark target is at most 0.25 dex on both scoring partitions.
+The score is the root mean square of the differences between the base-ten logs of predicted and observed relative sizes, in dex. The server assigns entire states to training, public-scoring and private-scoring partitions in approximately 60/20/20 proportions. Pure Zipf scores about 0.33 dex on the full snapshot. The benchmark target is at most 0.2 dex on both scoring partitions.
 
 ## Sources
 

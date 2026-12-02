@@ -10,7 +10,7 @@ variables: [mass]
 target: years
 units: {mass: grams, years: years}
 verify: {metric: log_rmse, complexity_cap: 48, direction: minimize}
-solved_when: {at_most: 0.2}
+solved_when: {at_most: 0.17}
 leak_tier: B
 freeze_date: '2026-12-02'
 submission_format: {formula: '4.7*mass**0.16'}

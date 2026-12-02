@@ -10,7 +10,7 @@ variables: [population]
 target: later_population
 units: {population: residents (July 2020), later_population: residents (July 2025)}
 verify: {metric: log_rmse, complexity_cap: 48, direction: minimize}
-solved_when: {at_most: 0.028}
+solved_when: {at_most: 0.02}
 leak_tier: B
 freeze_date: '2026-12-02'
 submission_format: {formula: '1.03*population'}
