@@ -43,6 +43,10 @@ with sync_playwright() as pw:
     assert page.locator(".t-brand h1").count() == 1
     assert page.evaluate("document.documentElement.scrollHeight === innerHeight")
     assert page.get_by_role("link", name="Propose a problem").get_attribute("href") == "/contribute#propose"
+    terminal = page.locator(".t-connect")
+    assert terminal.locator(".term-head .term-icon").text_content() == "›_ $"
+    assert terminal.locator("code").text_content() == f"claude mcp add --transport http upforgrabs {url}/mcp"
+    assert "$" not in terminal.locator(".command").text_content()
     every = page.locator(".problem-tile").count()
     shown = page.locator(".problem-tile:visible").count()
     assert 0 < shown <= every and (shown == every or page.locator("[data-pager]").is_visible())

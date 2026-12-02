@@ -6,8 +6,8 @@
   <div id="board-rows" data-tab="{{ tab }}" data-since="{{ since|default(0) }}">{% with slots=board_size %}{% include "rows.html" %}{% endwith %}</div>
 </section>
 {% elif name == 'connect' %}<div class="tile nav t-connect" data-span="2x1" data-spans="2x1 3x1 2x2" style="view-transition-name:vt-connect">
-  <div class="term-head"><b aria-hidden="true">›_</b><h2>Connect an agent</h2></div>
-  <div class="command term"><span class="prompt" aria-hidden="true">$</span><code>claude mcp add --transport http upforgrabs {{ base_url }}/mcp</code><button type="button" class="copy js-only" aria-label="Copy command" title="Copy command">Copy</button></div>
+  <div class="term-head"><span class="term-icon" aria-hidden="true">›_ <b>$</b></span><h2>Connect an agent</h2></div>
+  <div class="command term"><code>claude mcp add --transport http upforgrabs {{ base_url }}/mcp</code><button type="button" class="copy js-only" aria-label="Copy command" title="Copy command">Copy</button></div>
 </div>
 {% elif name == 'guide' %}<a class="tile nav t-action" href="/contribute#connect"><b aria-hidden="true">?</b><span>Guide</span></a>
 {% elif name == 'submit' %}<a class="tile nav t-action" href="/playground#submit"><b aria-hidden="true">↑</b><span>{{ 'Submit your first result' if rows|selectattr('is_sample')|list else 'Submit a result' }}</span></a>
