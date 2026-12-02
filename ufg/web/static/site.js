@@ -139,11 +139,12 @@
         const [c, r] = pick(spots); placed.set(el, put(el, c, r, w, h));
       }
       for (const el of items.filter(el => spanOf(el)[0] * spanOf(el)[1] === 1)) {
-        const wide = grow.has(el);
         let spot = null;
-        for (let r = 0; r < rows && !spot; r++) for (let c = 0; c < cols && !spot; c++) {
-          if (wide && fitsAt(c, r, 2, 1)) spot = [c, r, 2, 1];
-          else if (fitsAt(c, r, 1, 1)) spot = [c, r, 1, 1];
+        for (const width of grow.has(el) ? [2, 1] : [1]) {
+          for (let r = 0; r < rows && !spot; r++) for (let c = 0; c < cols && !spot; c++) {
+            if (fitsAt(c, r, width, 1)) spot = [c, r, width, 1];
+          }
+          if (spot) break;
         }
         if (!spot) return null;
         placed.set(el, put(el, ...spot));
@@ -241,8 +242,12 @@
       const fixed = fixedTiles(), fixedCells = fixed.reduce((n, el) => n + spanOf(el)[0] * spanOf(el)[1], 0);
       const maxCols = Math.max(4, Math.floor((width + gap) / (118 + gap)));
       const maxRows = Math.max(3, Math.floor((height + gap) / (84 + gap)));
-      const room = maxCols * maxRows - fixedCells;
-      const paged = chosen.length > room, size = paged ? Math.max(1, room - 1) : chosen.length;
+      const capacity = maxCols * maxRows - fixedCells;
+      const roomyCells = Math.floor((width + gap) / (148 + gap)) * Math.floor((height + gap) / (104 + gap));
+      const room = Math.min(capacity, Math.max(8, roomyCells - fixedCells));
+      const paged = chosen.length > room;
+      // Leave space for wide problem tiles on full pages.
+      const size = paged ? Math.max(1, room - 1 - Math.floor((room - 1) / 5)) : chosen.length;
       const pages = Math.max(1, Math.ceil(chosen.length / Math.max(1, size)));
       pageIndex %= pages;
       const page = chosen.slice(pageIndex * size, pageIndex * size + size);
@@ -251,7 +256,7 @@
       const shown = restored.length === page.length ? restored : page;
       const displayed = fixedCells + shown.length + (paged ? 1 : 0);
       // The final page uses the same grid shape as the full pages.
-      const total = paged ? fixedCells + size + 1 : displayed;
+      const total = paged ? fixedCells + room : displayed;
       // Pick the column count whose cells come closest to a 4:3 shape, with few spare cells.
       let best = null;
       for (let cols = 4; cols <= maxCols; cols++) {

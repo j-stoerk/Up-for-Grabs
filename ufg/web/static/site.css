@@ -96,16 +96,13 @@ blockquote{border-left:2px solid var(--line);padding-left:1rem;margin-left:0}cit
 .record-chip{color:var(--red);margin-left:.3rem}
 .rank-gap{display:block;width:4rem;height:3px;margin:.25rem 0 0;background:var(--grid)}
 .rank-gap i{display:block;height:100%;background:var(--red);transform:scaleX(var(--fill,0));transform-origin:left}
-[data-explained]{position:relative;isolation:isolate}.daybreak{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent,#fff,transparent);opacity:0;transform-origin:left}
 .residual{stroke:var(--soft);opacity:.28;stroke-width:1}
 @media(max-width:850px){.wrap{width:calc(100% - 40px)}.optional-col{display:none}.columns{gap:1.3rem}}
 @media(max-width:630px){.wrap{width:calc(100% - 28px)}.board{padding-top:1.1rem}.tabs{gap:.9rem}.tabs a{font-size:.8rem}.sample-note a{margin-left:0}.columns,.columns:has(.editor){grid-template-columns:1fr}td,th{padding:.5rem .3rem;font-size:.75rem}.avatar{width:1.25rem;height:1.25rem}.badge{font-size:.52rem}.identity{gap:.35rem}.page-head{padding:1.8rem 0 1.25rem}.page-title{font-size:2.7rem}.panel,.figure{padding:1rem}.tour-step{min-height:43vh}footer nav{gap:.7rem}.js-only.key{display:none!important}.command code{font-size:.72rem}}
 @media(prefers-color-scheme:dark){.error{color:#ffac98}}
 .theory-curve,.model-curve{fill:none;stroke:var(--soft);stroke-width:1.55}.theory-curve{stroke-dasharray:5 3}.model-curve{stroke:var(--ink);opacity:.45}.noise-band{fill:var(--soft);opacity:.12}
-.chart-legend{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:.45rem 1rem;margin:.5rem 0;font-size:.67rem;color:var(--soft)}.swatch{display:inline-block;width:12px;vertical-align:middle;border-bottom:2px solid var(--soft);margin-right:.15rem}.swatch.law{border-color:var(--red)}.swatch.theory{border-bottom-style:dashed}.swatch.model{opacity:.6}.swatch.band{border-bottom:5px solid var(--line)}
 .data-chart{overflow:visible}
 .model-dot{fill:var(--ink);opacity:.45}.theory-dot{fill:none;stroke:var(--soft);stroke-width:1.55;opacity:.9}.law-dot{fill:var(--red)}
-.problem-board{margin:1.6rem 0 .6rem}.problem-board .section-title h2{font-size:1.25rem}.baseline-row th,.baseline-row td{color:var(--soft)}
 svg[data-draw=pending]>*:not(defs){opacity:0}@media print{svg[data-draw]>*{opacity:1!important}}
 /* The tile site. Every page is tiles; the homepage is one mosaic that fills the viewport exactly. */
 :root{--nav-bg:rgb(250 204 21/.2);--nav-line:rgb(202 160 0/.38);--nav-hover:rgb(250 204 21/.34);--r:16px}

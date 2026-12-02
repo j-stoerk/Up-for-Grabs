@@ -37,6 +37,7 @@ with sync_playwright() as pw:
     every = page.locator(".problem-tile").count()
     shown = page.locator(".problem-tile:visible").count()
     assert 0 < shown <= every and (shown == every or page.locator("[data-pager]").is_visible())
+    assert page.locator(".problem-tile[data-grown]:visible").count() >= 3
     page.locator(".cat[data-category=Mathematics]").click()
     pager = page.locator("[data-pager]")
     if pager.is_visible():
@@ -67,6 +68,8 @@ with sync_playwright() as pw:
             "tiles => tiles.map(tile => [tile.style.gridColumn + '/' + tile.style.gridRow, tile.href])"))
 
     first = snapshot()
+    wide = {cell for cell in first if "span 2" in cell}
+    assert len(wide) >= 3
     pager_label = carousel.locator("[data-pager-label]")
     page_label = pager_label.text_content()
     held = tiles.first
@@ -82,6 +85,7 @@ with sync_playwright() as pw:
     carousel.clock.run_for(3900)
     latest = snapshot()
     assert first.keys() == latest.keys() and len(set(latest.values())) == len(first)
+    assert any(first[cell] != latest[cell] for cell in wide)
     assert any(first[cell] == latest[cell] for cell in first)
     assert held.get_attribute("href") == held_link
     assert pager_label.text_content() == page_label

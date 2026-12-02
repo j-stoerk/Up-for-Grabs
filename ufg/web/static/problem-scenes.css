@@ -22,3 +22,6 @@
 .figure:has(.stage.playing)>figcaption{visibility:hidden}
 .scene-replay{position:absolute;top:-.4rem;right:-.4rem;padding:.2rem .5rem;font:.7rem var(--mono);color:var(--soft);background:var(--card);border:1px solid var(--line);border-radius:4px}.scene-replay:hover{color:var(--ink)}
 .scene-replay{opacity:0;transition:opacity .2s}.stage:hover .scene-replay,.scene-replay:focus-visible{opacity:1}
+[data-explained]{position:relative;isolation:isolate}.daybreak{position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent,#fff,transparent);opacity:0;transform-origin:left}
+.chart-legend{display:flex;flex-wrap:wrap;list-style:none;padding:0;gap:.45rem 1rem;margin:.5rem 0;font-size:.67rem;color:var(--soft)}.swatch{display:inline-block;width:12px;vertical-align:middle;border-bottom:2px solid var(--soft);margin-right:.15rem}.swatch.law{border-color:var(--red)}.swatch.theory{border-bottom-style:dashed}.swatch.model{opacity:.6}.swatch.band{border-bottom:5px solid var(--line)}
+.problem-board{margin:1.6rem 0 .6rem}.problem-board .section-title h2{font-size:1.25rem}.baseline-row th,.baseline-row td{color:var(--soft)}
