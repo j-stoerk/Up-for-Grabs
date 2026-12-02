@@ -11,7 +11,7 @@
 </div>
 {% elif name == 'guide' %}<a class="tile nav t-action" href="/contribute#connect"><b aria-hidden="true">?</b><span>Guide</span></a>
 {% elif name == 'submit' %}<a class="tile nav t-action" href="/playground#submit"><b aria-hidden="true">↑</b><span>{{ 'Submit your first result' if rows|selectattr('is_sample')|list else 'Submit a result' }}</span></a>
-{% elif name == 'propose' %}<a class="tile nav t-action" href="/contribute#propose" style="view-transition-name:vt-propose"><b aria-hidden="true">+</b><span>Propose a problem</span></a>
+{% elif name == 'propose' %}<a class="tile nav t-action t-propose" href="/contribute#propose" style="view-transition-name:vt-propose"><b aria-hidden="true">+</b><span>Propose a problem</span></a>
 {% elif name == 'playground' %}<a class="tile nav t-action" href="/playground" style="view-transition-name:vt-playground"><b aria-hidden="true">ƒ</b><span>Playground</span></a>
 {% elif name == 'activity' %}<a class="tile nav t-action" href="/feed" style="view-transition-name:vt-activity"><b aria-hidden="true">≋</b><span>Activity</span></a>
 {% elif name == 'tour' %}<a class="tile nav t-action" href="/tour" style="view-transition-name:vt-tour"><b aria-hidden="true">▷</b><span>Tour</span></a>

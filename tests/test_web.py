@@ -51,7 +51,7 @@ def test_public_pages_and_performance_budget(core):
         assert "s-maxage" in page.headers["cache-control"]
         html = page.text
         # The homepage is one grid of tiles: no masthead or footer, every destination is a tile.
-        assert 'class="tile nav t-action" href="/contribute#propose"' in html and "Submit your first result" in html and "Top 10" not in html and "↗" not in html
+        assert 'class="tile nav t-action t-propose" href="/contribute#propose"' in html and "Submit your first result" in html and "Top 10" not in html and "↗" not in html
         assert '<footer' not in html and '<header class="mast"' not in html
         assert html.count('class="tile problem-tile') == len(core.problems())
         for name, count in Counter(p["category"] for p in core.problems()).items():
