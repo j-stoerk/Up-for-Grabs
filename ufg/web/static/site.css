@@ -57,7 +57,7 @@ footer{margin-top:3rem!important;padding-block:1.6rem;justify-content:center;bor
 .page-head .meta{margin:.6rem 0}.page-head .back{display:inline-block;margin:0 0 1rem}
 .lede{font-size:clamp(1rem,1.8vw,1.3rem);max-width:60ch;color:var(--soft);margin:.8rem 0 .1rem}
 .columns{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(1rem,4vw,4rem);align-items:start}
-.columns:has(.editor){grid-template-columns:1fr 1fr}.reading>section{padding:0 0 1.6rem;margin-bottom:1.6rem;border-bottom:1px solid var(--line)}
+.columns:has(.editor){grid-template-columns:repeat(2,minmax(0,1fr))}.reading>section{padding:0 0 1.6rem;margin-bottom:1.6rem;border-bottom:1px solid var(--line)}
 .prose{overflow-wrap:anywhere;max-width:75ch}.prose>:first-child{margin-top:0}.prose h1{font-size:1.7rem}.prose table{white-space:normal}
 code{font-size:.88em}pre{padding:.9rem 1rem;border:1px solid var(--line);border-radius:3px;overflow:auto;font-size:.8rem;background:var(--wash);white-space:pre-wrap;overflow-wrap:anywhere}
 .panel,.figure{margin:0 0 1.2rem;padding:clamp(1rem,2vw,1.65rem);border:1px solid var(--line);background:var(--card);min-width:0}
@@ -98,7 +98,7 @@ blockquote{border-left:2px solid var(--line);padding-left:1rem;margin-left:0}cit
 .rank-gap i{display:block;height:100%;background:var(--red);transform:scaleX(var(--fill,0));transform-origin:left}
 .residual{stroke:var(--soft);opacity:.28;stroke-width:1}
 @media(max-width:850px){.wrap{width:calc(100% - 40px)}.optional-col{display:none}.columns{gap:1.3rem}}
-@media(max-width:630px){.wrap{width:calc(100% - 28px)}.board{padding-top:1.1rem}.tabs{gap:.9rem}.tabs a{font-size:.8rem}.sample-note a{margin-left:0}.columns,.columns:has(.editor){grid-template-columns:1fr}td,th{padding:.5rem .3rem;font-size:.75rem}.avatar{width:1.25rem;height:1.25rem}.badge{font-size:.52rem}.identity{gap:.35rem}.page-head{padding:1.8rem 0 1.25rem}.page-title{font-size:2.7rem}.panel,.figure{padding:1rem}.tour-step{min-height:43vh}footer nav{gap:.7rem}.js-only.key{display:none!important}.command code{font-size:.72rem}}
+@media(max-width:630px){.wrap{width:calc(100% - 28px)}.board{padding-top:1.1rem}.tabs{gap:.9rem}.tabs a{font-size:.8rem}.sample-note a{margin-left:0}.columns,.columns:has(.editor){grid-template-columns:minmax(0,1fr)}td,th{padding:.5rem .3rem;font-size:.75rem}.avatar{width:1.25rem;height:1.25rem}.badge{font-size:.52rem}.identity{gap:.35rem}.page-head{padding:1.8rem 0 1.25rem}.page-title{font-size:2.7rem}.panel,.figure{padding:1rem}.tour-step{min-height:43vh}footer nav{gap:.7rem}.js-only.key{display:none!important}.command code{font-size:.72rem}}
 @media(prefers-color-scheme:dark){.error{color:#ffac98}}
 .theory-curve,.model-curve{fill:none;stroke:var(--soft);stroke-width:1.55}.theory-curve{stroke-dasharray:5 3}.model-curve{stroke:var(--ink);opacity:.45}.noise-band{fill:var(--soft);opacity:.12}
 .data-chart{overflow:visible}
@@ -126,7 +126,7 @@ button.tile{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .tilebar{padding:12px 0 0}
 .tilebar-inner{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
 .nav-tile{display:flex;align-items:center;padding:0 15px;min-height:50px;font-size:.84rem;font-weight:560;border-radius:14px;white-space:nowrap}
-button.nav-tile{font-size:.84rem;font-weight:560}
+button.nav-tile{font-size:.84rem;font-weight:560}.nav-menu{display:none}
 .nav-tile[aria-current]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .home-tile{display:grid;place-items:center;padding:0 4px;min-height:50px;color:var(--ink);text-decoration:none;margin-right:auto}.home-tile:hover{text-decoration:none}.home-tile .viewfinder.mini{font-size:1.32rem}
 .viewfinder.mini{font-size:1.12rem;line-height:1.1;padding:.3em .5em .34em;letter-spacing:-.035em}
@@ -138,7 +138,11 @@ main.wrap .page-head,main.wrap .panel,main.wrap .figure,main.wrap .reading>secti
 main.wrap .page-head{padding:26px 24px}
 main.wrap .columns{gap:10px}main.wrap .events{padding:0;list-style:none}
 main.wrap .reading>section>h2:first-child,main.wrap aside>section>h3:first-child{margin-top:0}
-@media(max-width:760px){.tilebar-inner{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tilebar-inner::-webkit-scrollbar{display:none}.home-tile{margin-right:0}.nav-tile{min-height:46px}}
+@media(max-width:760px){
+  .home-tile,.nav-tile{flex:none;min-height:46px;white-space:nowrap}
+  .js .tilebar .nav-tile[href],.nav-search{display:none}
+  .nav-menu{display:inline}
+}
 
 
 /* Page transitions. A problem tile opens into its page header and closes back into the tile;

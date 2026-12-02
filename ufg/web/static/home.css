@@ -39,7 +39,8 @@ body.tiles.fit{overflow:hidden}
 [data-compact] .viewfinder{font-size:clamp(1rem,5vw,1.5rem)}
 .catalog-tools{display:flex;gap:4px}
 .catalog-tools select{flex:1;min-width:0}
-.catalog-tools :is(button,select){min-height:30px;padding:3px 6px;font-size:.75rem;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.catalog-tools :is(button,select){min-height:44px;padding:3px 6px;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.catalog-tools button{font-size:.75rem}
 #catalog-board{width:min(36rem,calc(100% - 24px));color:var(--ink);background:var(--paper)}
 #catalog-board::backdrop{background:#0007}
 #catalog-board form{display:flex;justify-content:flex-end;margin-bottom:8px}
@@ -60,7 +61,7 @@ body.tiles.fit{overflow:hidden}
 .cat sup{font:500 .56rem var(--mono);opacity:.6;margin-left:.15rem;top:-.4em}
 .cat .hue{width:6px;height:6px;border-radius:50%}
 .cat:hover{color:var(--ink);text-decoration:none}
-.cat[aria-current]{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.32em;text-decoration-color:var(--red)}
+.cat[aria-current]{background:var(--wash);box-shadow:0 0 0 3px var(--wash);border-radius:4px;color:var(--ink);font-weight:600}
 /* Connect tile: styled like the other navigation tiles, holding a plain terminal. */
 .t-connect{display:flex;flex-direction:column;gap:.5rem;padding:12px 14px}
 .t-connect .term-head{display:flex;align-items:center;gap:.55rem}

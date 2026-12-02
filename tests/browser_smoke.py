@@ -41,6 +41,10 @@ with sync_playwright() as pw:
     page.goto(url)
     # The tile homepage fills the viewport exactly and never scrolls on a desktop.
     assert page.locator(".t-brand h1").count() == 1
+    assert page.locator(".cat[aria-current]").evaluate("""link => {
+        const style = getComputedStyle(link);
+        return style.textDecorationLine === "none" && style.backgroundColor !== "rgba(0, 0, 0, 0)";
+    }""")
     assert page.evaluate("document.documentElement.scrollHeight === innerHeight")
     assert page.get_by_role("link", name="Propose a problem").get_attribute("href") == "/contribute#propose"
     terminal = page.locator(".t-connect")
@@ -102,8 +106,23 @@ with sync_playwright() as pw:
     catalog.get_by_role("button", name="Menu", exact=True).click()
     assert catalog.locator("#palette").get_by_role("link", name="Propose a problem").is_visible()
     catalog.locator("#palette").get_by_role("button", name="Close").click()
-    catalog.get_by_role("combobox", name="Filter problems").select_option("Chemistry")
+    category_select = catalog.get_by_role("combobox", name="Filter problems")
+    assert category_select.evaluate("el => el.offsetHeight >= 44 && parseFloat(getComputedStyle(el).fontSize) >= 16")
+    category_select.select_option("Chemistry")
     assert set(tiles.evaluate_all("tiles => tiles.map(tile => tile.dataset.category)")) == {"Chemistry"}
+    catalog.set_viewport_size({"width": 320, "height": 568})
+    for path in ("/p/sparc", "/p/code-a16-6-7", "/playground", "/contribute"):
+        catalog.goto(url + path)
+        assert catalog.evaluate("document.documentElement.scrollWidth === document.documentElement.clientWidth"), path
+        nav = catalog.get_by_role("navigation", name="Main")
+        assert nav.get_by_role("button", name="Menu", exact=True).is_visible()
+        assert nav.get_by_role("link", name="Up for Grabs home").is_visible()
+        assert nav.get_by_role("link").count() == 1
+    nav.get_by_role("button", name="Menu", exact=True).click()
+    mobile_menu = catalog.locator("#palette")
+    for destination in ("Playground", "Connect an agent", "Propose a problem", "Account"):
+        assert mobile_menu.get_by_role("link", name=destination, exact=True).is_visible()
+    assert not mobile_menu.get_by_role("searchbox").evaluate("el => el === document.activeElement")
     catalog.close()
     page.goto(url+"/playground")
     assert page.locator("footer").count() == 0

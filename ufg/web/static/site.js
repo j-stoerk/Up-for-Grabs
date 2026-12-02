@@ -372,7 +372,7 @@
   const palette = document.getElementById("palette");
   const openPalette = () => {
     palette.showModal();
-    palette.querySelector("input").focus();
+    if (!matchMedia("(pointer: coarse)").matches) palette.querySelector("input").focus();
   };
   for (const control of document.querySelectorAll("[data-palette]")) control.addEventListener("click", openPalette);
   palette?.querySelector("input").addEventListener("input", e => {
