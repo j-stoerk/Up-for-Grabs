@@ -175,7 +175,7 @@
       restoring = navigation?.type === "back_forward" || !!sessionStorage.getItem("ufg:from");
       sessionStorage.removeItem("ufg:from");
     } catch { /* private mode */ }
-    let saved = null;
+    let saved = null, pageSpans = {};
     try { saved = restoring ? JSON.parse(sessionStorage.getItem("ufg:mosaic") || "null") : null; } catch { saved = null; }
     function plan(chosen) {
       const style = getComputedStyle(mosaic), gap = parseFloat(style.rowGap) || 10;
@@ -189,7 +189,9 @@
       const pages = Math.max(1, Math.ceil(chosen.length / Math.max(1, size)));
       pageIndex %= pages;
       const shown = chosen.slice(pageIndex * size, pageIndex * size + size);
-      const total = fixedCells + shown.length + (paged ? 1 : 0);
+      const displayed = fixedCells + shown.length + (paged ? 1 : 0);
+      // The final page uses the same grid shape as the full pages.
+      const total = paged ? fixedCells + size + 1 : displayed;
       // Pick the column count whose cells come closest to a 4:3 shape, with few spare cells.
       let best = null;
       for (let cols = 4; cols <= maxCols; cols++) {
@@ -200,7 +202,7 @@
         if (!best || cost < best.cost) best = {cols, rows, cellW, cellH, cost};
       }
       best ||= {cols: maxCols, rows: maxRows, cellW: (width - (maxCols - 1) * gap) / maxCols, cellH: (height - (maxRows - 1) * gap) / maxRows};
-      return {...best, shown, paged, pages, fixed, spare: best.cols * best.rows - total};
+      return {...best, shown, paged, pages, size, spare: best.cols * best.rows - displayed};
     }
 
     const layout = animate => {
@@ -215,12 +217,15 @@
         return;
       }
       mosaic.dataset.fit = ""; document.body.classList.add("fit");
-      for (const el of growing) el.dataset.span = saved?.spans?.[keyOf(el)] || el.dataset.spans.split(" ")[0];
+      for (const el of growing) {
+        const key = keyOf(el);
+        el.dataset.span = saved?.spans?.[key] || pageSpans[key] || el.dataset.spans.split(" ")[0];
+      }
       let g = plan(chosen);
       for (const t of tiles) t.hidden = !g.shown.includes(t);
       pager.hidden = !g.paged;
       if (g.paged) {
-        const rest = pageIndex === g.pages - 1 ? 0 : chosen.length - (pageIndex + 1) * g.shown.length;
+        const rest = chosen.length - pageIndex * g.size - g.shown.length;
         pager.querySelector("[data-pager-more]").textContent = rest > 0 ? `${rest} more` : "Back to the start";
         pagerLabel.textContent = `Page ${pageIndex + 1} of ${g.pages}`;
       }
@@ -258,6 +263,7 @@
         const options = tight.dataset.spans.split(" "), next = options[options.indexOf(tight.dataset.span) + 1];
         if (next) { spans[keyOf(tight)] = next; saved = {spans}; return layout(animate); }
       }
+      pageSpans = spans;
       for (const [el, box] of placed) if (box[2] * box[3] > 1 && !el.classList.contains("problem-tile")) lastSpots.set(keyOf(el), box);
       try {
         sessionStorage.setItem("ufg:mosaic", JSON.stringify({signature, spans,
@@ -290,7 +296,10 @@
       tile.style.viewTransitionName = "problem-" + tile.pathname.split("/").pop();
     });
     let resizeTimer;
-    addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => layout(false), 120); });
+    addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { pageSpans = {}; layout(false); }, 120);
+    });
     layout(false);
     // Solved problems check themselves off one after another in reading order, overlapping,
     // and all finish within about three seconds.
