@@ -34,8 +34,15 @@ body.tiles.fit{overflow:hidden}
 .problem-tile .foot{margin-top:auto;display:flex;align-items:center;gap:.4rem;font:.6rem var(--mono);color:var(--soft)}
 .pager{display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px}
 .pager strong{font-size:1rem;letter-spacing:-.01em}.pager small{font:.64rem var(--mono);opacity:.7}
-.pager-rotation{align-self:end;justify-self:end;z-index:1;margin:6px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:var(--card);opacity:0}
-.pager:hover+.pager-rotation,.pager-rotation:is(:hover,:focus-visible){opacity:1}
+.mosaic[data-compact]>.t-action,[data-compact]>.t-connect,[data-compact] .cats,[data-compact] .viewfinder :is(br,span){display:none!important}
+[data-compact] .t-brand{justify-content:center;gap:4px;padding:4px}
+[data-compact] .viewfinder{font-size:clamp(1rem,5vw,1.5rem)}
+.catalog-tools{display:flex;gap:4px}
+.catalog-tools select{flex:1;min-width:0}
+.catalog-tools :is(button,select){min-height:30px;padding:3px 6px;font-size:.75rem;background:var(--card);border:1px solid var(--line);border-radius:6px}
+#catalog-board{width:min(36rem,calc(100% - 24px));color:var(--ink);background:var(--paper)}
+#catalog-board::backdrop{background:#0007}
+#catalog-board form{display:flex;justify-content:flex-end;margin-bottom:8px}
 @media(max-width:520px){.mosaic{padding:8px;--gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){.mosaic>.tile:not(.t-brand){animation:tile-in .46s var(--ease) backwards}.mosaic>.tile:nth-child(9n+1){animation-delay:0.025s}.mosaic>.tile:nth-child(9n+2){animation-delay:0.050s}.mosaic>.tile:nth-child(9n+3){animation-delay:0.075s}.mosaic>.tile:nth-child(9n+4){animation-delay:0.100s}.mosaic>.tile:nth-child(9n+5){animation-delay:0.125s}.mosaic>.tile:nth-child(9n+6){animation-delay:0.150s}.mosaic>.tile:nth-child(9n+7){animation-delay:0.175s}.mosaic>.tile:nth-child(9n+8){animation-delay:0.200s}.mosaic>.tile:nth-child(9n+9){animation-delay:0.225s}}
 @keyframes tile-in{from{opacity:0;transform:translateY(10px) scale(.98)}}

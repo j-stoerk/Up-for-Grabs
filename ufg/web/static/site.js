@@ -112,48 +112,74 @@
   if (mosaic) {
     const tiles = [...mosaic.querySelectorAll(".problem-tile")];
     const pager = mosaic.querySelector("[data-pager]"), pagerLabel = pager.querySelector("[data-pager-label]");
-    const rotation = mosaic.querySelector("[data-rotation]");
+    const tools = mosaic.querySelector(".catalog-tools"), categorySelect = tools.querySelector("select");
+    const boardDialog = document.getElementById("catalog-board"), boardTile = mosaic.querySelector(".t-board");
+    const boardPosition = document.createComment("");
+    boardTile.before(boardPosition);
     const cats = [...document.querySelectorAll("[data-categories] [data-category]")];
     let category = cats.find(c => c.hasAttribute("aria-current"))?.dataset.category || "", pageIndex = 0;
-    const fits = () => matchMedia("(min-width: 760px) and (min-height: 540px)").matches;
+    const compactMode = matchMedia("(max-width: 839px), (max-height: 599px)");
+    for (const control of document.querySelectorAll("[data-leaderboard]")) control.addEventListener("click", event => {
+      if (!mosaic.hasAttribute("data-compact")) return;
+      event.preventDefault();
+      palette.close();
+      boardDialog.showModal();
+    });
     const spanOf = el => (el.dataset.span || "1x1").split("x").map(Number);
     const pick = list => list[Math.floor(Math.random() * list.length)];
     const clear = el => { el.style.gridColumn = el.style.gridRow = ""; delete el.dataset.grown; };
     const fixedTiles = () => [...mosaic.children].filter(el => el.classList.contains("tile") &&
       !el.classList.contains("problem-tile") && el !== pager && getComputedStyle(el).display !== "none");
 
-    function pack(cols, rows, items, grow) {
+    function pack(cols, rows, items, grow, compact) {
       const grid = Array.from({length: rows}, () => Array(cols).fill(null));
       const fitsAt = (c, r, w, h) => r + h <= rows && c + w <= cols &&
         grid.slice(r, r + h).every(line => line.slice(c, c + w).every(cell => !cell));
       const put = (el, c, r, w, h) => { for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) grid[y][x] = el; return [c, r, w, h]; };
       const placed = new Map();
+      if (items.includes(pager)) placed.set(pager, put(pager, cols - 1, rows - 1, 1, 1));
+      if (compact) placed.set(brandTile, put(brandTile, 0, 0, cols, 1));
+      function vacancies(w, h) {
+        const spots = [];
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (fitsAt(c, r, w, h)) spots.push([c, r]);
+        return spots;
+      }
       // Every large tile, the headline and the category filter included, takes a random free spot.
-      for (const el of items.filter(el => spanOf(el)[0] * spanOf(el)[1] > 1).sort(() => Math.random() - .5)) {
-        const [w, h] = spanOf(el), spots = [];
+      for (const el of items.filter(el => !placed.has(el) && spanOf(el)[0] * spanOf(el)[1] > 1).sort(() => Math.random() - .5)) {
+        const [w, h] = spanOf(el);
         // On a re-plan (a new category), large tiles keep their cell when it is still free.
         const kept = lastSpots.get(keyOf(el));
         if (kept && fitsAt(kept[0], kept[1], w, h)) { placed.set(el, put(el, kept[0], kept[1], w, h)); continue; }
-        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (fitsAt(c, r, w, h)) spots.push([c, r]);
+        const spots = vacancies(w, h);
         if (!spots.length) return null;
         const [c, r] = pick(spots); placed.set(el, put(el, c, r, w, h));
       }
-      for (const el of items.filter(el => spanOf(el)[0] * spanOf(el)[1] === 1)) {
-        let spot = null;
-        for (const width of grow.has(el) ? [2, 1] : [1]) {
-          for (let r = 0; r < rows && !spot; r++) for (let c = 0; c < cols && !spot; c++) {
-            if (fitsAt(c, r, width, 1)) spot = [c, r, width, 1];
-          }
-          if (spot) break;
-        }
+      for (const el of grow) {
+        const wide = pick(vacancies(2, 1));
+        const spot = wide || pick(vacancies(1, 2));
+        if (!spot) break;
+        placed.set(el, put(el, ...spot, wide ? 2 : 1, wide ? 1 : 2));
+      }
+      // Spread navigation across rows before filling the remaining cells with problems.
+      const navCount = grid.map(row => row.filter(el => el?.classList.contains("nav")).length);
+      for (const el of items.filter(el => el.classList.contains("t-action"))) {
+        const spots = vacancies(1, 1);
+        if (!spots.length) return null;
+        const fewest = Math.min(...spots.map(([, r]) => navCount[r]));
+        const [c, r] = pick(spots.filter(([, r]) => navCount[r] === fewest));
+        placed.set(el, put(el, c, r, 1, 1));
+        navCount[r]++;
+      }
+      for (const el of items.filter(el => !placed.has(el))) {
+        const spot = vacancies(1, 1)[0];
         if (!spot) return null;
-        placed.set(el, put(el, ...spot));
+        placed.set(el, put(el, ...spot, 1, 1));
       }
       // Any cell still empty is absorbed by a neighbouring single tile.
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
         if (grid[r][c]) continue;
         const near = [[c - 1, r, "x"], [c + 1, r, "x"], [c, r - 1, "y"], [c, r + 1, "y"]].find(([x, y]) => {
-          const el = grid[y]?.[x]; const box = el && placed.get(el);
+          const el = grid[y]?.[x]; const box = el && el !== pager && placed.get(el);
           return box && box[2] === 1 && box[3] === 1;
         });
         if (!near) continue;
@@ -178,88 +204,32 @@
       sessionStorage.removeItem("ufg:from");
     } catch { /* private mode */ }
     let saved = null, pageSpans = {};
-    try { saved = restoring ? JSON.parse(sessionStorage.getItem("ufg:mosaic") || "null") : null; } catch { saved = null; }
-    if (saved?.category === category) pageIndex = saved.pageIndex || 0;
+    try { saved = restoring ? JSON.parse(sessionStorage.getItem("ufg:catalog-layout") || "null") : null; } catch { saved = null; }
+    if (saved?.category === category && saved.compact === compactMode.matches) pageIndex = saved.pageIndex || 0;
 
-    const timers = new Set();
-    let waiting = [], placements, remember = () => {};
-    let paused = limited;
-    try { paused ||= sessionStorage.getItem("ufg:rotate") === "false"; } catch { /* private mode */ }
-    function place(el, [c, r, w, h]) {
-      el.style.gridColumn = `${c + 1} / span ${w}`;
-      el.style.gridRow = `${r + 1} / span ${h}`;
-      if (el.classList.contains("problem-tile")) el.toggleAttribute("data-grown", w * h > 1);
-    }
-    function stopRotation() {
-      for (const timer of timers) clearTimeout(timer);
-      timers.clear();
-    }
-    function scheduleTile(tile) {
-      const timer = setTimeout(() => {
-        timers.delete(timer);
-        if (document.hidden) return;
-        // Hold a tile in place while someone is reading or following its link.
-        if (!tile.matches(":hover, :focus") && !document.querySelector("dialog[open]")) {
-          const incoming = waiting.shift(), box = placements.get(tile);
-          tile.hidden = true;
-          place(incoming, box);
-          incoming.style.removeProperty("--d");
-          incoming.hidden = false;
-          waiting.push(tile);
-          placements.delete(tile);
-          placements.set(incoming, box);
-          tile = incoming;
-        }
-        scheduleTile(tile);
-      }, 7000 + Math.random() * 6000);
-      timers.add(timer);
-    }
-    function restartRotation() {
-      stopRotation();
-      if (paused || document.hidden || rotation.hidden) return;
-      for (const tile of tiles) if (!tile.hidden) scheduleTile(tile);
-    }
-    function labelRotation() {
-      rotation.setAttribute("aria-pressed", String(paused));
-      rotation.textContent = paused ? "▶" : "Ⅱ";
-      rotation.title = paused ? "Resume problem rotation" : rotation.getAttribute("aria-label");
-    }
-    rotation.addEventListener("click", () => {
-      paused = !paused;
-      try { sessionStorage.setItem("ufg:rotate", String(!paused)); } catch { /* private mode */ }
-      labelRotation();
-      restartRotation();
-    });
-    labelRotation();
-    document.addEventListener("visibilitychange", restartRotation);
-    addEventListener("pagehide", () => { remember(); stopRotation(); });
-    addEventListener("pageshow", event => { if (event.persisted) restartRotation(); });
-
-    function plan(chosen) {
+    function plan(chosen, compact) {
       const style = getComputedStyle(mosaic), gap = parseFloat(style.rowGap) || 10;
       const width = mosaic.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const height = mosaic.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-      const fixed = fixedTiles(), fixedCells = fixed.reduce((n, el) => n + spanOf(el)[0] * spanOf(el)[1], 0);
-      const maxCols = Math.max(4, Math.floor((width + gap) / (118 + gap)));
-      const maxRows = Math.max(3, Math.floor((height + gap) / (84 + gap)));
+      const maxCols = Math.max(compact ? 2 : 4, Math.floor((width + gap) / ((compact ? 144 : 118) + gap)));
+      const maxRows = Math.max(compact ? 2 : 3, Math.floor((height + gap) / ((compact ? 104 : 84) + gap)));
+      if (compact) brandTile.dataset.span = `${maxCols}x1`;
+      const fixedCells = fixedTiles().reduce((n, el) => n + spanOf(el)[0] * spanOf(el)[1], 0);
       const capacity = maxCols * maxRows - fixedCells;
       const roomyCells = Math.floor((width + gap) / (184 + gap)) * Math.floor((height + gap) / (128 + gap));
-      const room = Math.min(capacity, Math.max(8, roomyCells - fixedCells));
+      const room = compact ? capacity : Math.min(capacity, Math.max(8, roomyCells - fixedCells));
       const paged = chosen.length > room;
       // Leave space for wide problem tiles on full pages.
-      const size = paged ? Math.max(1, room - 1 - Math.floor((room - 1) / 5)) : chosen.length;
+      const size = paged ? Math.max(1, room - 1 - (compact ? 0 : Math.floor((room - 1) / 5))) : chosen.length;
       const pages = Math.max(1, Math.ceil(chosen.length / Math.max(1, size)));
       pageIndex %= pages;
-      const page = chosen.slice(pageIndex * size, pageIndex * size + size);
-      const restored = saved?.cells && saved.category === category
-        ? chosen.filter(el => Object.hasOwn(saved.cells, keyOf(el))) : [];
-      const shown = restored.length === page.length ? restored : page;
+      const shown = chosen.slice(pageIndex * size, (pageIndex + 1) * size);
       const displayed = fixedCells + shown.length + (paged ? 1 : 0);
       // The final page uses the same grid shape as the full pages.
       const total = paged ? fixedCells + room : displayed;
       // Pick the column count whose cells come closest to a 4:3 shape, with few spare cells.
       let best = null;
-      for (let cols = 4; cols <= maxCols; cols++) {
+      for (let cols = compact ? maxCols : 4; cols <= maxCols; cols++) {
         const rows = Math.ceil(total / cols);
         if (rows > maxRows || rows < 2) continue;
         const cellW = (width - (cols - 1) * gap) / cols, cellH = (height - (rows - 1) * gap) / rows;
@@ -270,25 +240,24 @@
       return {...best, shown, paged, pages, size, spare: best.cols * best.rows - displayed};
     }
 
-    const layout = animate => {
-      stopRotation();
-      rotation.hidden = true;
+    const layout = (animate, compact = compactMode.matches) => {
       const chosen = tiles.filter(t => !category || t.dataset.category === category);
       const before = animate ? new Map([...mosaic.children].map(el => [el, el.getBoundingClientRect()])) : null;
       [...mosaic.children].forEach(clear);
       mosaic.style.gridTemplateColumns = mosaic.style.gridTemplateRows = "";
-      if (!fits()) {
-        delete mosaic.dataset.fit; document.body.classList.remove("fit");
-        for (const t of tiles) t.hidden = !chosen.includes(t);
-        pager.hidden = true;
-        return;
+      mosaic.toggleAttribute("data-compact", compact);
+      tools.hidden = !compact;
+      if (compact && !boardDialog.contains(boardTile)) boardDialog.append(boardTile);
+      if (!compact && boardDialog.contains(boardTile)) {
+        boardDialog.close();
+        boardPosition.after(boardTile);
       }
       mosaic.dataset.fit = ""; document.body.classList.add("fit");
       for (const el of growing) {
         const key = keyOf(el);
-        el.dataset.span = saved?.spans?.[key] || pageSpans[key] || el.dataset.spans.split(" ")[0];
+        el.dataset.span = (saved?.compact === compact && saved.spans?.[key]) || pageSpans[key] || el.dataset.spans.split(" ")[0];
       }
-      let g = plan(chosen);
+      const g = plan(chosen, compact);
       for (const t of tiles) t.hidden = !g.shown.includes(t);
       pager.hidden = !g.paged;
       if (g.paged) {
@@ -307,43 +276,36 @@
       saved = null;
       for (let extra = g.spare, tries = 0; extra >= 0 && !placed; tries = (tries + 1) % 3, extra -= tries ? 0 : 1) {
         const grow = new Set([...g.shown].sort(() => Math.random() - .5).slice(0, extra));
-        placed = pack(g.cols, g.rows, items, grow);
+        placed = pack(g.cols, g.rows, items, grow, compact);
       }
+      if (!placed && !compact) return layout(animate, true);
       if (!placed) return;
       mosaic.style.gridTemplateColumns = `repeat(${g.cols}, minmax(0, 1fr))`;
       mosaic.style.gridTemplateRows = `repeat(${g.rows}, minmax(0, 1fr))`;
       mosaic.style.setProperty("--cell-w", g.cellW + "px");
       mosaic.style.setProperty("--cell-h", g.cellH + "px");
-      for (const [el, box] of placed) place(el, box);
+      for (const [el, [c, r, w, h]] of placed) {
+        el.style.gridColumn = `${c + 1} / span ${w}`;
+        el.style.gridRow = `${r + 1} / span ${h}`;
+        if (el.classList.contains("problem-tile")) el.toggleAttribute("data-grown", w * h > 1);
+      }
       if (brandTile) {
         const box = brandTile.getBoundingClientRect();
         brandTile.style.setProperty("--tile-w", box.width + "px"); brandTile.style.setProperty("--tile-h", box.height + "px");
       }
       // A tile that lists larger spans (the headline, the agent command) grows until its content fits.
       const spans = Object.fromEntries(growing.map(el => [keyOf(el), el.dataset.span]));
-      const tight = growing.find(el => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1);
+      const tight = !compact && growing.find(el => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1);
       if (tight) {
         const options = tight.dataset.spans.split(" "), next = options[options.indexOf(tight.dataset.span) + 1];
-        if (next) { spans[keyOf(tight)] = next; saved = {spans}; return layout(animate); }
+        if (next) { spans[keyOf(tight)] = next; saved = {spans, compact}; return layout(animate); }
       }
       pageSpans = spans;
       for (const [el, box] of placed) if (box[2] * box[3] > 1 && !el.classList.contains("problem-tile")) lastSpots.set(keyOf(el), box);
-      placements = placed;
-      const index = pageIndex, filter = category;
-      remember = () => {
-        const cells = Object.fromEntries([...placed].map(([el, box]) => [keyOf(el), box]));
-        const current = [g.cols, g.rows, filter, index, Object.keys(cells).sort().join(",")].join("/");
-        try {
-          sessionStorage.setItem("ufg:mosaic", JSON.stringify({signature: current, spans, category: filter, pageIndex: index, cells}));
-        } catch { /* storage full or disabled */ }
-      };
-      remember();
-      waiting = chosen.filter(tile => tile.hidden);
-      if (waiting.length && placed.has(pager) && matchMedia("(hover: hover)").matches) {
-        place(rotation, placed.get(pager));
-        rotation.hidden = false;
-        restartRotation();
-      }
+      try {
+        sessionStorage.setItem("ufg:catalog-layout", JSON.stringify({signature, spans, compact, category, pageIndex,
+          cells: Object.fromEntries([...placed].map(([el, box]) => [keyOf(el), box]))}));
+      } catch { /* storage full or disabled */ }
       if (!before || root.dataset.motion === "0") return;
       // Tiles that stay glide from where they were; new ones grow in.
       let i = 0;
@@ -357,14 +319,19 @@
         }
       }
     };
+    function filterBy(link) {
+      for (const other of cats) other.toggleAttribute("aria-current", other === link);
+      category = categorySelect.value = link.dataset.category;
+      pageIndex = 0;
+      history.replaceState(null, "", link.href);
+      layout(true);
+    }
     for (const link of cats) link.addEventListener("click", event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
-      for (const other of cats) other.toggleAttribute("aria-current", other === link);
-      category = link.dataset.category; pageIndex = 0;
-      history.replaceState(null, "", link.href);
-      layout(true);
+      filterBy(link);
     });
+    categorySelect.addEventListener("change", () => filterBy(cats.find(link => link.dataset.category === categorySelect.value)));
     pager.addEventListener("click", () => { pageIndex++; layout(true); });
     // The clicked tile opens into the problem page header across the navigation.
     for (const tile of tiles) tile.addEventListener("click", () => {
@@ -407,7 +374,7 @@
     palette.showModal();
     palette.querySelector("input").focus();
   };
-  document.querySelector("[data-palette]")?.addEventListener("click", openPalette);
+  for (const control of document.querySelectorAll("[data-palette]")) control.addEventListener("click", openPalette);
   palette?.querySelector("input").addEventListener("input", e => {
     for (const link of palette.querySelectorAll("nav a"))
       link.hidden = !link.textContent.toLowerCase().includes(e.target.value.toLowerCase().trim());

@@ -30,6 +30,10 @@ try{var from=sessionStorage.getItem("ufg:from");if(from&&/^[a-z0-9-]+$/.test(fro
       <a class="cat" href="/{% if tab != 'agents' %}?tab={{ tab }}{% endif %}" data-category="" {% if not category %}aria-current="true"{% endif %}>All<sup>{{ specs|length }}</sup></a>
       {% for name, count in categories %}<a class="cat" href="/?category={{ name|urlencode }}{% if tab != 'agents' %}&amp;tab={{ tab }}{% endif %}" data-category="{{ name }}" {% if category == name %}aria-current="true"{% endif %}><i class="hue" data-hue="{{ name }}"></i>{{ name }}<sup>{{ count }}</sup></a>{% endfor %}
     </nav>
+    <div class="catalog-tools" hidden>
+      <select aria-label="Filter problems"><option value="">All problems</option>{% for name, count in categories %}<option{% if category == name %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+      <button type="button" data-leaderboard>Leaderboard</button><button type="button" data-palette>Menu</button>
+    </div>
   </section>
   {% for item in mosaic %}{% if item is string %}{{ feature(item) }}{% else %}<a class="tile problem-tile{% if item.status == 'explained' %} is-solved{% endif %}" href="/p/{{ item.id|urlencode }}" data-category="{{ item.category }}" {% if category and item.category != category %}hidden{% endif %}>
     <span class="meta"><i class="hue" data-hue="{{ item.category }}"></i>{{ item.category }}</span>
@@ -38,6 +42,6 @@ try{var from=sessionStorage.getItem("ufg:from");if(from&&/^[a-z0-9-]+$/.test(fro
     {% if item.status == 'explained' %}<svg class="check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22"/><path d="M15.5 27.5l7 7 14.5-16"/></svg>{% endif %}
   </a>{% endif %}{% endfor %}
   <button type="button" class="tile nav pager js-only" data-pager hidden><strong data-pager-more>More</strong><small data-pager-label></small></button>
-  <button type="button" class="pager-rotation js-only" data-rotation aria-label="Pause problem rotation" title="Pause problem rotation" hidden>Ⅱ</button>
 </div>
+<dialog id="catalog-board" aria-label="Leaderboard"><form method="dialog"><button class="button">Close</button></form></dialog>
 {% endblock %}

@@ -24,6 +24,15 @@ for i in range(120):
     time.sleep(.1)
 assert server.started
 
+def assert_pager_corner(page):
+    assert page.locator("[data-pager]").evaluate("""pager => {
+        const grid = getComputedStyle(pager.parentElement);
+        return Number(pager.style.gridColumnStart) === grid.gridTemplateColumns.split(" ").length &&
+               Number(pager.style.gridRowStart) === grid.gridTemplateRows.split(" ").length &&
+               pager.style.gridColumnEnd === "span 1" && pager.style.gridRowEnd === "span 1";
+    }""")
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get("CHROME_PATH"), args=["--disable-dev-shm-usage"])
     page = browser.new_page(viewport={"width": 1312, "height": 850}, color_scheme="dark")
@@ -38,6 +47,10 @@ with sync_playwright() as pw:
     shown = page.locator(".problem-tile:visible").count()
     assert 0 < shown <= every and (shown == every or page.locator("[data-pager]").is_visible())
     assert page.locator(".problem-tile[data-grown]:visible").count() >= 3
+    assert_pager_corner(page)
+    nav_rows = page.locator(".t-action.nav:not(.t-propose)").evaluate_all(
+        "tiles => tiles.map(tile => tile.style.gridRowStart)")
+    assert len(set(nav_rows)) >= 3
     assert page.locator(".problem-tile:visible").evaluate_all(
         "tiles => tiles.every(tile => tile.offsetWidth >= 196 && tile.offsetHeight >= 120)")
     page.locator(".cat[data-category=Mathematics]").click()
@@ -45,6 +58,7 @@ with sync_playwright() as pw:
     if pager.is_visible():
         visited = set()
         for _ in range(every):
+            assert_pager_corner(page)
             visited.update(page.locator(".problem-tile:visible").evaluate_all("tiles => tiles.map(tile => tile.href)"))
             if "Back to the start" in pager.inner_text():
                 break
@@ -59,54 +73,52 @@ with sync_playwright() as pw:
     # Every visible tile sits wholly inside the viewport.
     assert page.evaluate("[...document.querySelectorAll('.mosaic > .tile')].filter(t => t.offsetParent)"
                          ".every(t => t.getBoundingClientRect().bottom <= innerHeight + 1)")
-    # Each problem rotates within its own grid cell, while the pager stays on the same page.
-    carousel = browser.new_page(viewport={"width": 1312, "height": 850})
-    carousel.clock.install()
-    carousel.goto(url)
-    tiles = carousel.locator(".problem-tile:visible")
-
-    def snapshot():
-        return dict(tiles.evaluate_all(
-            "tiles => tiles.map(tile => [tile.style.gridColumn + '/' + tile.style.gridRow, tile.href])"))
-
-    first = snapshot()
-    wide = {cell for cell in first if "span 2" in cell}
-    assert len(wide) >= 3
-    pager_label = carousel.locator("[data-pager-label]")
-    page_label = pager_label.text_content()
-    held = tiles.first
-    held_link = held.get_attribute("href")
-    held.hover()
-    carousel.clock.run_for(6000)
-    assert snapshot() == first
-    carousel.clock.run_for(4500)
-    middle = snapshot()
-    changed = sum(first[cell] != middle[cell] for cell in first)
-    assert 0 < changed < len(first)
-    assert first.keys() == middle.keys()
-    carousel.clock.run_for(2900)
-    latest = snapshot()
-    assert first.keys() == latest.keys() and len(set(latest.values())) == len(first)
-    assert any(first[cell] != latest[cell] for cell in wide)
-    assert any(first[cell] == latest[cell] for cell in first)
-    assert held.get_attribute("href") == held_link
-    assert pager_label.text_content() == page_label
-    carousel.locator("[data-pager]").hover()
-    pause = carousel.get_by_role("button", name="Pause problem rotation")
-    pause.click()
-    paused = snapshot()
-    carousel.clock.run_for(14000)
-    assert pause.get_attribute("aria-pressed") == "true" and snapshot() == paused
-    carousel.close()
+    idle = browser.new_page(viewport={"width": 1312, "height": 850})
+    idle.clock.install()
+    idle.goto(url)
+    desktop_tiles = idle.locator(".problem-tile:visible")
+    initial = desktop_tiles.evaluate_all("tiles => tiles.map(tile => tile.href)")
+    idle.clock.run_for(15000)
+    assert desktop_tiles.evaluate_all("tiles => tiles.map(tile => tile.href)") == initial
+    idle.close()
+    catalog = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    catalog.on("pageerror", lambda error: errors.append(str(error)))
+    catalog.goto(url)
+    tiles = catalog.locator(".problem-tile:visible")
+    first = tiles.evaluate_all("tiles => tiles.map(tile => tile.href)")
+    assert 0 < len(first) < every
+    assert catalog.locator(".t-action:visible").count() == 0
+    assert_pager_corner(catalog)
+    catalog.locator("[data-pager]").click()
+    assert tiles.evaluate_all("tiles => tiles.map(tile => tile.href)") != first
+    assert_pager_corner(catalog)
+    catalog.get_by_role("button", name="Leaderboard").click()
+    assert catalog.get_by_role("dialog", name="Leaderboard").is_visible()
+    catalog.get_by_role("button", name="Close", exact=True).click()
+    catalog.get_by_role("button", name="Menu", exact=True).click()
+    assert catalog.locator("#palette").get_by_role("link", name="Propose a problem").is_visible()
+    catalog.locator("#palette").get_by_role("button", name="Close").click()
+    catalog.get_by_role("combobox", name="Filter problems").select_option("Chemistry")
+    assert set(tiles.evaluate_all("tiles => tiles.map(tile => tile.dataset.category)")) == {"Chemistry"}
+    catalog.close()
     page.goto(url+"/playground")
     assert page.locator("footer").count() == 0
     assert page.locator(".tilebar-inner").get_by_role("link", name="Tour", exact=True).count() == 1
     a, b = [page.locator(selector).bounding_box()["height"] for selector in (".tilebar [data-palette]", ".tilebar a[href='/account']")]
     assert a == b, (a, b)
     page.goto(url)
-    for width in (1312, 1170, 1081, 1024, 941, 880, 630, 390, 320):
-        page.set_viewport_size({"width":width, "height":825})
-        assert page.evaluate("document.documentElement.scrollWidth === innerWidth"), width
+    for width, height in ((1312, 850), (1081, 825), (760, 540), (630, 825), (390, 844), (320, 568), (844, 390)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_function("""() => {
+            const grid = document.querySelector(".mosaic");
+            const tiles = [...grid.querySelectorAll(".tile")].filter(tile => tile.offsetParent);
+            const columns = getComputedStyle(grid).gridTemplateColumns;
+            const resized = Math.abs(parseFloat(columns) - parseFloat(grid.style.getPropertyValue("--cell-w"))) < 1;
+            return resized && document.documentElement.scrollWidth === innerWidth &&
+                document.documentElement.scrollHeight === innerHeight &&
+                tiles.every(tile => tile.style.gridRow && tile.offsetTop + tile.offsetHeight <= innerHeight);
+        }""")
+        assert_pager_corner(page)
     page.set_viewport_size({"width":1312,"height":850})
     page.goto(url+"/tour")
     assert page.locator(".tour-step:visible").count() == 1
@@ -163,8 +175,6 @@ with sync_playwright() as pw:
     assert no_js.locator(".tour-step:visible").count() == 6
     assert no_js.locator("svg.tour-art").count() == 6
     reduced = browser.new_page(reduced_motion="reduce")
-    reduced.goto(url)
-    assert reduced.get_by_role("button", name="Pause problem rotation").get_attribute("aria-pressed") == "true"
     reduced.goto(url+"/tour")
     assert reduced.locator(".tour-step:visible").count() == 1
     reduced.keyboard.press("ArrowRight")
@@ -174,6 +184,6 @@ with sync_playwright() as pw:
     assert reduced.locator('.stage[data-scene="research"] svg').is_visible()
     assert reduced.locator("html").get_attribute("data-motion") == "0"
     assert not errors, errors
-    print("Desktop/mobile layout, tile rotation, tour controls, research scenes, tier-2 Canvas, reduced motion, no JS and playground morph passed.")
+    print("Desktop/mobile catalog fit and paging, tour controls, research scenes, tier-2 Canvas, reduced motion, no JS and playground morph passed.")
 server.should_exit = True
 thread.join(6)
