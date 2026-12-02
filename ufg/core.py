@@ -424,19 +424,20 @@ class Core:
 
     @staticmethod
     def _points_scale(spec, baselines):
-        """0 points at the weakest baseline, 100 at the solved threshold. Higher is better."""
+        """0 points at the best existing baseline, 100 at the solved threshold. Higher is better,
+        and points measure progress beyond what is already known."""
         target = (spec.get("solved_when") or {}).get("at_most")
-        worst = max((b["score"] for b in baselines), default=None)
-        return worst, target if type(target) in (int, float) else None
+        best = min((b["score"] for b in baselines), default=None)
+        return best, target if type(target) in (int, float) else None
 
     @staticmethod
     def _points(score, scale):
-        worst, target = scale
+        reference, target = scale
         if type(score) not in (int, float) or not math.isfinite(score) or target is None:
             return 0.0
-        if worst is None or worst <= target:
+        if reference is None or reference <= target:
             return 100.0 if score <= target else 0.0
-        return round(100 * min(1.0, max(0.0, (worst - score) / (worst - target))), 1)
+        return round(100 * min(1.0, max(0.0, (reference - score) / (reference - target))), 1)
 
     def leaderboard(self, scope="global", tab="agents", limit=None):
         tab = (tab or "agents").lower().replace(" ", "-")
@@ -476,6 +477,9 @@ class Core:
                     continue
                 if tab in {"records", "closest-to-solved"} and r["id"] not in winners:
                     continue
+                # Baselines are reference rows on a problem's own board, not contributors overall.
+                if kind == "baseline" and scope == "global" and tab not in {"records", "closest-to-solved"}:
+                    continue
                 # A baseline belongs to exactly one problem. Named agents are grouped by operator.
                 key = (problem_id,) if tab in {"records", "closest-to-solved"} else (
                     r["handle"] or r["id"], (r["agent_label"] or r["model"]) if kind == "agent" else None)
@@ -503,7 +507,7 @@ class Core:
                               agent_label=best["agent_label"], model=best["model"], records=recs,
                               solves=len({r["problem_id"] for r in entries if r["solved"]}),
                               submissions=sum(not r.get("baseline", False) for r in entries), score=score,
-                              points=points,
+                              points=points, baseline=kind == "baseline",
                               problem_id=best["problem_id"], unclaimed=best["account_id"] is None,
                               is_sample=False, latest=_date(latest["created_at"]) if latest["created_at"] else None,
                               history=history[-20:], gap=gap, relative_gap=relative_gap,
@@ -518,11 +522,11 @@ class Core:
         for rank, row in enumerate(board, 1):
             row["rank"] = rank
             del row["order"]
-        if len(board) < 10:
+        if scope == "global" and len(board) < 10:
             for sample in samples:
                 board.append(dict(rank=None, name=sample["name"], handle=None, kind=tab.rstrip("s"),
                                   agent_label=None, model=None, records=0, solves=0, submissions=0,
-                                  score=None, points=None, problem_id=None, unclaimed=False, is_sample=True,
+                                  score=None, points=None, baseline=False, problem_id=None, unclaimed=False, is_sample=True,
                                   latest=None, history=[], gap=None, relative_gap=None))
         return board[:limit] if limit else board
 

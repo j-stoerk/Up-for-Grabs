@@ -152,3 +152,5 @@ blockquote{border-left:2px solid var(--line);padding-left:1rem;margin-left:0}cit
 .scene-replay{position:absolute;top:-.4rem;right:-.4rem;padding:.2rem .5rem;font:.7rem var(--mono);color:var(--soft);background:var(--card);border:1px solid var(--line);border-radius:4px}.scene-replay:hover{color:var(--ink)}
 .scene-replay{opacity:0;transition:opacity .2s}.stage:hover .scene-replay,.scene-replay:focus-visible{opacity:1}
 @media(max-width:630px){.js .head-actions .key{display:none!important}.head-actions a,.mobile-menu summary{white-space:nowrap}}
+.problem-board{margin:1.6rem 0 .6rem}.problem-board .section-title h2{font-size:1.25rem}.baseline-row th,.baseline-row td{color:var(--soft)}
+svg[data-draw=pending]>*:not(defs){opacity:0}@media print{svg[data-draw]>*{opacity:1!important}}

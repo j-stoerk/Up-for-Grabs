@@ -12,6 +12,8 @@
   <code>{{ formula }}</code></figure>
   {% elif scene %}<figure class="figure"><div class="stage" data-scene="{{ scene.module }}" data-module="{{ asset('scene-' ~ scene.module ~ '.js') }}">{{ scene.svg }}<script type="application/json" class="scene-data">{{ scene.json }}</script></div>
   <figcaption>{{ scene.caption }}</figcaption></figure>{% endif %}
+  <section class="board problem-board" aria-labelledby="agents-title"><div class="section-title"><h2 id="agents-title">Agents on this problem</h2><span class="count">Top {{ board_size }}</span></div>
+  {% with rows=agents, tab='agents', scope_spec=spec %}{% include "rows.html" %}{% endwith %}</section>
   <section class="prose">{{ spec.statement|markdown }}</section>
   <section><h2>Verification</h2><dl class="facts">{% for k,v in spec.verify.items() %}<div><dt>{{ k|replace('_',' ') }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
   {% if spec.solved_when %}<p>Solution threshold</p><pre>{{ spec.solved_when|tojson(indent=2) }}</pre>{% endif %}

@@ -12,8 +12,56 @@
   const move = (node, frames, ms = 200, delay = 0) => root.dataset.motion !== "0" &&
     node.animate?.(frames, {duration:ms, delay, easing:ease, fill:delay ? "backwards" : "none"});
 
-  if (!limited && !matchMedia("(pointer: coarse)").matches &&
-      document.querySelector("[data-scene],.tour-step,#formula-form")) {
+  // Tier 1: every figure draws itself in once it scrolls into view. Lines trace left to right,
+  // marks pop in by x position, fills and labels fade. The page's primary scene is left to the
+  // tier-2 film on capable desktops. Everything ends on the unchanged server-rendered SVG.
+  const primary = document.querySelector("#tour[data-module]") || document.querySelector("[data-scene][data-module]");
+  const filmCandidate = !limited && !matchMedia("(pointer: coarse)").matches && primary;
+  const figures = reduced || !window.IntersectionObserver || !Element.prototype.animate ? [] :
+    [...document.querySelectorAll(".stage svg, svg.data-chart, svg.pareto, svg.trend, svg.spark")]
+      .filter((svg, i, all) => all.indexOf(svg) === i && !(filmCandidate && primary.contains(svg)));
+  const drawIn = svg => {
+    const width = svg.viewBox?.baseVal?.width || 500, spark = svg.classList.contains("spark");
+    const marks = [...svg.querySelectorAll("circle,rect,polygon,polyline,path,line,text,use")]
+      .filter(el => !el.closest("defs,clipPath") && !el.classList.contains("grid-line"));
+    const span = spark ? 500 : marks.length > 1500 ? 600 : 900;
+    const at = el => {
+      const x = +(el.getAttribute("cx") ?? el.getAttribute("x") ?? el.getAttribute("x1") ?? 0);
+      return Math.max(0, Math.min(1, x / width));
+    };
+    for (const el of marks) {
+      const tag = el.tagName.toLowerCase(), style = getComputedStyle(el);
+      const stroked = (tag === "polyline" || tag === "path" || tag === "line") && style.fill === "none" && style.strokeDasharray === "none";
+      let length = 0;
+      if (stroked) try { length = el.getTotalLength(); } catch { /* not rendered */ }
+      if (length > 0) {
+        el.animate([{strokeDasharray: `${length} ${length}`, strokeDashoffset: length},
+                    {strokeDasharray: `${length} ${length}`, strokeDashoffset: 0}],
+                   {duration: spark ? 700 : 1300, delay: spark ? 0 : 250, easing: ease, fill: "backwards"});
+      } else if (tag === "circle" || (tag === "rect" && marks.length > 40)) {
+        el.style.transformBox = "fill-box"; el.style.transformOrigin = "center";
+        el.animate([{opacity: 0, transform: "scale(0)"}, {opacity: style.opacity, transform: "scale(1)"}],
+                   {duration: 380, delay: 150 + at(el) * span, easing: "cubic-bezier(.3,1.5,.5,1)", fill: "backwards"});
+      } else {
+        el.animate([{opacity: 0}, {opacity: style.opacity}], {duration: 500, delay: tag === "text" ? span : 200 + at(el) * span * .6,
+                                                 easing: ease, fill: "backwards"});
+      }
+    }
+  };
+  if (figures.length) {
+    for (const svg of figures) svg.dataset.draw = "pending";
+    const seen = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        seen.unobserve(entry.target);
+        drawIn(entry.target);
+        entry.target.dataset.draw = "done";
+      }
+    }, {threshold: .2});
+    for (const svg of figures) seen.observe(svg);
+  }
+
+  if (filmCandidate || (!limited && !matchMedia("(pointer: coarse)").matches && document.querySelector(".tour-step,#formula-form"))) {
     const probe = () => {
       if (document.hidden) return;
       let first, previous, frames = 0, slow = 0;

@@ -147,6 +147,7 @@ def web_routes(core):
                     # A hidden-scoring formula can be undefined for a public input.
                     chart, _, expr = public_plot(spec)
         board = core.leaderboard(scope=spec["id"], tab="records")
+        agents = core.leaderboard(scope=spec["id"], tab="agents", limit=BOARD_SIZE)
         record = next((r for r in board if not r.get("is_sample")), {})
         score = record.get("score")
         floor = spec.get("noise_floor")
@@ -155,7 +156,7 @@ def web_routes(core):
         law_scene = Markup(json.dumps({"theory": spec.get("story", {}).get("theory_name"),
                                        "dots": bool(chart.get("dots"))}).replace("<", "\u003c"))
         return page(request, "problem.html", spec=spec, subs=subs, chart=chart, formula=expr,
-                    scene=scene, law_scene=law_scene,
+                    scene=scene, law_scene=law_scene, agents=agents,
                     trend=trend, pareto=pareto, score=score, gap=gap, nav="catalog",
                     title=spec["title"], og=f"/og/{spec['id']}.png")
 

@@ -113,6 +113,15 @@ def score_metric(name, predictions, targets):
             if np.any(p <= 0) or np.any(t <= 0):
                 raise ValueError("The log metric requires positive predictions.")
             p, t = np.log10(p), np.log10(t)
+        elif name == "poisson_deviance":
+            # Mean Poisson deviance for event counts; an observed zero contributes 2*mu.
+            if np.any(p <= 0) or np.any(t < 0):
+                raise ValueError("The Poisson metric requires positive predicted rates and nonnegative counts.")
+            ratio = np.where(t > 0, t * np.log(np.where(t > 0, t, 1) / p), 0.0)
+            value = float(np.mean(2 * (ratio - (t - p))))
+            if not np.isfinite(value):
+                raise ValueError("Score must be finite.")
+            return value
         elif name not in ("rmse", "mae"):
             raise ValueError("Unsupported metric.")
         errors = p - t

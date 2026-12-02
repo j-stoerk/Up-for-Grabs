@@ -17,8 +17,8 @@ def test_solar_archive_uses_separate_years_and_protects_targets(catalog):
     assert spec["leak_tier"] == "C"
     train = list(csv.DictReader(io.StringIO(catalog.public_file("solar-flux", "train.csv"))))
     inputs = list(csv.DictReader(io.StringIO(catalog.public_file("solar-flux", "inputs.csv"))))
-    assert max(float(row["date"]) for row in train) < 2021
-    assert min(float(row["date"]) for row in inputs) > 2021
+    assert max(float(row["date"]) for row in train) < 2016
+    assert min(float(row["date"]) for row in inputs) > 2016
     assert set(inputs[0]) == {"id", "date"}
     guesses = {"predictions": {row["id"]: 100 for row in inputs}}
     verdict = catalog.verify("solar-flux", guesses)

@@ -42,6 +42,12 @@ def test_metrics_and_domain_errors():
     assert score_metric("mae", [3, 5], [1, 5]) == 1
     assert score_metric("rmse", [3, 5], [1, 5]) == pytest.approx(math.sqrt(2))
     assert score_metric("log_rmse", [1, 100], [10, 10]) == pytest.approx(1)
+    # Poisson deviance: zero for a perfect rate, 2*mu for an empty window, defined for zero counts.
+    assert score_metric("poisson_deviance", [3, 7], [3, 7]) == pytest.approx(0)
+    assert score_metric("poisson_deviance", [2], [0]) == pytest.approx(4)
+    assert score_metric("poisson_deviance", [1], [math.e]) == pytest.approx(2 * (math.e - (math.e - 1)))
+    with pytest.raises(ValueError):
+        score_metric("poisson_deviance", [0, 1], [0, 1])
 
 
 def test_sparc_baseline_and_private_boundary(catalog):
@@ -167,7 +173,9 @@ def test_new_law_baselines_reproduce(catalog):
         named = next(b for b in spec["baselines"] if "formula" in b)
         result = catalog.verify(pid, {"formula": named["formula"]})
         assert result["score"] == named["score"] and not result["solved"]
-        assert "theory" in catalog.story(pid)["points"][0]
+        assert {b["name"] for b in spec["baselines"]} >= {"Training mean", "Gradient boosting"}
+        if spec.get("story", {}).get("theory"):
+            assert "theory" in catalog.story(pid)["points"][0]
 
 
 def test_hadamard_428():

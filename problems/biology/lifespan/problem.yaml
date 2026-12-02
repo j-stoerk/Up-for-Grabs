@@ -1,20 +1,35 @@
-id: "lifespan"
-version: "1"
-title: "Mammalian lifespan outliers"
-domain: "Comparative biology"
-answer: "law"
-status: "open"
-tags: ["comparative biology","scaling"]
-variables: ["mass"]
-target: "years"
-units: {"mass":"grams","years":"maximum recorded years"}
-verify: {"metric":"log_rmse","direction":"minimize","complexity_cap":48}
-solved_when: {"at_most":0.17}
-leak_tier: "B"
-freeze_date: "2026-12-01"
-submission_format: {"formula":"6*(mass/1000)**0.25"}
-data: {"adapter":"csv","source":"lifespan.csv","url":"https://genomics.senescence.info/species/dataset.zip","sha256":"be75551d33fd19153f6712402404076e51abe0a2db7fe7da8e90979c1c7709f1","license":"CC BY 3.0","id_column":"id","group_column":"group","columns":{"mass":"mass","years":"years"},"split":"lifespan-v1"}
-credits: {"data_contributors":["AnAge / Human Ageing Genomic Resources"]}
-references: ["https://genomics.senescence.info/species/dataset.zip"]
-baselines: [{"name":"Quarter-power scaling","formula":"6*(mass/1000)**0.25"}]
-story: {"theory":"6*(mass/1000)**0.25","theory_name":"Quarter-power scaling","log_axes":true}
+id: lifespan
+version: '2'
+title: Mammalian lifespan and body mass
+domain: Comparative biology
+answer: law
+status: open
+tags: [ageing, longevity, allometry, AnAge]
+summary: Predict a mammal species' maximum recorded lifespan from its adult body mass.
+variables: [mass]
+target: years
+units: {mass: grams, years: years}
+verify: {metric: log_rmse, complexity_cap: 48, direction: minimize}
+solved_when: {at_most: 0.2}
+leak_tier: B
+freeze_date: '2026-12-02'
+submission_format: {formula: '4.7*mass**0.16'}
+story: {log_axes: true, theory: '11.6*(mass/1000)**0.2', theory_name: Allometric scaling M^0.20}
+data:
+  adapter: csv
+  source: lifespan.csv
+  url: https://genomics.senescence.info/species/dataset.zip
+  sha256: be75551d33fd19153f6712402404076e51abe0a2db7fe7da8e90979c1c7709f1
+  license: CC-BY-3.0
+  columns: {mass: mass, years: years}
+  id_column: id
+  group_column: group
+  split: anage-families-lifespan-v1
+baselines:
+  - name: Allometric scaling, 11.6 yr × (M/kg)^0.20
+    formula: '11.6*(mass/1000)**0.2'
+credits:
+  data_contributors: [Human Ageing Genomic Resources (AnAge)]
+references:
+  - https://genomics.senescence.info/species/
+  - https://doi.org/10.1111/j.1420-9101.2009.01783.x

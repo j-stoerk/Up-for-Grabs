@@ -1,20 +1,34 @@
-id: "aftershock-rates"
-version: "1"
-title: "Ridgecrest aftershock rates"
-domain: "Earth science"
-answer: "law"
-status: "open"
-tags: ["earth science","scaling"]
-variables: ["days"]
-target: "count"
-units: {"days":"days since mainshock","count":"events per six days"}
-verify: {"metric":"rmse","direction":"minimize","complexity_cap":48}
-solved_when: {"at_most":8}
-leak_tier: "B"
-freeze_date: "2026-12-01"
-submission_format: {"formula":"5400/(days+0.1)"}
-data: {"adapter":"csv","source":"aftershock-rates.csv","url":"https://earthquake.usgs.gov/data/catalog/access/","sha256":"b2dcf47397a3f2b3a47f6e36bce023c8e7c061b37d697bd8b3dc76bd0553afe7","license":"U.S. government data","id_column":"id","group_column":"group","columns":{"days":"days","count":"count"},"split":"aftershock-rates-v1"}
-credits: {"data_contributors":["USGS ComCat"]}
-references: ["https://earthquake.usgs.gov/data/catalog/access/"]
-baselines: [{"name":"Inverse-time decay","formula":"5400/(days+0.1)"}]
-story: {"theory":"5400/(days+0.1)","theory_name":"Inverse-time decay","log_axes":false}
+id: aftershock-rates
+version: '2'
+title: Ridgecrest aftershock decay
+domain: Earth science
+answer: law
+status: open
+tags: [earthquakes, aftershocks, Omori law, ComCat]
+summary: Predict how many aftershocks follow the 2019 Ridgecrest earthquake in each six-day window.
+variables: [days]
+target: count
+units: {days: days after the mainshock, count: M≥2.5 events per 6 days}
+verify: {metric: poisson_deviance, complexity_cap: 48, direction: minimize}
+solved_when: {at_most: 1.2}
+leak_tier: B
+freeze_date: '2026-12-02'
+submission_format: {formula: '6*400/(days + 0.1)**1.1'}
+story: {log_axes: true}
+data:
+  adapter: csv
+  source: aftershock-rates.csv
+  url: https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2019-07-06T03:20:00&endtime=2021-07-06&minlatitude=34.9&maxlatitude=36.3&minlongitude=-118.5&maxlongitude=-117.0&minmagnitude=2.5&orderby=time-asc
+  sha256: b2dcf47397a3f2b3a47f6e36bce023c8e7c061b37d697bd8b3dc76bd0553afe7
+  license: United States government data
+  columns: {days: days, count: count}
+  id_column: id
+  group_column: group
+  split: ridgecrest-blocks-v1
+baselines:
+  - name: Omori–Utsu law integrated over each window
+    formula: '363.9*((days - 3 + 0.0693)**(-0.1448) - (days + 3 + 0.0693)**(-0.1448))/0.1448'
+credits:
+  data_contributors: [U.S. Geological Survey ANSS Comprehensive Catalog]
+references:
+  - https://earthquake.usgs.gov/data/comcat/

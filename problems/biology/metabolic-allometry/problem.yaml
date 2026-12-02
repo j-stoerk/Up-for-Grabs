@@ -1,20 +1,35 @@
-id: "metabolic-allometry"
-version: "1"
-title: "Mammalian metabolic allometry"
-domain: "Comparative biology"
-answer: "law"
-status: "open"
-tags: ["comparative biology","scaling"]
-variables: ["mass"]
-target: "power"
-units: {"mass":"grams for metabolic measurement","power":"watts"}
-verify: {"metric":"log_rmse","direction":"minimize","complexity_cap":48}
-solved_when: {"at_most":0.12}
-leak_tier: "B"
-freeze_date: "2026-12-01"
-submission_format: {"formula":"3.4*(mass/1000)**0.75"}
-data: {"adapter":"csv","source":"metabolic-allometry.csv","url":"https://genomics.senescence.info/species/dataset.zip","sha256":"4231d48cad11088db3ca348b1bd5c70cd81c5677b10788106d1b564bcf79b5f3","license":"CC BY 3.0","id_column":"id","group_column":"group","columns":{"mass":"mass","power":"power"},"split":"metabolic-allometry-v1"}
-credits: {"data_contributors":["AnAge / Human Ageing Genomic Resources"]}
-references: ["https://genomics.senescence.info/species/dataset.zip"]
-baselines: [{"name":"Three-quarter scaling","formula":"3.4*(mass/1000)**0.75"}]
-story: {"theory":"3.4*(mass/1000)**0.75","theory_name":"Three-quarter scaling","log_axes":true}
+id: metabolic-allometry
+version: '2'
+title: Metabolic scaling in mammals
+domain: Comparative biology
+answer: law
+status: open
+tags: [metabolism, Kleiber's law, allometry, AnAge]
+summary: Predict a mammal's resting metabolic rate from its body mass.
+variables: [mass]
+target: power
+units: {mass: grams, power: watts}
+verify: {metric: log_rmse, complexity_cap: 48, direction: minimize}
+solved_when: {at_most: 0.15}
+leak_tier: B
+freeze_date: '2026-12-02'
+submission_format: {formula: '0.019*mass**0.75'}
+story: {log_axes: true, theory: '0.034*mass**(2/3)', theory_name: Surface law M^(2/3)}
+data:
+  adapter: csv
+  source: metabolic-allometry.csv
+  url: https://genomics.senescence.info/species/dataset.zip
+  sha256: 4231d48cad11088db3ca348b1bd5c70cd81c5677b10788106d1b564bcf79b5f3
+  license: CC-BY-3.0
+  columns: {mass: mass, power: power}
+  id_column: id
+  group_column: group
+  split: anage-families-metabolism-v1
+baselines:
+  - name: "Kleiber's law, 70 kcal/day × (M/kg)^¾"
+    formula: '0.0191*mass**0.75'
+credits:
+  data_contributors: [Human Ageing Genomic Resources (AnAge)]
+references:
+  - https://genomics.senescence.info/species/
+  - https://doi.org/10.3733/hilg.v06n11p315

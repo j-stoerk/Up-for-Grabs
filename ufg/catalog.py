@@ -83,14 +83,18 @@ class Catalog:
         rows = self._round(slug)["public"]
         y = np.array([r[spec["target"]] for r in rows])
         model = GradientBoostingRegressor(n_estimators=48, max_depth=2, random_state=0)
-        model.fit([[r[k] for k in spec["variables"]] for r in rows],
-                  np.log10(y) if spec["verify"]["metric"] == "log_rmse" else y)
+        metric = spec["verify"]["metric"]
+        target = np.log10(y) if metric == "log_rmse" else np.log10(y + 1) if metric == "poisson_deviance" else y
+        model.fit([[r[k] for k in spec["variables"]] for r in rows], target)
         return model
 
     def _boost_predictions(self, slug, rows):
         spec = self.specs[slug]
         values = self._boost(slug).predict([[r[k] for k in spec["variables"]] for r in rows])
-        return 10**values if spec["verify"]["metric"] == "log_rmse" else values
+        metric = spec["verify"]["metric"]
+        if metric == "poisson_deviance":
+            return np.maximum(10**values - 1, 1e-3)
+        return 10**values if metric == "log_rmse" else values
 
     def _describe_problem(self, slug):
         spec = self.specs[slug]

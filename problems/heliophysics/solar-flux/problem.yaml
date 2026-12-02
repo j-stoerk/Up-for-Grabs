@@ -1,19 +1,41 @@
-id: "solar-flux"
-version: "1"
-title: "Solar-cycle radio flux"
-domain: "Heliophysics"
-answer: "predict"
-status: "open"
-tags: ["forecast","practice"]
-variables: ["date"]
-target: "flux"
-units: {"date":"decimal calendar year","flux":"solar flux units"}
-verify: {"metric":"rmse","direction":"minimize"}
-solved_when: {"at_most":30}
-leak_tier: "C"
-freeze_date: "2026-12-01"
-submission_format: {"predictions":{"<every ID from inputs.csv>":0}}
-data: {"adapter":"csv","source":"solar-flux.csv","url":"https://services.swpc.noaa.gov/json/solar-cycle/observed-solar-cycle-indices.json","sha256":"5b648c01c708531b94c95057c907172876abdb73c5a5c1aa4d568df1eae56f30","license":"Archive of observed F10.7 monthly radio flux reported by NOAA SWPC","id_column":"id","group_column":"group","columns":{"date":"date","flux":"flux"},"split":"solar-flux-v1","holdout_from":"2021"}
-credits: {"data_contributors":["NOAA Space Weather Prediction Center"]}
-references: ["https://services.swpc.noaa.gov/json/solar-cycle/observed-solar-cycle-indices.json"]
-story: {"series":"date","axis":"sfu","from":2004,"holdout":2021,"until":2026,"captions":["The archived monthly radio flux traces the solar cycle.","Activity rises and falls across the record.","Later years are grouped into held-out rounds.","Estimate the later radio flux from the public record."]}
+id: solar-flux
+version: '2'
+title: Solar cycle radio flux
+domain: Heliophysics
+answer: predict
+status: open
+tags: [Sun, solar cycle, F10.7, hindcast, practice]
+summary: Estimate the Sun's monthly 10.7 cm radio flux through a held-out decade of the solar cycle.
+variables: [date]
+target: flux
+units: {date: decimal year, flux: sfu}
+verify: {metric: rmse, direction: minimize}
+solved_when: {at_most: 20}
+leak_tier: C
+freeze_date: '2026-12-02'
+submission_format: {predictions: {'<every ID from inputs.csv>': 120.0}}
+story:
+  series: date
+  axis: sfu
+  holdout: 2016
+  until: 2026
+  captions:
+    - Two decades of the Sun's radio output, month by month.
+    - Each hump is a solar cycle, roughly eleven years long.
+    - The last decade goes into the vault.
+    - Forecast the minimum and the next maximum.
+data:
+  adapter: csv
+  source: solar-flux.csv
+  url: https://services.swpc.noaa.gov/json/solar-cycle/observed-solar-cycle-indices.json
+  sha256: 5b648c01c708531b94c95057c907172876abdb73c5a5c1aa4d568df1eae56f30
+  license: United States government data
+  columns: {date: date, flux: flux}
+  id_column: id
+  group_column: group
+  holdout_from: '2016'
+  split: f107-years-v1
+credits:
+  data_contributors: [NOAA Space Weather Prediction Center]
+references:
+  - https://www.swpc.noaa.gov/products/solar-cycle-progression

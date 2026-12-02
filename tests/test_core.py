@@ -234,3 +234,21 @@ def test_outreach_sources_credit_state_and_suppression(core, monkeypatch):
     assert core.admin(admin, "outreach_list") == {"contacts": []}
     with pytest.raises(CoreError, match="opted out"):
         core.admin(admin, "outreach_draft", **fields)
+
+
+def test_points_measure_progress_beyond_the_best_baseline(core):
+    # The fixture baseline scores 12. Solving means a score of at most 2.
+    core.catalog.specs["law"]["solved_when"] = {"at_most": 2}
+    halfway, solver = core.identity("halfway"), core.identity("solver")
+    sub(core, halfway, 7)
+    sub(core, solver, 13)
+    sub(core, solver, 1)
+    board = core.leaderboard(limit=10)
+    real = [r for r in board if not r["is_sample"]]
+    assert [r["points"] for r in real] == [100.0, 50.0]
+    assert real[0]["history"] == [0.0, 100.0]
+    assert not any(r["baseline"] for r in board)
+    scoped = core.leaderboard(scope="law", tab="agents")
+    assert any(r["baseline"] and r["points"] == 0 for r in scoped)
+    assert not any(r["is_sample"] for r in scoped)
+    assert len(core.leaderboard(limit=1)) == 1

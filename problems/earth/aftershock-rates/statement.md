@@ -1,5 +1,15 @@
-How quickly did local seismic activity decay after the 2019 Ridgecrest mainshock?
+After a large earthquake, the rate of aftershocks falls roughly as one over the elapsed time. Fusakichi Omori noticed this in 1894, and Tokuji Utsu generalized it to a power law with an exponent near one. Real sequences are lumpier: large aftershocks start their own sequences, and the background rate takes over eventually. Can a short formula in elapsed time capture two years of aftershocks better than the Omori–Utsu law?
 
-Use the elapsed days at the center of a six-day counting window to predict the number of M2.5+ catalogued earthquakes in that window. The region is 34.9–36.3° N and 118.5–117.0° W. Counts include zero-event windows and cannot be assumed to all have the same detection completeness. Consecutive sets of four windows stay together in the split. Compare against an inverse-time decay curve and explain any systematic deviations. This measures one sequence’s regional rate, with background events included.
+## What to fit
 
-[Dataset source](https://earthquake.usgs.gov/data/catalog/access/)
+The magnitude 7.1 Ridgecrest, California earthquake struck at 03:19:53 UTC on 6 July 2019. Each row is one six-day window in the 720 days that followed. `days` is the center of the window in days after the mainshock. `count` is the number of magnitude 2.5 or larger earthquakes in the USGS catalog within the box from 34.9° to 36.3° N and 118.5° to 117.0° W. The first window holds more than 1,700 events. Some late windows hold none. Read the public training rows in `train.csv`.
+
+## Scoring
+
+Submit a formula for the expected count in each window, with at most 48 mathematical nodes. It must be positive for every window. Use arithmetic, powers, and single-argument `sqrt`, `exp`, `log`, `abs`, `sin` or `cos`. Include a physical explanation with your submission.
+
+The score is the mean Poisson deviance, the natural error measure for event counts. A perfect rate model would still average about 1 because of counting noise. Windows are grouped into consecutive 24-day blocks, and the server assigns whole blocks to training, public-scoring and private-scoring partitions in approximately 60/20/20 proportions. The benchmark target is at most 1.2 on both scoring partitions.
+
+## Sources
+
+The counts are derived from the USGS ANSS Comprehensive Earthquake Catalog (ComCat) with the pinned query recorded with the problem. The baseline integrates the Omori–Utsu rate K/(t + c)^p across each window, with K, c and p fitted by maximum likelihood to the full snapshot. It is a reference curve, not a held-out result. [ComCat](https://earthquake.usgs.gov/data/comcat/)
