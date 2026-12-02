@@ -1,0 +1,57 @@
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'
+id: zipf-words
+title: Zipf's law for word frequencies
+domain: Linguistics
+category: Humanities
+tags:
+- language
+- Zipf's law
+- word frequency
+- Project Gutenberg
+summary: Predict how often a book's n-th most common word occurs from its rank and the book's length.
+variables:
+- rank
+- tokens
+target: share
+units:
+  rank: frequency rank of the word in its book
+  tokens: words in the book
+  share: fraction of all words
+verify:
+  metric: log_rmse
+  complexity_cap: 48
+  direction: minimize
+solved_when:
+  at_most: 0.04
+submission_format:
+  formula: 0.1/rank
+story:
+  x: rank
+  log_axes: true
+  theory: 0.1/rank
+  theory_name: Zipf's law
+data:
+  adapter: csv
+  source: zipf-words.csv
+  url: https://www.gutenberg.org/
+  sha256: cd4da3aef9b658d5dae365787a3e814e06078e6fb108f2cdde7d29cfd3bbdd39
+  license: Public domain texts; derived counts CC0-1.0
+  columns:
+    rank: rank
+    tokens: tokens
+    share: share
+  id_column: id
+  group_column: group
+  split: gutenberg-books-zipf-v1
+baselines:
+- name: Zipf's law, 0.1/rank
+  formula: 0.1/rank
+credits:
+  data_contributors:
+  - Project Gutenberg volunteers
+references:
+- https://www.gutenberg.org/

@@ -4,17 +4,19 @@ Run with the directory containing the downloaded files named in SOURCES:
 
     python problems/prepare_more_seeds.py DOWNLOADS ufg/data/sources
 
-This preparation step needs RDKit (molecular descriptors) and openpyxl (CDC and NREL
-spreadsheets). The app itself never imports them: the installed catalog reads only the
+This preparation step needs RDKit (molecular descriptors), openpyxl (CDC and NREL
+spreadsheets) and xlrd (the UCI concrete workbook). The app itself never imports them: the installed catalog reads only the
 committed CSV snapshots, pinned by their SHA-256 digests.
 """
 
 import argparse
 import csv
 import hashlib
+import io
 import math
 from pathlib import Path
 import re
+import zipfile
 
 
 SOURCES = {
@@ -35,7 +37,21 @@ SOURCES = {
     "obelix_all.csv": "https://raw.githubusercontent.com/NRC-Mila/OBELiX/main/data/downloads/all.csv",
     "bfd.xlsx": ("https://www.nlr.gov/media/docs/libraries/tsdc/"
                  "battery-failure-databank-revision2-feb24.xlsx?sfvrsn=7b7f89_1"),
+    "concrete.zip": "https://archive.ics.uci.edu/static/public/165/concrete+compressive+strength.zip",
+    "unrate.csv": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=UNRATE",
+    "gdpc1.csv": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GDPC1",
+    "records.html": "https://en.wikipedia.org/api/rest_v1/page/html/List_of_world_records_in_athletics",
+    "amniote.zip": "https://ndownloader.figshare.com/files/8067269",
+    "energy.zip": "https://archive.ics.uci.edu/static/public/242/energy+efficiency.zip",
+    "airfoil.zip": "https://archive.ics.uci.edu/static/public/291/airfoil+self+noise.zip",
+    "vehicles.zip": "https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip",
+    "books/ID.txt": "https://aleph.pglaf.org/ (Project Gutenberg mirror), IDs in BOOKS",
 }
+
+# Public-domain classics from Project Gutenberg, by ebook number.
+BOOKS = [1342, 84, 11, 1661, 2701, 98, 1400, 345, 174, 76, 74, 1260, 768, 158, 161, 2600, 1184, 135, 120, 43,
+         219, 5200, 2554, 46, 4300, 64317, 2591, 1232, 3207, 1497, 6130, 1727, 36, 35, 55, 514, 1998, 2814, 244,
+         215, 113, 1952, 16328, 1080, 1250]
 
 
 def _bucket(text, modulus):
@@ -263,6 +279,158 @@ def thermal_runaway(path):
                    round(mass, 4), round(heat, 4))
 
 
+def concrete(path):
+    import xlrd
+    with zipfile.ZipFile(path) as archive:
+        book = xlrd.open_workbook(file_contents=archive.read("Concrete_Data.xls"))
+    sheet = book.sheet_by_index(0)
+    for index in range(1, sheet.nrows):
+        values = [float(v) for v in sheet.row_values(index)]
+        # The same mix tested at several ages forms one group.
+        mix = "-".join(f"{v:g}" for v in values[:7])
+        yield (f"mix-{index:04d}", mix, *(round(v, 3) for v in values))
+
+
+def okun(unemployment, output):
+    monthly = {}
+    with unemployment.open(newline="", encoding="utf-8") as file:
+        for row in csv.DictReader(file):
+            year, month = map(int, row["observation_date"][:7].split("-"))
+            if row["UNRATE"]:  # a quarter with a missing month is left out below
+                monthly.setdefault((year, (month - 1) // 3), []).append(float(row["UNRATE"]))
+    rate = {q: sum(v) / len(v) for q, v in monthly.items() if len(v) == 3}
+    gdp = {}
+    with output.open(newline="", encoding="utf-8") as file:
+        for row in csv.DictReader(file):
+            year, month = map(int, row["observation_date"][:7].split("-"))
+            gdp[(year, (month - 1) // 3)] = float(row["GDPC1"])
+    for (year, quarter), level in sorted(gdp.items()):
+        previous = (year, quarter - 1) if quarter else (year - 1, 3)
+        if previous in gdp and (year, quarter) in rate and previous in rate and year <= 2025:
+            growth = 100 * ((level / gdp[previous]) ** 4 - 1)
+            yield (f"{year}Q{quarter + 1}", str(year), round(growth, 4), round(rate[(year, quarter)] - rate[previous], 4))
+
+
+def running_records(path):
+    from html.parser import HTMLParser
+
+    class Tables(HTMLParser):
+        def __init__(self):
+            super().__init__(); self.tables, self.row, self.cell = [], None, None
+        def handle_starttag(self, tag, attrs):
+            if tag == "table": self.tables.append([])
+            if tag == "tr" and self.tables: self.row = []
+            if tag in ("td", "th") and self.row is not None: self.cell = ""
+        def handle_endtag(self, tag):
+            if tag in ("td", "th") and self.cell is not None:
+                self.row.append(re.sub(r"\s+", " ", self.cell).strip()); self.cell = None
+            if tag == "tr" and self.row is not None: self.tables[-1].append(self.row); self.row = None
+        def handle_data(self, data):
+            if self.cell is not None: self.cell += data
+
+    distances = {"100 m": 100, "200 m": 200, "400 m": 400, "800 m": 800, "1000 m": 1000, "1500 m": 1500,
+                 "Mile": 1609.344, "2000 m": 2000, "3000 m": 3000, "5000 m": 5000, "10,000 m": 10000,
+                 "Half marathon": 21097.5, "Marathon": 42195}
+    parser = Tables()
+    parser.feed(path.read_text(encoding="utf-8"))
+    # The first two tables are the senior men's and women's world records.
+    for female, table in enumerate(parser.tables[:2]):
+        for row in table:
+            event = re.sub(r"\[[^\]]*\]", "", row[0] if row else "").strip()
+            if event not in distances or len(row) < 2:
+                continue
+            mark = row[1].replace(" ", "")
+            parts = [float(x) for x in re.findall(r"[0-9.]+", mark)]
+            seconds = sum(v * 60 ** k for k, v in enumerate(reversed(parts)))
+            yield (f"{'women' if female else 'men'}-{event.replace(' ', '-').replace(',', '')}", event, distances[event], female, seconds)
+
+
+def _amniote(path):
+    with zipfile.ZipFile(path) as archive:
+        text = archive.read("Data_Files/Amniote_Database_Aug_2015.csv").decode("latin-1")
+    for row in csv.DictReader(io.StringIO(text)):
+        value = lambda k: float(row[k]) if row[k] not in ("", "-999") and float(row[k]) > 0 else None
+        yield row, value
+
+
+def bird_eggs(path):
+    for row, value in _amniote(path):
+        mass = value("female_body_mass_g") or value("adult_body_mass_g")
+        egg, clutch = value("egg_mass_g"), value("litter_or_clutch_size_n")
+        if row["class"] == "Aves" and mass and egg and clutch:
+            yield (f"{row['genus']}-{row['species']}", row["family"], mass, clutch, egg)
+
+
+def incubation(path):
+    for row, value in _amniote(path):
+        egg, days = value("egg_mass_g"), value("incubation_d")
+        if row["class"] in ("Aves", "Reptilia") and egg and days:
+            yield (f"{row['genus']}-{row['species']}", row["family"], egg, int(row["class"] == "Reptilia"), days)
+
+
+def _book_words(path):
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    start, end = text.find("*** START OF"), text.find("*** END OF")
+    if start >= 0:
+        text = text[text.find("\n", start) + 1:end if end > start else None]
+    return re.findall(r"[a-z]+(?:'[a-z]+)?", text.lower())
+
+
+def heaps(folder):
+    for book in BOOKS:
+        words = _book_words(folder / f"{book}.txt")
+        seen, marks = set(), {int(1000 * 2 ** (k / 2)) for k in range(40)}
+        for n, word in enumerate(words, 1):
+            seen.add(word)
+            if n in marks:
+                yield (f"pg{book}-{n}", f"pg{book}", n, len(seen))
+
+
+def zipf_words(folder):
+    from collections import Counter
+    ranks = sorted({int(round(10 ** (k / 8))) for k in range(0, 29)})
+    for book in BOOKS:
+        words = _book_words(folder / f"{book}.txt")
+        counts = sorted(Counter(words).values(), reverse=True)
+        for rank in ranks:
+            if rank <= len(counts):
+                yield (f"pg{book}-r{rank}", f"pg{book}", rank, len(words), counts[rank - 1] / len(words))
+
+
+def building_heat(path):
+    import openpyxl
+    with zipfile.ZipFile(path) as archive:
+        sheet = openpyxl.load_workbook(io.BytesIO(archive.read("ENB2012_data.xlsx")), read_only=True).active
+    for index, row in enumerate(sheet.iter_rows(min_row=2, values_only=True), 1):
+        if row[0] is None:
+            continue
+        x = [float(v) for v in row[:9]]
+        # Each building shape (relative compactness) is one group.
+        yield (f"building-{index:03d}", f"shape-{x[0]:.2f}", *x)
+
+
+def airfoil(path):
+    with zipfile.ZipFile(path) as archive:
+        lines = archive.read("airfoil_self_noise.dat").decode("ascii").split("\n")
+    for index, line in enumerate(lines, 1):
+        if line.strip():
+            f, angle, chord, velocity, thickness, spl = map(float, line.split())
+            yield (f"airfoil-{index:04d}", f"{chord}-{velocity}-{angle}", f, angle, chord, velocity, thickness, spl)
+
+
+def fuel_economy(path):
+    with zipfile.ZipFile(path) as archive:
+        text = archive.read("vehicles.csv").decode("latin-1")
+    for row in csv.DictReader(io.StringIO(text)):
+        if row["fuelType"] not in ("Regular", "Premium", "Midgrade") or row["atvType"]:
+            continue
+        if not re.fullmatch(r"[0-9.]+", row["displ"] or "") or not re.fullmatch(r"[0-9]+", row["cylinders"] or ""):
+            continue  # electric and incomplete records
+        mpg, displ, cylinders, year = float(row["comb08"] or 0), float(row["displ"]), float(row["cylinders"]), int(row["year"])
+        if mpg > 0 and displ > 0 and cylinders > 0 and year <= 2026:
+            yield (f"epa-{row['id']}", row["make"], displ, cylinders, year, mpg)
+
+
 def prepare(source, output):
     datasets = {
         "esol.csv": (["logp", "mw", "rotatable", "aromatic", "logs"], esol(source / "delaney.csv")),
@@ -276,6 +444,18 @@ def prepare(source, output):
         "electrolyte-conductivity.csv": (["c", "T", "ec", "pc", "dmc", "emc", "dec", "k"], electrolytes(source / "calisol.csv")),
         "solid-electrolytes.csv": (["li", "volume", "chalcogen", "halogen", "sigma"], solid_electrolytes(source / "obelix_all.csv")),
         "thermal-runaway.csv": (["energy", "ocv", "mass", "heat"], thermal_runaway(source / "bfd.xlsx")),
+        "concrete.csv": (["cement", "slag", "ash", "water", "superplasticizer", "coarse", "fine", "age", "strength"],
+                         concrete(source / "concrete.zip")),
+        "okun.csv": (["growth", "change"], okun(source / "unrate.csv", source / "gdpc1.csv")),
+        "running-records.csv": (["distance", "female", "time"], running_records(source / "records.html")),
+        "bird-eggs.csv": (["mass", "clutch", "egg"], bird_eggs(source / "amniote.zip")),
+        "incubation.csv": (["egg", "reptile", "days"], incubation(source / "amniote.zip")),
+        "heaps.csv": (["tokens", "vocabulary"], heaps(source / "books")),
+        "zipf-words.csv": (["rank", "tokens", "share"], zipf_words(source / "books")),
+        "building-heat.csv": (["compactness", "surface", "wall", "roof", "height", "orientation", "glazing", "glazing_layout", "heating"],
+                              building_heat(source / "energy.zip")),
+        "airfoil-noise.csv": (["frequency", "angle", "chord", "velocity", "thickness", "spl"], airfoil(source / "airfoil.zip")),
+        "fuel-economy.csv": (["displacement", "cylinders", "year", "mpg"], fuel_economy(source / "vehicles.zip")),
     }
     for name, (columns, rows) in datasets.items():
         with (output / name).open("w", newline="", encoding="utf-8") as file:

@@ -26,6 +26,7 @@ def csrf(response):
     return re.search(r'name="csrf" value="([^"]+)"', response.text).group(1)
 
 
+@pytest.mark.slow
 def test_public_pages_and_performance_budget(core):
     with browser(core) as client:
         for path, marker in [
@@ -52,7 +53,7 @@ def test_public_pages_and_performance_budget(core):
         # The homepage is one grid of tiles: no masthead or footer, every destination is a tile.
         assert 'class="tile nav t-action" href="/contribute#propose"' in html and "Submit your first result" in html and "Top 10" not in html and "↗" not in html
         assert '<footer' not in html and '<header class="mast"' not in html
-        assert html.count('class="tile problem-tile"') == len(core.problems())
+        assert html.count('class="tile problem-tile') == len(core.problems())
         for name, count in Counter(p["category"] for p in core.problems()).items():
             assert f'data-category="{escape(name)}"' in html
         chemistry = client.get("/?category=Chemistry").text

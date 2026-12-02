@@ -50,6 +50,7 @@ def test_metrics_and_domain_errors():
         score_metric("poisson_deviance", [0, 1], [0, 1])
 
 
+@pytest.mark.slow
 def test_sparc_baseline_and_private_boundary(catalog):
     spec = catalog.problem("sparc@1")
     baseline = next(r for r in spec["baselines"] if r["name"] == "Radial acceleration relation")
@@ -166,12 +167,15 @@ def test_ramsey_counts_match_brute_force_and_published_graphs(catalog):
         ramsey({"adjacency": asym}, 43, 5)
 
 
+@pytest.mark.slow
 def test_new_law_baselines_reproduce(catalog):
     for pid in ("nuclear-binding", "exoplanet-radius", "aftershock-rates", "city-growth",
                 "city-zipf", "lifespan", "metabolic-allometry", "superconductivity",
                 "aqueous-solubility", "hydration-free-energy", "molecular-polarizability", "alpha-decay",
                 "ionization-energies", "preston-curve", "qt-interval", "mortality-curve",
-                "electrolyte-conductivity", "solid-electrolytes", "thermal-runaway"):
+                "electrolyte-conductivity", "solid-electrolytes", "thermal-runaway",
+                "concrete-strength", "okun-law", "running-records", "bird-eggs", "incubation-time",
+                "heaps-law", "zipf-words", "building-heating", "airfoil-noise", "fuel-economy"):
         spec = catalog.problem(pid)
         named = next(b for b in spec["baselines"] if "formula" in b)
         result = catalog.verify(pid, {"formula": named["formula"]})
@@ -239,6 +243,7 @@ def test_categories_cover_the_sciences(catalog):
     counts = Counter(p["category"] for p in catalog.problems())
     assert "Other" not in counts
     assert counts["Chemistry"] >= 3 and counts["Physics"] >= 3 and counts["Medicine"] >= 3
+    assert {"Engineering", "Economics", "Sports", "Ecology", "Humanities", "Transportation"} <= set(counts) and len(counts) >= 14
     batteries = [p for p in catalog.problems() if "batteries" in p["tags"]]
     assert len(batteries) == 3 and {p["category"] for p in batteries} == {"Chemistry"}
     assert {p["id"] for p in catalog.problems(category="medicine")} >= {"qt-interval", "preston-curve", "mortality-curve"}

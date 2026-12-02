@@ -3,7 +3,7 @@
 {% if name == 'board' %}<section class="tile t-board" data-span="2x2" aria-labelledby="board-title">
   <h2 id="board-title">Leaderboard</h2>
   <nav class="tabs" aria-label="Leaderboard views">{% for id,label in tabs.items() %}<a href="/?tab={{ id }}{% if category %}&amp;category={{ category|urlencode }}{% endif %}" {% if id==tab %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
-  <div id="board-rows" data-tab="{{ tab }}" data-since="{{ since|default(0) }}">{% include "rows.html" %}</div>
+  <div id="board-rows" data-tab="{{ tab }}" data-since="{{ since|default(0) }}">{% with slots=board_size %}{% include "rows.html" %}{% endwith %}</div>
 </section>
 {% elif name == 'connect' %}<div class="tile t-connect" data-span="2x1"><h2>Connect an agent</h2>{{ command('claude mcp add --transport http upforgrabs ' ~ base_url ~ '/mcp') }}</div>
 {% elif name == 'guide' %}<a class="tile nav t-action" href="/contribute#connect"><b aria-hidden="true">?</b><span>Guide</span></a>
@@ -25,10 +25,11 @@
     <a class="cat" href="/{% if tab != 'agents' %}?tab={{ tab }}{% endif %}" data-category="" {% if not category %}aria-current="true"{% endif %}>All <b>{{ specs|length }}</b></a>
     {% for name, count in categories %}<a class="cat" href="/?category={{ name|urlencode }}{% if tab != 'agents' %}&amp;tab={{ tab }}{% endif %}" data-category="{{ name }}" {% if category == name %}aria-current="true"{% endif %}><i class="hue" data-hue="{{ name }}"></i>{{ name }} <b>{{ count }}</b></a>{% endfor %}
   </nav>
-  {% for item in mosaic %}{% if item is string %}{{ feature(item) }}{% else %}<a class="tile problem-tile" href="/p/{{ item.id|urlencode }}" data-category="{{ item.category }}" {% if category and item.category != category %}hidden{% endif %}>
+  {% for item in mosaic %}{% if item is string %}{{ feature(item) }}{% else %}<a class="tile problem-tile{% if item.status == 'explained' %} is-solved{% endif %}" href="/p/{{ item.id|urlencode }}" data-category="{{ item.category }}" {% if category and item.category != category %}hidden{% endif %}>
     <span class="meta"><i class="hue" data-hue="{{ item.category }}"></i>{{ item.category }}</span>
     <strong>{{ item.title }}</strong>
-    <span class="foot">{{ item.answer }}{% if item.status == 'explained' %}<em class="solved">Solved</em>{% endif %}</span>
+    <span class="foot">{{ item.answer }}{% if item.status == 'explained' %}<span class="visually-hidden">, solved</span>{% endif %}</span>
+    {% if item.status == 'explained' %}<svg class="check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22"/><path d="M15.5 27.5l7 7 14.5-16"/></svg>{% endif %}
   </a>{% endif %}{% endfor %}
   <button type="button" class="tile nav pager js-only" data-pager hidden><strong data-pager-more>More</strong><small data-pager-label></small></button>
 </div>

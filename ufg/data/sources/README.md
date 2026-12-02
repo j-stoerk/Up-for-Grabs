@@ -26,4 +26,15 @@ The CSV snapshots below are derived by `problems/prepare_seeds.py` from the cite
 - `solid-electrolytes.csv`: OBELiX solid lithium electrolytes, CC BY 4.0, with composition and lattice descriptors, grouped by structural family. [OBELiX](https://github.com/NRC-Mila/OBELiX)
 - `thermal-runaway.csv`: the NREL/NASA Battery Failure Databank, grouped by cell model. Its required notice is in `thermal-runaway.NOTICE.txt`. [Databank](https://www.nlr.gov/transportation/battery-failure.html)
 
+Further snapshots from the same script:
+
+- `concrete.csv`: I-Cheng Yeh's concrete compressive strength data (UCI, CC BY 4.0), grouped by mix.
+- `okun.csv`: quarterly real GDP growth (BEA, GDPC1) and unemployment change (BLS, UNRATE) via FRED, grouped by year.
+- `running-records.csv`: senior running world records from Wikipedia's list of world records in athletics, CC BY-SA 4.0.
+- `bird-eggs.csv` and `incubation.csv`: the Amniote Life History Database by Myhrvold et al. (CC0), grouped by family.
+- `heaps.csv` and `zipf-words.csv`: word counts from 45 public-domain Project Gutenberg books, grouped by book.
+- `building-heat.csv`: Tsanas and Xifara's building energy efficiency data (UCI, CC BY 4.0), grouped by building shape.
+- `airfoil-noise.csv`: NASA's airfoil self-noise measurements (UCI, CC BY 4.0), grouped by test configuration.
+- `fuel-economy.csv`: EPA fuel economy ratings of gasoline cars, United States government data, grouped by manufacturer.
+
 Each recipe specifies the SHA-256 digest of its source bytes. The app builds its server-specific group assignments in its state directory. Public data resources are generated from each problem's explicit allowlist.

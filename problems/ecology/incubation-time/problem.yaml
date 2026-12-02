@@ -1,0 +1,63 @@
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'
+id: incubation-time
+title: Incubation time of eggs
+domain: Ecology
+category: Ecology
+tags:
+- eggs
+- incubation
+- birds
+- reptiles
+- allometry
+summary: Predict how long an egg takes to hatch from its mass, for birds and reptiles alike.
+variables:
+- egg
+- reptile
+target: days
+units:
+  egg: egg mass (g)
+  reptile: 1 for reptiles, 0 for birds
+  days: incubation (days)
+verify:
+  metric: log_rmse
+  complexity_cap: 48
+  direction: minimize
+solved_when:
+  at_most: 0.09
+submission_format:
+  formula: 12*egg**0.22*(1 + 2*reptile)
+story:
+  x: egg
+  log_axes: true
+  theory: 12.03*egg**0.217
+  theory_name: Rahn & Ar (birds)
+data:
+  adapter: csv
+  source: incubation.csv
+  url: https://doi.org/10.6084/m9.figshare.3563457.v1
+  sha256: 5c1848ab0a8b2e414b1cd40e59291bb9b45027b9e498243694d1488407cec474
+  license: CC0-1.0
+  columns:
+    egg: egg
+    reptile: reptile
+    days: days
+  id_column: id
+  group_column: group
+  split: amniote-incubation-families-v1
+baselines:
+- name: Rahn & Ar, 12.03 days × W^0.217
+  formula: 12.03*egg**0.217
+credits:
+  data_contributors:
+  - Nathan P. Myhrvold
+  - Elita Baldridge
+  - Benjamin Chan
+  - Dhileep Sivam
+  - Daniel L. Freeman
+  - S. K. Morgan Ernest
+references:
+- https://doi.org/10.6084/m9.figshare.3563457.v1

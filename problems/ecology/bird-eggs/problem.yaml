@@ -1,0 +1,60 @@
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'
+id: bird-eggs
+title: Egg size across the birds
+domain: Ecology
+category: Ecology
+tags:
+- birds
+- eggs
+- allometry
+- life history
+summary: Predict how heavy a bird's egg is from the mother's body mass and her clutch size.
+variables:
+- mass
+- clutch
+target: egg
+units:
+  mass: female body mass (g)
+  clutch: eggs per clutch
+  egg: egg mass (g)
+verify:
+  metric: log_rmse
+  complexity_cap: 48
+  direction: minimize
+solved_when:
+  at_most: 0.09
+submission_format:
+  formula: 0.21*mass**0.81
+story:
+  x: mass
+  log_axes: true
+data:
+  adapter: csv
+  source: bird-eggs.csv
+  url: https://doi.org/10.6084/m9.figshare.3563457.v1
+  sha256: 71a39cfe1609ff937f410e3cf2d2898248085e1523eec832e4644bef2df8f72e
+  license: CC0-1.0
+  columns:
+    mass: mass
+    clutch: clutch
+    egg: egg
+  id_column: id
+  group_column: group
+  split: amniote-bird-families-v1
+baselines:
+- name: Allometric egg mass, M^0.81
+  formula: 0.2147*mass**0.8105
+credits:
+  data_contributors:
+  - Nathan P. Myhrvold
+  - Elita Baldridge
+  - Benjamin Chan
+  - Dhileep Sivam
+  - Daniel L. Freeman
+  - S. K. Morgan Ernest
+references:
+- https://doi.org/10.6084/m9.figshare.3563457.v1

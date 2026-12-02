@@ -1,0 +1,53 @@
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'
+id: heaps-law
+title: Vocabulary growth in literature
+domain: Linguistics
+category: Humanities
+tags:
+- language
+- Heaps' law
+- literature
+- Project Gutenberg
+summary: Predict how many different words a book has used after a given number of words.
+variables:
+- tokens
+target: vocabulary
+units:
+  tokens: words read so far
+  vocabulary: distinct words so far
+verify:
+  metric: log_rmse
+  complexity_cap: 48
+  direction: minimize
+solved_when:
+  at_most: 0.035
+submission_format:
+  formula: 6.5*tokens**0.62
+story:
+  x: tokens
+  log_axes: true
+data:
+  adapter: csv
+  source: heaps.csv
+  url: https://www.gutenberg.org/
+  sha256: 985735e37ab96811d646d2bb4f0bfd0878d06a59185ae20fa1917dfc380b2a95
+  license: Public domain texts; derived counts CC0-1.0
+  columns:
+    tokens: tokens
+    vocabulary: vocabulary
+  id_column: id
+  group_column: group
+  split: gutenberg-books-heaps-v1
+baselines:
+- name: Heaps' law, K·N^β
+  formula: 6.507*tokens**0.6218
+credits:
+  data_contributors:
+  - Project Gutenberg volunteers
+references:
+- https://www.gutenberg.org/
+- https://doi.org/10.1016/0306-4573(78)90010-7

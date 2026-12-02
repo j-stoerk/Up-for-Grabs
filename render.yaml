@@ -14,6 +14,9 @@ services:
     envVars:
       - key: UFG_DATA_DIR
         value: /data
+      # Problem descriptions survive restarts, so a deploy does not refit every baseline.
+      - key: UFG_DESCRIBE_CACHE
+        value: /data/describe-cache
       - key: UFG_SESSION_SECRET
         generateValue: true
       - key: UFG_SPLIT_SEED

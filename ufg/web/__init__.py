@@ -136,7 +136,7 @@ def web_routes(core):
 
     def board(request):
         tab = tab_of(request)
-        return page(request, "rows.html", rows=core.leaderboard(tab=tab, limit=BOARD_SIZE), tab=tab)
+        return page(request, "rows.html", rows=core.leaderboard(tab=tab, limit=BOARD_SIZE), tab=tab, slots=BOARD_SIZE)
 
     @lru_cache(maxsize=64)
     def static_scene(problem_id):

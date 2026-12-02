@@ -118,7 +118,6 @@
     const tiles = [...mosaic.querySelectorAll(".problem-tile")];
     const pager = mosaic.querySelector("[data-pager]"), pagerLabel = pager.querySelector("[data-pager-label]");
     const cats = [...document.querySelectorAll("[data-categories] [data-category]")];
-    const brand = mosaic.querySelector(".t-brand");
     let category = cats.find(c => c.hasAttribute("aria-current"))?.dataset.category || "", pageIndex = 0;
     const fits = () => matchMedia("(min-width: 760px) and (min-height: 540px)").matches;
     const spanOf = el => (el.dataset.span || "1x1").split("x").map(Number);
@@ -133,10 +132,9 @@
         grid.slice(r, r + h).every(line => line.slice(c, c + w).every(cell => !cell));
       const put = (el, c, r, w, h) => { for (let y = r; y < r + h; y++) for (let x = c; x < c + w; x++) grid[y][x] = el; return [c, r, w, h]; };
       const placed = new Map();
-      // The headline opens the mosaic; other large tiles take random free spots.
-      for (const el of items.filter(el => spanOf(el)[0] * spanOf(el)[1] > 1)) {
+      // Every large tile, the headline and the category filter included, takes a random free spot.
+      for (const el of items.filter(el => spanOf(el)[0] * spanOf(el)[1] > 1).sort(() => Math.random() - .5)) {
         const [w, h] = spanOf(el), spots = [];
-        if (el === brand) { placed.set(el, put(el, 0, 0, w, h)); continue; }
         for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (fitsAt(c, r, w, h)) spots.push([c, r]);
         if (!spots.length) return null;
         const [c, r] = pick(spots); placed.set(el, put(el, c, r, w, h));
@@ -166,14 +164,14 @@
       return placed;
     }
 
-    // The category tile is 2×1 when its pills fit in one cell's height, otherwise 2×2.
+    // The category tile takes the smallest span (2×1, 2×2, then 3×2) in which all its pills fit.
     const catTile = mosaic.querySelector(".t-cats");
     const pillWidths = catTile ? [...catTile.querySelectorAll(".cat")].map(c => c.offsetWidth + 5) : [];
-    const catsFit = (cellW, cellH, gap) => {
+    const catsFit = (w, h, cellW, cellH, gap) => {
       let lines = 1, used = 0;
-      const room = 2 * cellW + gap - 26;
-      for (const w of pillWidths) { if (used + w > room) { lines++; used = 0; } used += w; }
-      return lines * 29 + 18 <= cellH;
+      const room = w * cellW + (w - 1) * gap - 26;
+      for (const pill of pillWidths) { if (used + pill > room) { lines++; used = 0; } used += pill; }
+      return lines * 29 + 20 <= h * cellH + (h - 1) * gap;
     };
     function plan(chosen) {
       const style = getComputedStyle(mosaic), gap = parseFloat(style.rowGap) || 10;
@@ -215,8 +213,12 @@
       }
       mosaic.dataset.fit = ""; document.body.classList.add("fit");
       let g = plan(chosen);
-      if (catTile && !catsFit(g.cellW, g.cellH, parseFloat(getComputedStyle(mosaic).columnGap) || 10)) {
-        catTile.dataset.span = "2x2"; g = plan(chosen);
+      const gap = parseFloat(getComputedStyle(mosaic).columnGap) || 10;
+      for (const span of ["2x2", "3x2"]) {
+        if (!catTile) break;
+        const [w, h] = catTile.dataset.span.split("x").map(Number);
+        if (catsFit(w, h, g.cellW, g.cellH, gap)) break;
+        catTile.dataset.span = span; g = plan(chosen);
       }
       for (const t of tiles) t.hidden = !g.shown.includes(t);
       pager.hidden = !g.paged;
@@ -270,6 +272,12 @@
     let resizeTimer;
     addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => layout(false), 120); });
     layout(false);
+    // Solved problems check themselves off one after another in reading order, overlapping,
+    // and all finish within about three seconds.
+    const solved = [...mosaic.querySelectorAll(".is-solved:not([hidden])")].map(el => [el, el.getBoundingClientRect()])
+      .sort((a, b) => a[1].top - b[1].top || a[1].left - b[1].left).map(([el]) => el);
+    const step = Math.min(.55, 1.9 / Math.max(1, solved.length));
+    solved.forEach((el, i) => el.style.setProperty("--d", (.45 + i * step + Math.random() * step * .5).toFixed(2) + "s"));
   }
   const palette = document.getElementById("palette");
   const openPalette = () => {

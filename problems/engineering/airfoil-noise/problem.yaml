@@ -1,0 +1,68 @@
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'
+id: airfoil-noise
+title: Airfoil self-noise
+domain: Aeroacoustics
+category: Engineering
+tags:
+- aeroacoustics
+- NASA
+- wind tunnel
+- noise
+summary: Predict the noise an airfoil makes from frequency, angle, chord, wind speed and boundary-layer thickness.
+variables:
+- frequency
+- angle
+- chord
+- velocity
+- thickness
+target: spl
+units:
+  frequency: Hz
+  angle: angle of attack (degrees)
+  chord: chord length (m)
+  velocity: free-stream velocity (m/s)
+  thickness: suction-side displacement thickness (m)
+  spl: scaled sound pressure level (dB)
+verify:
+  metric: rmse
+  complexity_cap: 80
+  direction: minimize
+solved_when:
+  at_most: 2.5
+submission_format:
+  formula: 121 - 8.4*log(frequency)/2.303
+story:
+  x: frequency
+  log_axes: true
+data:
+  adapter: csv
+  source: airfoil-noise.csv
+  url: https://archive.ics.uci.edu/dataset/291/airfoil+self+noise
+  sha256: 3fcbbde26c4ecea59eed859a4275440ca9e6f84661d3b59e32e3d98766151d7c
+  license: CC-BY-4.0
+  columns:
+    frequency: frequency
+    angle: angle
+    chord: chord
+    velocity: velocity
+    thickness: thickness
+    spl: spl
+  id_column: id
+  group_column: group
+  split: airfoil-configurations-v1
+baselines:
+- name: Log-linear trend
+  formula: 121.08 - 3.6554*log(frequency) - 0.3732*angle - 3.2879*log(chord) + 4.7049*log(velocity) - 1.4734*log(thickness)
+credits:
+  data_contributors:
+  - Thomas F. Brooks
+  - D. Stuart Pope
+  - Michael A. Marcolini
+  - NASA Langley Research Center
+references:
+- https://archive.ics.uci.edu/dataset/291/airfoil+self+noise
+- https://ntrs.nasa.gov/citations/19890016302

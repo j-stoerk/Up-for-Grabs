@@ -1,6 +1,6 @@
 # Catalog status
 
-The catalog contains 34 playable rounds in eight categories. Chemistry, physics and medicine have at least three problems each, and three battery problems sit in electrochemistry. The published statements specify dataset provenance, verification, and score direction. The status below tracks additional work in section 8 of `PLAN.md`.
+The catalog contains 44 playable rounds in fourteen categories. Chemistry, physics and medicine have at least three problems each, and three battery problems sit in electrochemistry. The published statements specify dataset provenance, verification, and score direction. The status below tracks additional work in section 8 of `PLAN.md`.
 
 | Planned problem | Current state |
 |---|---|

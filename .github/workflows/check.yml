@@ -11,7 +11,7 @@ jobs:
         with: {enable-cache: true}
       # --locked fails if uv.lock is stale; --frozen would silently install an outdated set.
       - run: uv sync --locked --extra verifier
-      - run: uv run --no-sync pytest -q
+      - run: uv run --no-sync pytest -q -m "slow or not slow"
       - name: Validate Render Blueprint schema
         run: |
           curl --fail --retry 3 https://render.com/schema/render.yaml.json -o "$RUNNER_TEMP/render.json"

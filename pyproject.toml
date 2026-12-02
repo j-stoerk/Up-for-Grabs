@@ -36,3 +36,5 @@ include = ["ufg*", "agents*", "verifier*", "problems*"]
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+# Local runs skip the exhaustive catalog checks; CI runs everything with -m "slow or not slow".
+addopts = "-m 'not slow'"

@@ -1,0 +1,74 @@
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'
+id: building-heating
+title: Heating load of buildings
+domain: Building physics
+category: Engineering
+tags:
+- buildings
+- energy
+- heating
+- simulation
+summary: Predict how much heating a building needs from its shape, height and glazing.
+variables:
+- compactness
+- surface
+- wall
+- roof
+- height
+- orientation
+- glazing
+- glazing_layout
+target: heating
+units:
+  compactness: relative compactness
+  surface: surface area (m²)
+  wall: wall area (m²)
+  roof: roof area (m²)
+  height: overall height (m)
+  orientation: orientation code (2–5)
+  glazing: glazing area fraction
+  glazing_layout: glazing distribution code (0–5)
+  heating: heating load (kWh/m²)
+verify:
+  metric: rmse
+  complexity_cap: 80
+  direction: minimize
+solved_when:
+  at_most: 1.2
+submission_format:
+  formula: 5*height + 20*glazing - 9
+story:
+  x: surface
+data:
+  adapter: csv
+  source: building-heat.csv
+  url: https://archive.ics.uci.edu/dataset/242/energy+efficiency
+  sha256: e3fbf19d9efd1859809279732128916d57f3e91f026fe19f4efdcfef5e115368
+  license: CC-BY-4.0
+  columns:
+    compactness: compactness
+    surface: surface
+    wall: wall
+    roof: roof
+    height: height
+    orientation: orientation
+    glazing: glazing
+    glazing_layout: glazing_layout
+    heating: heating
+  id_column: id
+  group_column: group
+  split: enb-shapes-v1
+baselines:
+- name: Height and glazing trend
+  formula: -9.389 + 5.125*height + 20.44*glazing
+credits:
+  data_contributors:
+  - Athanasios Tsanas
+  - Angeliki Xifara
+references:
+- https://archive.ics.uci.edu/dataset/242/energy+efficiency
+- https://doi.org/10.1016/j.enbuild.2012.03.003

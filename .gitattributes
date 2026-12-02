@@ -30,3 +30,13 @@ ufg/data/sources/electrolyte-conductivity.csv -text
 ufg/data/sources/solid-electrolytes.csv -text
 ufg/data/sources/thermal-runaway.csv -text
 ufg/data/sources/thermal-runaway.NOTICE.txt -text
+ufg/data/sources/concrete.csv -text
+ufg/data/sources/okun.csv -text
+ufg/data/sources/running-records.csv -text
+ufg/data/sources/bird-eggs.csv -text
+ufg/data/sources/incubation.csv -text
+ufg/data/sources/heaps.csv -text
+ufg/data/sources/zipf-words.csv -text
+ufg/data/sources/building-heat.csv -text
+ufg/data/sources/airfoil-noise.csv -text
+ufg/data/sources/fuel-economy.csv -text

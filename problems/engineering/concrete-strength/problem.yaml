@@ -1,0 +1,74 @@
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'
+id: concrete-strength
+title: Compressive strength of concrete
+domain: Civil engineering
+category: Engineering
+tags:
+- concrete
+- Abrams' law
+- materials
+- construction
+summary: Predict how strong a concrete mix becomes from its ingredients and its age.
+variables:
+- cement
+- slag
+- ash
+- water
+- superplasticizer
+- coarse
+- fine
+- age
+target: strength
+units:
+  cement: kg/m³
+  slag: blast-furnace slag (kg/m³)
+  ash: fly ash (kg/m³)
+  water: kg/m³
+  superplasticizer: kg/m³
+  coarse: coarse aggregate (kg/m³)
+  fine: fine aggregate (kg/m³)
+  age: days
+  strength: MPa
+verify:
+  metric: rmse
+  complexity_cap: 80
+  direction: minimize
+solved_when:
+  at_most: 4.5
+submission_format:
+  formula: 120*exp(-2.4*water/(cement + 0.8*slag + 0.6*ash))*log(age + 1)/3.37
+story:
+  x: age
+  log_axes: true
+data:
+  adapter: csv
+  source: concrete.csv
+  url: https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength
+  sha256: 4b1e07d6707b533e196db22d779307c0bf2c69a569754539f6f751165aee2112
+  license: CC-BY-4.0
+  columns:
+    cement: cement
+    slag: slag
+    ash: ash
+    water: water
+    superplasticizer: superplasticizer
+    coarse: coarse
+    fine: fine
+    age: age
+    strength: strength
+  id_column: id
+  group_column: group
+  split: concrete-mixes-v1
+baselines:
+- name: Abrams' law with a logarithmic age gain
+  formula: 122.4*exp(-2.459*water/(cement + 0.8277*slag + 0.6516*ash))*log(age + 1)/3.3673
+credits:
+  data_contributors:
+  - I-Cheng Yeh
+references:
+- https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength
+- https://doi.org/10.1016/S0008-8846(98)00165-3

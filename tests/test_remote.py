@@ -10,6 +10,9 @@ import pytest
 import wasmtime
 from starlette.testclient import TestClient
 
+# End-to-end runs against the private verifier service; CI runs them.
+pytestmark = pytest.mark.slow
+
 from ufg import backups
 from ufg.core import Core
 from ufg.jobs import corpus, process_job

@@ -12,6 +12,7 @@ def catalog(tmp_path_factory):
     return Catalog(tmp_path_factory.mktemp("expansion"))
 
 
+@pytest.mark.slow
 def test_solar_archive_uses_separate_years_and_protects_targets(catalog):
     spec = catalog.problem("solar-flux")
     assert spec["leak_tier"] == "C"

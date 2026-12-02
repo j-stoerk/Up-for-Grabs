@@ -1,0 +1,59 @@
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'
+id: fuel-economy
+title: Fuel economy of cars
+domain: Transportation
+category: Transportation
+tags:
+- vehicles
+- fuel economy
+- EPA
+- engines
+summary: Predict a car's combined fuel economy from its engine size, cylinder count and model year.
+variables:
+- displacement
+- cylinders
+- year
+target: mpg
+units:
+  displacement: engine displacement (litres)
+  cylinders: cylinders
+  year: model year
+  mpg: combined miles per gallon
+verify:
+  metric: log_rmse
+  complexity_cap: 64
+  direction: minimize
+solved_when:
+  at_most: 0.035
+submission_format:
+  formula: 33*displacement**(-0.5)
+story:
+  x: displacement
+  log_axes: true
+data:
+  adapter: csv
+  source: fuel-economy.csv
+  url: https://www.fueleconomy.gov/feg/download.shtml
+  sha256: 888bc7568bc144a8d03d108cb0188749ce5500b4c89d0b7c3fecb83431aae01d
+  license: United States government data
+  columns:
+    displacement: displacement
+    cylinders: cylinders
+    year: year
+    mpg: mpg
+  id_column: id
+  group_column: group
+  split: epa-makes-v1
+baselines:
+- name: Engine-size power law with a yearly trend
+  formula: 32.95*displacement**(-0.4913)*exp(0.0054*(year - 2000))
+credits:
+  data_contributors:
+  - U.S. Environmental Protection Agency
+  - U.S. Department of Energy
+references:
+- https://www.fueleconomy.gov/feg/download.shtml

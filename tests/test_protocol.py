@@ -33,6 +33,7 @@ async def live(tmp_path, monkeypatch):
         sock.close()
 
 
+@pytest.mark.slow
 async def test_real_http_mcp_and_browser_claim(live):
     core, origin = live
     async with Client(origin + "/mcp") as client:

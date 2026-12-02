@@ -1,0 +1,57 @@
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'
+id: running-records
+title: World records in running
+domain: Athletics
+category: Sports
+tags:
+- running
+- world records
+- Riegel's law
+- endurance
+summary: Predict the world-record time for any running distance from the distance and the athlete's sex.
+variables:
+- distance
+- female
+target: time
+units:
+  distance: metres
+  female: 1 for women's records, 0 for men's
+  time: seconds
+verify:
+  metric: log_rmse
+  complexity_cap: 48
+  direction: minimize
+solved_when:
+  at_most: 0.003
+submission_format:
+  formula: 0.09*distance**1.06*(1 + 0.11*female)
+story:
+  x: distance
+  log_axes: true
+data:
+  adapter: csv
+  source: running-records.csv
+  url: https://en.wikipedia.org/wiki/List_of_world_records_in_athletics
+  sha256: 4cf3144fe08f4bb84521babedee1c11d36ba72184f7e40ecfe19fdc601f88254
+  license: CC-BY-SA-4.0
+  columns:
+    distance: distance
+    female: female
+    time: time
+  id_column: id
+  group_column: group
+  split: records-events-v1
+baselines:
+- name: Riegel's law, exponent 1.06
+  formula: 0.08884*distance**1.06*(1 + 0.1118*female)
+credits:
+  data_contributors:
+  - World Athletics
+  - Wikipedia contributors
+references:
+- https://en.wikipedia.org/wiki/List_of_world_records_in_athletics
+- https://worldathletics.org/records/by-category/world-records

@@ -1,0 +1,60 @@
+version: '1'
+answer: law
+status: open
+leak_tier: B
+freeze_date: '2026-12-02'
+id: okun-law
+title: Okun's law for the U.S. economy
+domain: Macroeconomics
+category: Economics
+tags:
+- unemployment
+- GDP
+- business cycle
+- FRED
+summary: Predict how much unemployment changes in a quarter from how fast the economy grew.
+variables:
+- growth
+target: change
+units:
+  growth: real GDP growth, annualized (%)
+  change: change in the unemployment rate (percentage points)
+verify:
+  metric: rmse
+  complexity_cap: 48
+  direction: minimize
+solved_when:
+  at_most: 0.2
+submission_format:
+  formula: 0.2 - 0.07*growth
+story:
+  x: growth
+  theory: 0.2088 - 0.07067*growth
+  theory_name: Okun's law (linear)
+data:
+  adapter: csv
+  source: okun.csv
+  url: https://fred.stlouisfed.org/
+  sha256: 1f3231dbca518b417eb834c00939b8ca2ee5b53551ceb62993d46bea3cfcb07f
+  license: United States government data
+  columns:
+    growth: growth
+    change: change
+  id_column: id
+  group_column: group
+  split: okun-years-v1
+  bounds:
+    growth:
+    - -12
+    - 12
+baselines:
+- name: Okun's law (linear)
+  formula: 0.2088 - 0.07067*growth
+credits:
+  data_contributors:
+  - U.S. Bureau of Economic Analysis
+  - U.S. Bureau of Labor Statistics
+  - Federal Reserve Bank of St. Louis (FRED)
+references:
+- https://fred.stlouisfed.org/series/GDPC1
+- https://fred.stlouisfed.org/series/UNRATE

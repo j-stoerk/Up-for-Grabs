@@ -2,6 +2,9 @@
 
 from copy import deepcopy
 from functools import lru_cache
+import hashlib
+import json
+import os
 import re
 import threading
 from pathlib import Path
@@ -32,6 +35,12 @@ CATEGORIES = {
     "Life sciences": ["Biology", "Comparative biology"],
     "Earth & space": ["Astrophysics", "Heliophysics", "Climate", "Earth science"],
     "Society": ["Social science"],
+    "Economics": ["Economics", "Macroeconomics"],
+    "Engineering": ["Engineering", "Civil engineering", "Building physics", "Aeroacoustics"],
+    "Ecology": ["Ecology"],
+    "Humanities": ["Humanities", "Linguistics"],
+    "Transportation": ["Transportation"],
+    "Sports": ["Sports", "Athletics"],
     "Mathematics": ["Mathematics"],
     "Computing": ["Computing"],
 }
@@ -59,6 +68,13 @@ def _eval(spec, rows, expr):
     return score_metric(spec["verify"]["metric"], predicted, y), predicted
 
 
+_SHARED, _SHARED_LOCK = {}, threading.Lock()
+# Any change to the code that computes a description invalidates the on-disk cache.
+_CODE_VERSION = hashlib.sha256(b"".join(
+    (Path(__file__).parent / name).read_bytes()
+    for name in ("catalog.py", "data/recipes.py", "verify/law.py", "verify/predict.py"))).hexdigest()
+
+
 class Catalog:
     def __init__(self, state_dir: Path, catalog_dir: Path | None = None, *, seed=None,
                  source_cache=None):
@@ -81,8 +97,42 @@ class Catalog:
         # Cache per instance so temporary test/staging catalogs can be collected.
         self._round_lock = threading.Lock()
         self._round = lru_cache(maxsize=128)(self._load_round)
-        self._boost = lru_cache(maxsize=128)(self._fit_boost)
-        self._describe = lru_cache(maxsize=256)(self._describe_problem)
+        self._boost = lambda slug: self._shared("boost", slug, self._fit_boost)
+        self._describe = lambda slug: self._shared("describe", slug, self._describe_problem)
+
+    def _shared(self, kind, slug, build):
+        # Catalogs in one process that share a split key and a spec reuse the same baseline fits.
+        # Production has one catalog; the test suite builds many and would otherwise refit each time.
+        token = (kind, slug, hashlib.sha256(self.key).hexdigest(),
+                 json.dumps(self.specs[slug], sort_keys=True, default=str))
+        with _SHARED_LOCK:
+            if token in _SHARED:
+                return _SHARED[token]
+        # Descriptions can also persist on disk (UFG_DESCRIBE_CACHE), keyed by everything they
+        # depend on, so a restart or a new test run skips the baseline fits entirely.
+        folder = os.environ.get("UFG_DESCRIBE_CACHE") if kind == "describe" else None
+        path = None
+        if folder:
+            name = hashlib.sha256("\0".join([*map(str, token), _CODE_VERSION]).encode()).hexdigest()
+            path = Path(folder) / f"{slug}-{name[:24]}.json"
+            if path.is_file():
+                try:
+                    value = json.loads(path.read_text(encoding="utf-8"))
+                    with _SHARED_LOCK:
+                        return _SHARED.setdefault(token, value)
+                except (OSError, ValueError):
+                    pass
+        value = build(slug)
+        if path:
+            try:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                temp = path.with_suffix(f".{os.getpid()}.tmp")
+                temp.write_text(json.dumps(value, allow_nan=False), encoding="utf-8")
+                os.replace(temp, path)
+            except (OSError, ValueError, TypeError):
+                pass
+        with _SHARED_LOCK:
+            return _SHARED.setdefault(token, value)
 
     def _slug(self, problem_id):
         if not isinstance(problem_id, str):

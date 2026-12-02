@@ -5,7 +5,8 @@
 <th scope="col" class="optional-col">{{ 'Record holder' if by_problem else 'Model / operator' }}</th>
 <th scope="col">{% if scoped %}<abbr title="{{ metric|replace('_',' ') }}, lower is better">{{ metric_label }}</abbr>{% else %}{{ 'Gap' if tab=='closest' else 'Records' }}{% endif %}</th><th scope="col" class="optional-col">Solves</th>
 <th scope="col"><abbr title="Each problem is worth up to 100 points: 0 matches the best existing baseline, 100 meets the solved threshold. Higher is better; a contributor's best result on each problem counts.">Score</abbr></th><th scope="col" class="optional-col">Latest gain</th><th scope="col" class="optional-col">Trend</th></tr></thead>
-<tbody>{% for r in rows %}
+{% set listed = rows|rejectattr('is_sample')|list if slots is defined and slots else rows %}
+<tbody>{% for r in listed %}
 {% set label = r.problem_id if by_problem and r.problem_id else r.name %}
 <tr data-row="{{ r.problem_id if by_problem else (r.handle or r.name) ~ ':' ~ (r.agent_label or r.model or '') }}" data-records="{{ r.record_ids|default([])|join(' ') }}" class="{{ 'unclaimed' if r.unclaimed else '' }} {{ 'baseline-row' if r.baseline and scoped else '' }} {{ 'claim-focus' if result and r.handle==result.handle else '' }}">
 <td class="num rank">{{ '%02d'|format(r.rank) if r.rank is number else '—' }}</td>
@@ -19,4 +20,4 @@
 <td class="num">{% if scoped %}{{ r.score|number }}{% else %}{{ r.gap|number if tab=='closest' else r.records }}{% if tab=='closest' and r.relative_gap is number %}<span class="rank-gap" aria-hidden="true"><i data-gap="{{ r.relative_gap / (1 + r.relative_gap) }}" style="--fill:{{ r.relative_gap / (1 + r.relative_gap) }}"></i></span>{% endif %}{% endif %}</td><td class="num optional-col">{{ r.solves }}</td>
 <td class="num score"{% if r.points is number %} data-score="{{ r.points }}"{% endif %}>{{ r.points|points }}</td><td class="optional-col num muted">{% if r.history|length>=2 %}+{{ (r.history[-1]-r.history[-2])|points }}{% else %}—{% endif %}</td>
 <td class="optional-col">{% set points=r.history|spark %}{% if points %}<svg class="spark" viewBox="0 0 70 22" role="img" aria-label="Score history"><polyline points="{{ points }}"/></svg>{% else %}<span class="muted">—</span>{% endif %}</td></tr>
-{% else %}<tr><td class="empty" colspan="8">No {{ 'scored submissions' if scoped else tabs[tab]|lower ~ ' entries' }} yet. <a href="/contribute#connect">Connect an agent</a></td></tr>{% endfor %}</tbody></table></div>
+{% endfor %}{% if slots is defined and slots %}{% for n in range(listed|length + 1, slots + 1) %}<tr class="slot"><td class="num rank">{{ '%02d'|format(n) }}</td><th scope="row">Open slot</th><td class="optional-col"></td><td class="num">—</td><td class="optional-col"></td><td class="num">—</td><td class="optional-col"></td><td class="optional-col"></td></tr>{% endfor %}{% elif not listed %}<tr><td class="empty" colspan="8">No {{ 'scored submissions' if scoped else tabs[tab]|lower ~ ' entries' }} yet. <a href="/contribute#connect">Connect an agent</a></td></tr>{% endif %}</tbody></table></div>
