@@ -1,0 +1,34 @@
+id: cage-12-7
+version: '1'
+title: Cage graph with degree 12, girth 7
+domain: Mathematics
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- cage problem
+- extremal graphs
+summary: Construct a connected 12-regular graph of girth 7 on fewer than 2823 vertices.
+freeze_date: '2026-12-02'
+verify:
+  checker: cage
+  metric: vertex_count
+  direction: minimize
+  parameters:
+    degree: 12
+    girth: 7
+    upper: 2823
+solved_when:
+  at_most: 2822
+submission_format:
+  vertices: 2823
+  edges: List of pairs [u, v] with 0 <= u < v < vertices
+credits:
+  reference: House of Graphs maintainers
+references:
+- https://houseofgraphs.org/meta-directory/cages
+- https://arxiv.org/html/2511.07247v3#S4.T2
+- https://houseofgraphs.org/data/cages/k12_g7_n2823.g6
+baselines:
+- name: Published graph on 2823 vertices
+  score: 2823

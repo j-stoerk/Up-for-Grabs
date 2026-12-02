@@ -1,0 +1,33 @@
+id: ramsey-6-6
+version: '1'
+title: Ramsey number R(6, 6)
+domain: Mathematics
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- Ramsey theory
+- extremal graphs
+summary: Find a graph on at least 102 vertices with no 6-clique and no independent
+  set of size 6.
+freeze_date: '2026-12-02'
+verify:
+  checker: ramsey_lower
+  metric: reciprocal_vertex_count
+  direction: minimize
+  parameters:
+    clique: 6
+    independent: 6
+    maximum: 164
+solved_when:
+  at_most: 0.00980392156862745
+submission_format:
+  vertices: 102
+  edges: List of pairs [u, v] with 0 <= u < v < vertices
+credits:
+  reference: Stanisław Radziszowski
+references:
+- https://www.cs.rit.edu/~spr/ElJC/sur.pdf#page=6
+baselines:
+- name: Published graph on 101 vertices
+  score: 0.009900990099009901

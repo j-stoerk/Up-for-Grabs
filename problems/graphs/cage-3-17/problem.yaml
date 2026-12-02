@@ -1,0 +1,34 @@
+id: cage-3-17
+version: '1'
+title: Cage graph with degree 3, girth 17
+domain: Mathematics
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- cage problem
+- extremal graphs
+summary: Construct a connected 3-regular graph of girth 17 on fewer than 2048 vertices.
+freeze_date: '2026-12-02'
+verify:
+  checker: cage
+  metric: vertex_count
+  direction: minimize
+  parameters:
+    degree: 3
+    girth: 17
+    upper: 2048
+solved_when:
+  at_most: 2047
+submission_format:
+  vertices: 2048
+  edges: List of pairs [u, v] with 0 <= u < v < vertices
+credits:
+  reference: House of Graphs maintainers
+references:
+- https://houseofgraphs.org/meta-directory/cages
+- https://arxiv.org/html/2511.07247v3#S4.T2
+- https://houseofgraphs.org/data/cages/k3_g17_n2048.g6
+baselines:
+- name: Published graph on 2048 vertices
+  score: 2048

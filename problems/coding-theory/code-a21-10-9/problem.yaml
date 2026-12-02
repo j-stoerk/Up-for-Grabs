@@ -1,0 +1,35 @@
+id: code-a21-10-9
+version: '1'
+title: Constant-weight code A(21, 10, 9)
+domain: Computing
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- coding theory
+- constant-weight code
+- Hamming distance
+summary: Pack more than 27 binary words of length 21, weight 9, and distance at least
+  10.
+freeze_date: '2026-12-02'
+verify:
+  checker: constant_weight
+  metric: reciprocal_word_count
+  direction: minimize
+  parameters:
+    length: 21
+    distance: 10
+    weight: 9
+    upper: 35
+solved_when:
+  at_most: 0.03571428571428571
+submission_format:
+  words: An array of binary strings
+credits:
+  reference: Andries E. Brouwer
+references:
+- https://aeb.win.tue.nl/codes/Andw.html
+- https://aeb.win.tue.nl/codes/cwc/d10/a21.10.9.27
+baselines:
+- name: Published code with 27 words
+  score: 0.037037037037037035

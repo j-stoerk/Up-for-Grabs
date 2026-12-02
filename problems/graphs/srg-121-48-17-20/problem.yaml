@@ -1,0 +1,30 @@
+id: srg-121-48-17-20
+version: '1'
+title: SRG(121, 48, 17, 20)
+domain: Mathematics
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- strongly regular graph
+- graph design
+summary: Find a strongly regular graph with parameters SRG(121, 48, 17, 20).
+freeze_date: '2026-12-02'
+verify:
+  checker: strongly_regular
+  metric: existence_certificate
+  direction: minimize
+  parameters:
+    vertices: 121
+    degree: 48
+    adjacent: 17
+    nonadjacent: 20
+solved_when:
+  at_most: 0
+submission_format:
+  vertices: 121
+  edges: List of pairs [u, v] with 0 <= u < v < vertices
+credits:
+  reference: Andries E. Brouwer
+references:
+- https://aeb.win.tue.nl/graphs/srg/srgtab101-150.html

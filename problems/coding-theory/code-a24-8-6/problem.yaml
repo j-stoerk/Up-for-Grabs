@@ -1,0 +1,35 @@
+id: code-a24-8-6
+version: '1'
+title: Constant-weight code A(24, 8, 6)
+domain: Computing
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- coding theory
+- constant-weight code
+- Hamming distance
+summary: Pack more than 78 binary words of length 24, weight 6, and distance at least
+  8.
+freeze_date: '2026-12-02'
+verify:
+  checker: constant_weight
+  metric: reciprocal_word_count
+  direction: minimize
+  parameters:
+    length: 24
+    distance: 8
+    weight: 6
+    upper: 92
+solved_when:
+  at_most: 0.012658227848101266
+submission_format:
+  words: An array of binary strings
+credits:
+  reference: Andries E. Brouwer
+references:
+- https://aeb.win.tue.nl/codes/Andw.html
+- https://aeb.win.tue.nl/codes/cwc/d8/a24.8.6.78
+baselines:
+- name: Published code with 78 words
+  score: 0.01282051282051282

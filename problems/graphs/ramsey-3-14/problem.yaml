@@ -1,0 +1,33 @@
+id: ramsey-3-14
+version: '1'
+title: Ramsey number R(3, 14)
+domain: Mathematics
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- Ramsey theory
+- extremal graphs
+summary: Find a graph on at least 67 vertices with no 3-clique and no independent
+  set of size 14.
+freeze_date: '2026-12-02'
+verify:
+  checker: ramsey_lower
+  metric: reciprocal_vertex_count
+  direction: minimize
+  parameters:
+    clique: 3
+    independent: 14
+    maximum: 76
+solved_when:
+  at_most: 0.014925373134328358
+submission_format:
+  vertices: 67
+  edges: List of pairs [u, v] with 0 <= u < v < vertices
+credits:
+  reference: Stanisław Radziszowski
+references:
+- https://www.cs.rit.edu/~spr/ElJC/sur.pdf#page=6
+baselines:
+- name: Published graph on 66 vertices
+  score: 0.015151515151515152

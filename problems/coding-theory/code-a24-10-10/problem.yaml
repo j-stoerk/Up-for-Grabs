@@ -1,0 +1,35 @@
+id: code-a24-10-10
+version: '1'
+title: Constant-weight code A(24, 10, 10)
+domain: Computing
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- coding theory
+- constant-weight code
+- Hamming distance
+summary: Pack more than 76 binary words of length 24, weight 10, and distance at least
+  10.
+freeze_date: '2026-12-02'
+verify:
+  checker: constant_weight
+  metric: reciprocal_word_count
+  direction: minimize
+  parameters:
+    length: 24
+    distance: 10
+    weight: 10
+    upper: 170
+solved_when:
+  at_most: 0.012987012987012988
+submission_format:
+  words: An array of binary strings
+credits:
+  reference: Andries E. Brouwer
+references:
+- https://aeb.win.tue.nl/codes/Andw.html
+- https://aeb.win.tue.nl/codes/cwc/d10/a24.10.10.76H
+baselines:
+- name: Published code with 76 words
+  score: 0.013157894736842105

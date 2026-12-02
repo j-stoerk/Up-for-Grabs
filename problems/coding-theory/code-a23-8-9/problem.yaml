@@ -1,0 +1,35 @@
+id: code-a23-8-9
+version: '1'
+title: Constant-weight code A(23, 8, 9)
+domain: Computing
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- coding theory
+- constant-weight code
+- Hamming distance
+summary: Pack more than 412 binary words of length 23, weight 9, and distance at least
+  8.
+freeze_date: '2026-12-02'
+verify:
+  checker: constant_weight
+  metric: reciprocal_word_count
+  direction: minimize
+  parameters:
+    length: 23
+    distance: 8
+    weight: 9
+    upper: 662
+solved_when:
+  at_most: 0.002421307506053269
+submission_format:
+  words: An array of binary strings
+credits:
+  reference: Andries E. Brouwer
+references:
+- https://aeb.win.tue.nl/codes/Andw.html
+- https://aeb.win.tue.nl/codes/cwc/d8/a23.8.9.412
+baselines:
+- name: Published code with 412 words
+  score: 0.0024271844660194173

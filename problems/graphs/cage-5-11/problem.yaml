@@ -1,0 +1,34 @@
+id: cage-5-11
+version: '1'
+title: Cage graph with degree 5, girth 11
+domain: Mathematics
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- cage problem
+- extremal graphs
+summary: Construct a connected 5-regular graph of girth 11 on fewer than 2656 vertices.
+freeze_date: '2026-12-02'
+verify:
+  checker: cage
+  metric: vertex_count
+  direction: minimize
+  parameters:
+    degree: 5
+    girth: 11
+    upper: 2656
+solved_when:
+  at_most: 2655
+submission_format:
+  vertices: 2656
+  edges: List of pairs [u, v] with 0 <= u < v < vertices
+credits:
+  reference: House of Graphs maintainers
+references:
+- https://houseofgraphs.org/meta-directory/cages
+- https://arxiv.org/html/2511.07247v3#S4.T2
+- https://houseofgraphs.org/data/cages/k5_g11_n2656.g6
+baselines:
+- name: Published graph on 2656 vertices
+  score: 2656

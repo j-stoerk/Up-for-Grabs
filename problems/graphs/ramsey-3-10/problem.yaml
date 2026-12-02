@@ -1,0 +1,33 @@
+id: ramsey-3-10
+version: '1'
+title: Ramsey number R(3, 10)
+domain: Mathematics
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- Ramsey theory
+- extremal graphs
+summary: Find a graph on at least 40 vertices with no 3-clique and no independent
+  set of size 10.
+freeze_date: '2026-12-02'
+verify:
+  checker: ramsey_lower
+  metric: reciprocal_vertex_count
+  direction: minimize
+  parameters:
+    clique: 3
+    independent: 10
+    maximum: 40
+solved_when:
+  at_most: 0.025
+submission_format:
+  vertices: 40
+  edges: List of pairs [u, v] with 0 <= u < v < vertices
+credits:
+  reference: Stanisław Radziszowski
+references:
+- https://www.cs.rit.edu/~spr/ElJC/sur.pdf#page=6
+baselines:
+- name: Published graph on 39 vertices
+  score: 0.02564102564102564

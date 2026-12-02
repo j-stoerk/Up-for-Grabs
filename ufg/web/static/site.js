@@ -220,7 +220,7 @@
       for (const t of tiles) t.hidden = !g.shown.includes(t);
       pager.hidden = !g.paged;
       if (g.paged) {
-        const rest = chosen.length - (pageIndex * g.shown.length + g.shown.length);
+        const rest = pageIndex === g.pages - 1 ? 0 : chosen.length - (pageIndex + 1) * g.shown.length;
         pager.querySelector("[data-pager-more]").textContent = rest > 0 ? `${rest} more` : "Back to the start";
         pagerLabel.textContent = `Page ${pageIndex + 1} of ${g.pages}`;
       }

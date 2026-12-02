@@ -1,0 +1,33 @@
+id: ramsey-6-8
+version: '1'
+title: Ramsey number R(6, 8)
+domain: Mathematics
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- Ramsey theory
+- extremal graphs
+summary: Find a graph on at least 134 vertices with no 6-clique and no independent
+  set of size 8.
+freeze_date: '2026-12-02'
+verify:
+  checker: ramsey_lower
+  metric: reciprocal_vertex_count
+  direction: minimize
+  parameters:
+    clique: 6
+    independent: 8
+    maximum: 200
+solved_when:
+  at_most: 0.007462686567164179
+submission_format:
+  vertices: 134
+  edges: List of pairs [u, v] with 0 <= u < v < vertices
+credits:
+  reference: Stanisław Radziszowski
+references:
+- https://www.cs.rit.edu/~spr/ElJC/sur.pdf#page=6
+baselines:
+- name: Published graph on 133 vertices
+  score: 0.007518796992481203

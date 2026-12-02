@@ -1,0 +1,35 @@
+id: code-a27-14-12
+version: '1'
+title: Constant-weight code A(27, 14, 12)
+domain: Computing
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- coding theory
+- constant-weight code
+- Hamming distance
+summary: Pack more than 19 binary words of length 27, weight 12, and distance at least
+  14.
+freeze_date: '2026-12-02'
+verify:
+  checker: constant_weight
+  metric: reciprocal_word_count
+  direction: minimize
+  parameters:
+    length: 27
+    distance: 14
+    weight: 12
+    upper: 20
+solved_when:
+  at_most: 0.05
+submission_format:
+  words: An array of binary strings
+credits:
+  reference: Andries E. Brouwer
+references:
+- https://aeb.win.tue.nl/codes/Andw.html
+- https://aeb.win.tue.nl/codes/cwc/d14/i27.12
+baselines:
+- name: Published code with 19 words
+  score: 0.05263157894736842

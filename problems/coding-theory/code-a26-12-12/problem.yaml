@@ -1,0 +1,35 @@
+id: code-a26-12-12
+version: '1'
+title: Constant-weight code A(26, 12, 12)
+domain: Computing
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- coding theory
+- constant-weight code
+- Hamming distance
+summary: Pack more than 54 binary words of length 26, weight 12, and distance at least
+  12.
+freeze_date: '2026-12-02'
+verify:
+  checker: constant_weight
+  metric: reciprocal_word_count
+  direction: minimize
+  parameters:
+    length: 26
+    distance: 12
+    weight: 12
+    upper: 83
+solved_when:
+  at_most: 0.01818181818181818
+submission_format:
+  words: An array of binary strings
+credits:
+  reference: Andries E. Brouwer
+references:
+- https://aeb.win.tue.nl/codes/Andw.html
+- https://aeb.win.tue.nl/codes/cwc/d12/i26.12
+baselines:
+- name: Published code with 54 words
+  score: 0.018518518518518517

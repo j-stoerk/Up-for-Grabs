@@ -1,0 +1,33 @@
+id: ramsey-5-6
+version: '1'
+title: Ramsey number R(5, 6)
+domain: Mathematics
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- Ramsey theory
+- extremal graphs
+summary: Find a graph on at least 59 vertices with no 5-clique and no independent
+  set of size 6.
+freeze_date: '2026-12-02'
+verify:
+  checker: ramsey_lower
+  metric: reciprocal_vertex_count
+  direction: minimize
+  parameters:
+    clique: 5
+    independent: 6
+    maximum: 86
+solved_when:
+  at_most: 0.01694915254237288
+submission_format:
+  vertices: 59
+  edges: List of pairs [u, v] with 0 <= u < v < vertices
+credits:
+  reference: Stanisław Radziszowski
+references:
+- https://www.cs.rit.edu/~spr/ElJC/sur.pdf#page=6
+baselines:
+- name: Published graph on 58 vertices
+  score: 0.017241379310344827

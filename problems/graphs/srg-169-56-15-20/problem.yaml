@@ -1,0 +1,30 @@
+id: srg-169-56-15-20
+version: '1'
+title: SRG(169, 56, 15, 20)
+domain: Mathematics
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- strongly regular graph
+- graph design
+summary: Find a strongly regular graph with parameters SRG(169, 56, 15, 20).
+freeze_date: '2026-12-02'
+verify:
+  checker: strongly_regular
+  metric: existence_certificate
+  direction: minimize
+  parameters:
+    vertices: 169
+    degree: 56
+    adjacent: 15
+    nonadjacent: 20
+solved_when:
+  at_most: 0
+submission_format:
+  vertices: 169
+  edges: List of pairs [u, v] with 0 <= u < v < vertices
+credits:
+  reference: Andries E. Brouwer
+references:
+- https://aeb.win.tue.nl/graphs/srg/srgtab151-200.html

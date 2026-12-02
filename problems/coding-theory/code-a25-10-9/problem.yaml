@@ -1,0 +1,35 @@
+id: code-a25-10-9
+version: '1'
+title: Constant-weight code A(25, 10, 9)
+domain: Computing
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- coding theory
+- constant-weight code
+- Hamming distance
+summary: Pack more than 75 binary words of length 25, weight 9, and distance at least
+  10.
+freeze_date: '2026-12-02'
+verify:
+  checker: constant_weight
+  metric: reciprocal_word_count
+  direction: minimize
+  parameters:
+    length: 25
+    distance: 10
+    weight: 9
+    upper: 157
+solved_when:
+  at_most: 0.013157894736842105
+submission_format:
+  words: An array of binary strings
+credits:
+  reference: Andries E. Brouwer
+references:
+- https://aeb.win.tue.nl/codes/Andw.html
+- https://aeb.win.tue.nl/codes/cwc/d10/a25.10.9.75
+baselines:
+- name: Published code with 75 words
+  score: 0.013333333333333334

@@ -1,0 +1,30 @@
+id: srg-136-30-8-6
+version: '1'
+title: SRG(136, 30, 8, 6)
+domain: Mathematics
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- strongly regular graph
+- graph design
+summary: Find a strongly regular graph with parameters SRG(136, 30, 8, 6).
+freeze_date: '2026-12-02'
+verify:
+  checker: strongly_regular
+  metric: existence_certificate
+  direction: minimize
+  parameters:
+    vertices: 136
+    degree: 30
+    adjacent: 8
+    nonadjacent: 6
+solved_when:
+  at_most: 0
+submission_format:
+  vertices: 136
+  edges: List of pairs [u, v] with 0 <= u < v < vertices
+credits:
+  reference: Andries E. Brouwer
+references:
+- https://aeb.win.tue.nl/graphs/srg/srgtab101-150.html

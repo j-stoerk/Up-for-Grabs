@@ -16,6 +16,7 @@ from .data.recipes import csv_resource, materialize, split_key
 from .verify.construct import hadamard, kissing, majority_circuit, ramsey, sorting_network, tensor_rank
 from .verify.law import parse_formula, score_metric
 from .verify.predict import prediction_scores
+from .verify.research import RESEARCH_CHECKERS
 
 
 _NAME = re.compile(r"[a-z0-9][a-z0-9_-]*")
@@ -306,7 +307,12 @@ class Catalog:
         kind = spec["answer"]
         settings = spec["verify"]
         if kind == "construct":
-            if settings["checker"] == "hadamard":
+            checker = settings["checker"]
+            checks = CHECKS.get(checker)
+            if checker in RESEARCH_CHECKERS:
+                verify, checks = RESEARCH_CHECKERS[checker]
+                score = verify(answer, **settings["parameters"])
+            elif checker == "hadamard":
                 score = hadamard(answer, settings["order"])
             elif settings["checker"] == "tensor_rank":
                 score = tensor_rank(answer, settings["dimension"])
@@ -323,7 +329,7 @@ class Catalog:
             passes = score <= spec["solved_when"]["at_most"]
             return {"score": score, "complexity": 0, "passed": True, "private_pass": passes,
                     "solved": passes and spec["status"] != "explained",
-                    "checks": CHECKS[settings["checker"]]}
+                    "checks": checks}
         if kind not in ("law", "predict"):
             raise ValueError("This answer type requires the isolated verifier.")
         data = self._round(slug)

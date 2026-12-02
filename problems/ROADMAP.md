@@ -1,6 +1,8 @@
 # Catalog status
 
-The catalog contains 44 playable rounds in fourteen categories. Chemistry, physics and medicine have at least three problems each, and three battery problems sit in electrochemistry. The published statements specify dataset provenance, verification, and score direction. The status below tracks additional work in section 8 of `PLAN.md`.
+The catalog contains 144 playable rounds. The published statements specify provenance, verification, and score direction.
+
+On 2 December 2026, 100 open certificate rounds were added. They include 30 constant-weight code bounds, 25 Ramsey lower bounds, 17 cage upper bounds, and 28 strongly regular graph existence questions. The source values are pinned in `research_bounds.json`. Run `python problems/prepare_research_bounds.py --check` to verify that the generated entries match the snapshot. The checker scores constructions against the pinned target. The status below tracks additional work in section 8 of `PLAN.md`.
 
 | Planned problem | Current state |
 |---|---|

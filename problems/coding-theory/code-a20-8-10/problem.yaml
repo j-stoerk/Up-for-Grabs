@@ -1,0 +1,35 @@
+id: code-a20-8-10
+version: '1'
+title: Constant-weight code A(20, 8, 10)
+domain: Computing
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- coding theory
+- constant-weight code
+- Hamming distance
+summary: Pack more than 176 binary words of length 20, weight 10, and distance at
+  least 8.
+freeze_date: '2026-12-02'
+verify:
+  checker: constant_weight
+  metric: reciprocal_word_count
+  direction: minimize
+  parameters:
+    length: 20
+    distance: 8
+    weight: 10
+    upper: 206
+solved_when:
+  at_most: 0.005649717514124294
+submission_format:
+  words: An array of binary strings
+credits:
+  reference: Andries E. Brouwer
+references:
+- https://aeb.win.tue.nl/codes/Andw.html
+- https://aeb.win.tue.nl/codes/cwc/d8/i20.10
+baselines:
+- name: Published code with 176 words
+  score: 0.005681818181818182

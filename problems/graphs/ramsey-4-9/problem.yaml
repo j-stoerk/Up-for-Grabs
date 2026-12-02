@@ -1,0 +1,33 @@
+id: ramsey-4-9
+version: '1'
+title: Ramsey number R(4, 9)
+domain: Mathematics
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- Ramsey theory
+- extremal graphs
+summary: Find a graph on at least 73 vertices with no 4-clique and no independent
+  set of size 9.
+freeze_date: '2026-12-02'
+verify:
+  checker: ramsey_lower
+  metric: reciprocal_vertex_count
+  direction: minimize
+  parameters:
+    clique: 4
+    independent: 9
+    maximum: 114
+solved_when:
+  at_most: 0.0136986301369863
+submission_format:
+  vertices: 73
+  edges: List of pairs [u, v] with 0 <= u < v < vertices
+credits:
+  reference: Stanisław Radziszowski
+references:
+- https://www.cs.rit.edu/~spr/ElJC/sur.pdf#page=6
+baselines:
+- name: Published graph on 72 vertices
+  score: 0.013888888888888888

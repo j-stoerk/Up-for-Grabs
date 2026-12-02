@@ -1,0 +1,35 @@
+id: code-a18-6-5
+version: '1'
+title: Constant-weight code A(18, 6, 5)
+domain: Computing
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- coding theory
+- constant-weight code
+- Hamming distance
+summary: Pack more than 69 binary words of length 18, weight 5, and distance at least
+  6.
+freeze_date: '2026-12-02'
+verify:
+  checker: constant_weight
+  metric: reciprocal_word_count
+  direction: minimize
+  parameters:
+    length: 18
+    distance: 6
+    weight: 5
+    upper: 72
+solved_when:
+  at_most: 0.014285714285714285
+submission_format:
+  words: An array of binary strings
+credits:
+  reference: Andries E. Brouwer
+references:
+- https://aeb.win.tue.nl/codes/Andw.html
+- https://aeb.win.tue.nl/codes/cwc/d6/a18.6.5.69
+baselines:
+- name: Published code with 69 words
+  score: 0.014492753623188406

@@ -1,0 +1,30 @@
+id: srg-133-44-15-14
+version: '1'
+title: SRG(133, 44, 15, 14)
+domain: Mathematics
+answer: construct
+status: open
+leak_tier: N/A
+tags:
+- strongly regular graph
+- graph design
+summary: Find a strongly regular graph with parameters SRG(133, 44, 15, 14).
+freeze_date: '2026-12-02'
+verify:
+  checker: strongly_regular
+  metric: existence_certificate
+  direction: minimize
+  parameters:
+    vertices: 133
+    degree: 44
+    adjacent: 15
+    nonadjacent: 14
+solved_when:
+  at_most: 0
+submission_format:
+  vertices: 133
+  edges: List of pairs [u, v] with 0 <= u < v < vertices
+credits:
+  reference: Andries E. Brouwer
+references:
+- https://aeb.win.tue.nl/graphs/srg/srgtab101-150.html

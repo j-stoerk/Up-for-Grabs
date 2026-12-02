@@ -37,6 +37,17 @@ with sync_playwright() as pw:
     every = page.locator(".problem-tile").count()
     shown = page.locator(".problem-tile:visible").count()
     assert 0 < shown <= every and (shown == every or page.locator("[data-pager]").is_visible())
+    page.locator(".cat[data-category=Mathematics]").click()
+    pager = page.locator("[data-pager]")
+    if pager.is_visible():
+        visited = set()
+        for _ in range(every):
+            visited.update(page.locator(".problem-tile:visible").evaluate_all("tiles => tiles.map(tile => tile.href)"))
+            if "Back to the start" in pager.inner_text():
+                break
+            pager.click()
+        assert "Back to the start" in pager.inner_text()
+        assert len(visited) == page.locator('.problem-tile[data-category="Mathematics"]').count()
     page.locator(".cat[data-category=Chemistry]").click()
     page.wait_for_url("**/?category=Chemistry")
     tiles = page.locator(".problem-tile:visible")
