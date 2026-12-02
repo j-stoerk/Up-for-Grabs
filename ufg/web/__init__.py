@@ -101,7 +101,7 @@ def web_routes(core):
     hashes = {k: hashlib.sha256(f.read_bytes()).hexdigest()[:14] for k, f in paths.items()}
     def asset(name):
         return f"/static/{hashes[name]}/{name}"
-    env.globals.update(asset=asset, tabs=TABS, board_size=BOARD_SIZE, providers=PROVIDERS, enabled=enabled,
+    env.globals.update(asset=asset, tabs=TABS, board_size=BOARD_SIZE, category_names=list(CATEGORIES), providers=PROVIDERS, enabled=enabled,
                        base_url=core.base_url.rstrip("/"),
                        connector_enabled=bool(os.getenv("UFG_MCP_PROVIDER")))
 
@@ -280,8 +280,12 @@ def web_routes(core):
         title, source = fields.get("title", "").strip(), fields.get("source_url", "").strip()
         if not title or len(title) > 500 or urlsplit(source).scheme not in {"https", "http"} or not urlsplit(source).hostname:
             raise HTTPException(400, "Provide one open question and a public paper or dataset URL.")
-        proposal = await run_in_threadpool(core.propose, actor(request), "problem",
-                                           {"title": title, "source_url": source})
+        payload = {"title": title, "source_url": source}
+        # Optional details that help curators turn the question into a scored problem.
+        for key, limit in (("category", 60), ("answer", 20), ("verification", 2000), ("best_known", 300), ("license", 200)):
+            if value := fields.get(key, "").strip():
+                payload[key] = value[:limit]
+        proposal = await run_in_threadpool(core.propose, actor(request), "problem", payload)
         return page(request, "contribute.html", title="Contribute", nav="contribute",
                     private=True, signed=True, proposal=proposal)
 

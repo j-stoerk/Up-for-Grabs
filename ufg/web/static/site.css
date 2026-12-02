@@ -179,3 +179,11 @@ main.wrap .reading>section>h2:first-child,main.wrap aside>section>h3:first-child
 @keyframes vt-fade-out{to{opacity:0}}@keyframes vt-fade-in{from{opacity:0}}
 /* Proposing a problem is the one call to action that stands out: solid red. */
 .tile.nav.t-propose{background:var(--red);border-color:var(--red);color:#fff}.tile.nav.t-propose:hover{background:color-mix(in srgb,var(--red) 86%,#000);border-color:color-mix(in srgb,var(--red) 86%,#000)}.tile.nav.t-propose b{color:#fff;opacity:.85}
+/* Give the action its own row and keep paired fields within the form. */
+.proposal-form{display:grid;gap:1rem}
+.proposal-form label{margin:0 0 .35rem}
+.proposal-form label small{font-weight:400;color:var(--soft);margin-left:.3rem}
+.proposal-form input:not([type=hidden]),.proposal-form select,.proposal-form textarea{display:block;min-width:0;min-height:40px}
+.proposal-form>.button{justify-self:start;margin-top:.25rem}
+.proposal-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+@media(max-width:760px){.contribute-columns,.proposal-pair{grid-template-columns:minmax(0,1fr)}}

@@ -662,7 +662,8 @@ class Core:
             raise CoreError("Unknown proposal.", 404)
         payload = json.loads(row["payload"])
         public = {key: payload[key] for key in ("title", "source_url", "summary", "problem_id", "embargo",
-                  "statement", "spec", "recipe", "license", "credits", "references") if key in payload}
+                  "statement", "spec", "recipe", "license", "credits", "references",
+                  "category", "answer", "verification", "best_known") if key in payload}
         public.update(id=pid, kind=row["kind"], status=row["status"], author=row["author_handle"],
                       reviews=self._reviews(con, pid), created_at=_date(row["created_at"]))
         return public

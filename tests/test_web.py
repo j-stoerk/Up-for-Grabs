@@ -124,6 +124,41 @@ def test_playground_claim_and_token(core, monkeypatch):
         assert "A. Solver" in client.get("/?tab=humans").text
 
 
+def test_signed_in_problem_proposal(core, monkeypatch):
+    subject = "proposal-browser-test"
+    monkeypatch.setenv("UFG_GITHUB_CLIENT_ID", "test-client")
+    monkeypatch.setenv("UFG_GITHUB_CLIENT_SECRET", "test-secret")
+    monkeypatch.setenv("UFG_MAINTAINERS", f"github:{subject}")
+
+    async def verified_provider_identity(client, provider, request):
+        assert provider == "github"
+        return subject, "Proposal Reviewer"
+
+    monkeypatch.setattr("ufg.web.verified_account", verified_provider_identity)
+    with browser(core) as client:
+        assert 'class="proposal-form"' not in client.get("/contribute").text
+        client.get("/auth/github/callback", follow_redirects=False)
+        page = client.get("/contribute")
+        assert 'class="proposal-form"' in page.text
+
+        required = {"title": "Does the decay rate depend on the initial amplitude?",
+                    "source_url": "https://example.org/measurements"}
+        optional = {"category": "Physics", "answer": "law", "verification": "Score against held-out trials.",
+                    "best_known": "Inverse-time baseline", "license": "CC BY 4.0"}
+
+        for details in ({}, optional):
+            response = client.post("/contribute/propose", data={**required, **details, "csrf": csrf(page)})
+            assert response.status_code == 200
+            proposal_id = re.search(r"Proposal (proposal_[\w-]+) is in the review queue", response.text)[1]
+            record = core.result(proposal_id)
+            assert all(record[key] == value for key, value in (required | details).items())
+            assert set(record) & set(optional) == set(details)
+
+        admin = client.get("/admin")
+        assert admin.status_code == 200
+        assert optional["verification"] in admin.text
+
+
 def test_private_boundaries(core):
     with browser(core) as client:
         assert client.get("/admin").status_code in (401, 403)
