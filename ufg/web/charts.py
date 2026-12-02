@@ -30,7 +30,7 @@ def scale(values, start, end):
     lo, hi = min(values), max(values)
     if hi == lo:
         return [(start + end) / 2] * len(values)
-    return [round(start + (v - lo) / (hi - lo) * (end - start), 2) for v in values]
+    return [round(start + (v - lo) / (hi - lo) * (end - start), 1) for v in values]
 
 
 def preview_chart(preview, log_axes=False, dots=False):
@@ -81,7 +81,7 @@ def story_chart(preview, log_axes=False, dots=False):
     ys = [v for row in series for v in row[1:] if v is not None]
     ymin, ymax = min(ys), max(ys)
     def coord(value, lo, hi, start, end):
-        return round((start + end)/2 if hi == lo else start + (value-lo)*(end-start)/(hi-lo), 2)
+        return round((start + end)/2 if hi == lo else start + (value-lo)*(end-start)/(hi-lo), 1)
     xs = [coord(r[0], xmin, xmax, 37, 488) for r in series]
     def curve(index):
         return [(x, coord(row[index], ymin, ymax, 165, 12)) for x,row in zip(xs,series) if row[index] is not None]

@@ -1,6 +1,7 @@
 """Server-rendered HTTP routes for the shared FastMCP application."""
 
 import asyncio
+import base64
 from collections import Counter
 import hashlib
 import inspect
@@ -62,10 +63,32 @@ async def form_fields(request, check=True):
         raise HTTPException(400, "Invalid form.") from None
     expected = request.session.get("csrf")
     if check and (not expected or not secrets.compare_digest(
-        fields.pop("csrf", "").encode(), expected.encode()
+        unmask_csrf(fields.pop("csrf", "")).encode(), expected.encode()
     )):
         raise HTTPException(403, "Refresh the page and submit the form again.")
     return fields
+
+
+# BREACH defence: each response carries the session's CSRF secret XORed with a fresh random pad,
+# so compressed pages never repeat the secret's bytes and can safely be gzipped.
+def mask_csrf(secret):
+    raw = secret.encode()
+    pad = secrets.token_bytes(len(raw))
+    return base64.urlsafe_b64encode(pad + bytes(a ^ b for a, b in zip(raw, pad))).decode()
+
+
+def unmask_csrf(token):
+    try:
+        data = base64.urlsafe_b64decode(token.encode())
+    except (ValueError, TypeError):
+        return token
+    if not data or len(data) % 2:
+        return token
+    half = len(data) // 2
+    try:
+        return bytes(a ^ b for a, b in zip(data[half:], data[:half])).decode()
+    except UnicodeDecodeError:
+        return token
 
 
 def web_routes(core):
@@ -84,7 +107,7 @@ def web_routes(core):
 
     def page(request, template, *, private=False, status=200, **values):
         private = private or bool(request.session)
-        csrf = request.session.setdefault("csrf", secrets.token_urlsafe(24)) if private else ""
+        csrf = mask_csrf(request.session.setdefault("csrf", secrets.token_urlsafe(24))) if private else ""
         content = env.get_template(template).render(request=request, csrf=csrf, **values)
         return HTMLResponse(content, status_code=status, headers={
             "Cache-Control": "private, no-store" if private else "public, s-maxage=10, stale-while-revalidate=60",

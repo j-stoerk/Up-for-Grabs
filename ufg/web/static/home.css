@@ -1,0 +1,62 @@
+/* Homepage mosaic only; inner pages never load it. */
+/* Category hues: one quiet colour per field, used only as a small marker. */
+.hue{display:inline-block;width:8px;height:8px;border-radius:2px;flex:none;background:var(--soft)}
+/* Muted: low chroma, so the hues read as quiet labels rather than colour. */
+.hue[data-hue="Physics"]{background:oklch(.66 .05 255)}.hue[data-hue="Chemistry"]{background:oklch(.66 .05 165)}.hue[data-hue="Medicine"]{background:oklch(.66 .05 22)}.hue[data-hue="Life sciences"]{background:oklch(.66 .05 125)}.hue[data-hue="Earth & space"]{background:oklch(.66 .05 290)}.hue[data-hue="Society"]{background:oklch(.66 .05 60)}.hue[data-hue="Mathematics"]{background:oklch(.66 .05 340)}.hue[data-hue="Computing"]{background:oklch(.66 .05 210)}.hue[data-hue="Engineering"]{background:oklch(.66 .05 95)}.hue[data-hue="Economics"]{background:oklch(.66 .05 140)}.hue[data-hue="Sports"]{background:oklch(.66 .05 0)}.hue[data-hue="Ecology"]{background:oklch(.66 .05 150)}.hue[data-hue="Humanities"]{background:oklch(.66 .05 40)}.hue[data-hue="Transportation"]{background:oklch(.66 .05 230)}
+.bento-main{display:block}
+.mosaic{--gap:10px;padding:12px;display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:minmax(112px,auto);grid-auto-flow:row dense;min-height:100vh}
+.mosaic [data-span="2x2"]{grid-column:span 2;grid-row:span 2}.mosaic [data-span="2x1"]{grid-column:span 2}
+.js .mosaic[data-fit]{height:100vh;height:100dvh;min-height:0;overflow:hidden;grid-auto-flow:row}
+body.tiles.fit{overflow:hidden}
+.t-brand{display:grid;place-items:center;background:var(--ink);color:var(--paper);border-color:var(--ink);padding:0}
+.t-cats{display:flex;flex-wrap:wrap;align-content:safe center;gap:5px;padding:10px 12px}
+.cat{display:inline-flex;align-items:center;gap:.38rem;padding:.24rem .55rem;border:1px solid var(--line);border-radius:999px;font-size:.72rem;line-height:1.25;text-decoration:none;white-space:nowrap;transition:background .2s var(--ease),border-color .2s var(--ease)}
+.cat:hover{border-color:var(--ink);text-decoration:none}.cat b{font:500 .64rem var(--mono);color:var(--soft)}
+.cat[aria-current]{background:var(--ink);color:var(--paper);border-color:var(--ink)}.cat[aria-current] b{color:inherit;opacity:.7}
+.t-board{display:flex;flex-direction:column;gap:.35rem;container-type:inline-size}
+@container (max-width:330px){.t-board tr>:nth-child(4){display:none}}
+.t-board .tabs{display:flex;gap:.15rem;flex-wrap:wrap;margin:0;padding:0;border:0}
+.t-board .tabs a{font-size:.68rem;padding:.16rem .46rem;border-radius:999px;color:var(--soft);text-decoration:none;border:1px solid transparent}
+.t-board .tabs a[aria-current]{color:var(--ink);border-color:var(--line);background:var(--wash)}
+.t-board #board-rows{flex:1;min-height:0;overflow:hidden;position:relative}
+.t-board .table-wrap{overflow:hidden}.t-board .optional-col{display:none}
+.t-board td,.t-board th{padding:.28rem .3rem;font-size:.74rem}.t-board thead th{padding-block:.25rem;font-size:.58rem}
+.t-board .avatar{width:1.15rem;height:1.15rem;font-size:.58rem}
+.t-connect{display:flex;flex-direction:column;justify-content:space-between;gap:.35rem;padding:clamp(9px,calc(var(--cell-h,112px)*.1),14px) 14px}
+.t-connect .command{align-items:stretch}
+.t-connect .command code{padding:.4rem .55rem;font-size:clamp(.56rem,calc(var(--cell-h,112px)*.062),.68rem);line-height:1.4;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+.t-action{display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px}
+.t-action b{font:500 1.1rem var(--mono);opacity:.55}
+.t-action span{font-size:clamp(.82rem,calc(var(--cell-h,112px)*.12),1.15rem);font-weight:600;letter-spacing:-.015em;line-height:1.15}
+.problem-tile{display:flex;flex-direction:column;gap:clamp(.15rem,calc(var(--cell-h,112px)*.03),.35rem);padding:clamp(8px,calc(var(--cell-h,112px)*.1),13px) 13px}
+.problem-tile .meta{display:flex;align-items:center;gap:.4rem;font:.6rem var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.problem-tile strong{font-size:clamp(.74rem,calc(var(--cell-h,112px)*.118),1.4rem);font-weight:600;line-height:1.14;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.problem-tile[data-grown] strong{font-size:clamp(.82rem,calc(var(--cell-h,112px)*.15),1.7rem);-webkit-line-clamp:2}
+.problem-tile .foot{margin-top:auto;display:flex;align-items:center;gap:.4rem;font:.6rem var(--mono);color:var(--soft)}
+.pager{display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px}
+.pager strong{font-size:1rem;letter-spacing:-.01em}.pager small{font:.64rem var(--mono);opacity:.7}
+@media(max-width:520px){.mosaic{padding:8px;--gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.mosaic>.tile:not(.t-brand){animation:tile-in .46s var(--ease) backwards}.mosaic>.tile:nth-child(9n+1){animation-delay:0.025s}.mosaic>.tile:nth-child(9n+2){animation-delay:0.050s}.mosaic>.tile:nth-child(9n+3){animation-delay:0.075s}.mosaic>.tile:nth-child(9n+4){animation-delay:0.100s}.mosaic>.tile:nth-child(9n+5){animation-delay:0.125s}.mosaic>.tile:nth-child(9n+6){animation-delay:0.150s}.mosaic>.tile:nth-child(9n+7){animation-delay:0.175s}.mosaic>.tile:nth-child(9n+8){animation-delay:0.200s}.mosaic>.tile:nth-child(9n+9){animation-delay:0.225s}}
+@keyframes tile-in{from{opacity:0;transform:translateY(10px) scale(.98)}}
+/* Solved problems: the tile darkens, then a circle and a check draw themselves. JS staggers --d. */
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.is-solved{--d:.4s}
+.check{position:absolute;right:12px;bottom:11px;width:clamp(26px,calc(var(--cell-h,112px)*.3),46px);height:auto;overflow:visible}
+.check circle,.check path{fill:none;stroke:var(--green);stroke-linecap:round;stroke-linejoin:round}
+.check circle{stroke-width:2.6;stroke-dasharray:139;stroke-dashoffset:139;transform:rotate(-90deg);transform-origin:center}
+.check path{stroke-width:3.4;stroke-dasharray:34;stroke-dashoffset:34}
+@media(prefers-reduced-motion:no-preference){
+  .mosaic>.tile.is-solved{animation:tile-in .46s var(--ease) backwards,solve-dark .7s var(--ease) var(--d) both}
+  .is-solved .meta,.is-solved .foot{animation:solve-soft .7s var(--ease) var(--d) both}
+  .is-solved .check{animation:check-pop .5s cubic-bezier(.3,1.6,.5,1) calc(var(--d) + .25s) both}
+  .is-solved .check circle{animation:draw .55s cubic-bezier(.6,0,.3,1) calc(var(--d) + .3s) forwards}
+  .is-solved .check path{animation:draw .32s cubic-bezier(.5,0,.2,1) calc(var(--d) + .72s) forwards}
+}
+@media(prefers-reduced-motion:reduce){.is-solved{background:var(--solved-bg);color:var(--solved-fg);border-color:var(--solved-bg)}.is-solved .meta,.is-solved .foot{color:color-mix(in srgb,var(--solved-fg) 62%,transparent)}.check circle,.check path{stroke-dashoffset:0}}
+@keyframes solve-dark{to{background:var(--solved-bg);color:var(--solved-fg);border-color:var(--solved-bg)}}
+@keyframes solve-soft{to{color:color-mix(in srgb,var(--solved-fg) 62%,transparent)}}
+@keyframes check-pop{from{opacity:0;transform:scale(.4)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.t-board tr.slot th,.t-board tr.slot td{color:var(--soft);font-weight:400;opacity:.7}
+.t-board tr.slot th{font-style:italic}
+.mosaic [data-span="3x2"]{grid-column:span 3;grid-row:span 2}

@@ -15,7 +15,7 @@
   <link rel="icon" href="{{ asset('mark.svg') }}" type="image/svg+xml">
   <link rel="preload" href="{{ asset('geist.woff2') }}" as="font" type="font/woff2" crossorigin>
   <style>@font-face{font-family:Geist;src:url('{{ asset("geist.woff2") }}') format('woff2');font-weight:100 900;font-display:optional}@font-face{font-family:GeistMono;src:url('{{ asset("geist-mono.woff2") }}') format('woff2');font-weight:100 900;font-display:swap}</style>
-  <link rel="stylesheet" href="{{ asset('site.css') }}">
+  <link rel="stylesheet" href="{{ asset('site.css') }}">{% block head %}{% endblock %}
   <script defer src="{{ asset('site.js') }}" data-scene="{{ asset('scene.js') }}"></script>
 </head>
 <body{% if tiles %} class="tiles"{% endif %}>

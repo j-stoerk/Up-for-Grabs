@@ -52,6 +52,9 @@ class PublicCompression:
     async def __call__(self, scope, receive, send):
         path = scope.get("path", "")
         public = path in {"/", "/tour", "/feed", "/leaderboard/rows"} or path.startswith(("/p/", "/u/", "/s/", "/static/"))
+        # A Playground GET carries no secret but its CSRF token, which every response masks afresh.
+        # A POST can show a claim link, so it stays uncompressed.
+        public = public or (path == "/playground" and scope.get("method") == "GET")
         app = self.compressed if public and not path.endswith((".woff2", ".png")) else self.app
         await app(scope, receive, send)
 

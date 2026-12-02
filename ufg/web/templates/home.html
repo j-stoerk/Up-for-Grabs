@@ -16,6 +16,7 @@
 {% elif name == 'search' %}<button type="button" class="tile nav t-action js-only" data-palette><b aria-hidden="true">⌘K</b><span>Search</span></button>
 {% endif %}
 {% endmacro %}
+{% block head %}<link rel="stylesheet" href="{{ asset('home.css') }}">{% endblock %}
 {% block body %}
 <div class="mosaic" data-mosaic>
   <section class="tile t-brand" data-span="2x2" aria-label="Up for Grabs">
