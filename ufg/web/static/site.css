@@ -183,15 +183,14 @@ main.wrap .reading>section>h2:first-child,main.wrap aside>section>h3:first-child
    navigation tiles fly into the tile bar and the headline shrinks into the logo. Everything else
    recedes and the new page rises in. */
 @media(prefers-reduced-motion:no-preference){
-  ::view-transition-group(*){animation-duration:.62s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
-  ::view-transition-old(*),::view-transition-new(*){animation-duration:.34s;animation-timing-function:ease}
-  ::view-transition-old(root){animation:vt-recede .38s cubic-bezier(.4,0,1,1) both}
-  ::view-transition-new(root){animation:vt-rise .55s cubic-bezier(.22,1,.36,1) .12s both}
-  ::view-transition-old(*):only-child{animation:vt-fade-out .3s ease both}
-  ::view-transition-new(*):only-child{animation:vt-fade-in .4s ease .15s both}
-  ::view-transition-image-pair(*){isolation:auto}
-  ::view-transition-old(*),::view-transition-new(*){mix-blend-mode:normal;height:100%;width:100%;object-fit:cover;overflow:clip}
+  ::view-transition-group(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  ::view-transition-old(*),::view-transition-new(*){animation-duration:.24s;animation-timing-function:ease}
+  ::view-transition-old(root){animation:vt-recede .24s ease-in both}
+  ::view-transition-new(root){animation:vt-rise .34s cubic-bezier(.22,1,.36,1) .06s both}
+  ::view-transition-old(*):only-child{animation:vt-fade-out .2s ease both}
+  ::view-transition-new(*):only-child{animation:vt-fade-in .28s ease .08s both}
+  ::view-transition-old(*),::view-transition-new(*){height:100%;width:100%;object-fit:cover;overflow:clip}
 }
-@keyframes vt-recede{to{opacity:0;transform:scale(.965);filter:blur(3px)}}
-@keyframes vt-rise{from{opacity:0;transform:translateY(14px) scale(1.01)}}
+@keyframes vt-recede{to{opacity:0;transform:scale(.985)}}
+@keyframes vt-rise{from{opacity:0;transform:translateY(8px)}}
 @keyframes vt-fade-out{to{opacity:0}}@keyframes vt-fade-in{from{opacity:0}}

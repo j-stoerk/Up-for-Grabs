@@ -99,7 +99,7 @@ def matrix(spec, catalog):
         _text(290, 204, f"{n // 2} = {n // 2}", "sv-big"), _text(290, 220, "agreements = disagreements", "sv-label"),
         _text(290, 244, "✓ orthogonal", "sv-ok"),
     ]
-    return {"svg": _svg("500 266", f"A {n} by {n} Hadamard matrix; top-left {crop} by {crop} corner shown", body),
+    return {"svg": _svg("500 280", f"A {n} by {n} Hadamard matrix; top-left {crop} by {crop} corner shown", body),
             "data": {"file": f"/p/{spec['id']}/data/witness.txt", "n": n, "crop": crop, "x": x0, "y": y0,
                      "size": size, "pairs": pairs},
             "caption": f"The published {n} × {n} certificate: every pair of rows agrees in exactly half its places"}

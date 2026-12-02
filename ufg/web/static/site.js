@@ -61,7 +61,14 @@
     for (const svg of figures) seen.observe(svg);
   }
 
-  if (filmCandidate || (!limited && !matchMedia("(pointer: coarse)").matches && document.querySelector(".tour-step,#formula-form"))) {
+  // A problem page plays its figure's film straight away, once the page transition has settled;
+  // the film itself falls back to the static picture if frames run slow.
+  if (filmCandidate && document.querySelector("[data-problem]")) {
+    setTimeout(() => {
+      root.dataset.motion = "2";
+      import(sceneURL).then(m => m.start()).catch(() => { root.dataset.motion = "1"; });
+    }, 450);
+  } else if (filmCandidate || (!limited && !matchMedia("(pointer: coarse)").matches && document.querySelector(".tour-step,#formula-form"))) {
     const probe = () => {
       if (document.hidden) return;
       let first, previous, frames = 0, slow = 0;
@@ -135,6 +142,9 @@
       // Every large tile, the headline and the category filter included, takes a random free spot.
       for (const el of items.filter(el => spanOf(el)[0] * spanOf(el)[1] > 1).sort(() => Math.random() - .5)) {
         const [w, h] = spanOf(el), spots = [];
+        // On a re-plan (a new category), large tiles keep their cell when it is still free.
+        const kept = lastSpots.get(keyOf(el));
+        if (kept && fitsAt(kept[0], kept[1], w, h)) { placed.set(el, put(el, kept[0], kept[1], w, h)); continue; }
         for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (fitsAt(c, r, w, h)) spots.push([c, r]);
         if (!spots.length) return null;
         const [c, r] = pick(spots); placed.set(el, put(el, c, r, w, h));
@@ -167,6 +177,7 @@
     // The headline tile carries the category filter; it takes the smallest span in which both fit.
     const brandTile = mosaic.querySelector(".t-brand");
     const growing = [...mosaic.querySelectorAll("[data-spans]")];
+    const lastSpots = new Map();
     const keyOf = el => el.getAttribute("href") || (el.hasAttribute("data-palette") ? "search"
       : [...el.classList].find(c => c.startsWith("t-") || c === "pager"));
     // Coming back from a problem (or with the back button) restores the arrangement that was left.
@@ -259,6 +270,7 @@
         const options = tight.dataset.spans.split(" "), next = options[options.indexOf(tight.dataset.span) + 1];
         if (next) { spans[keyOf(tight)] = next; saved = {spans}; return layout(animate); }
       }
+      for (const [el, box] of placed) if (box[2] * box[3] > 1 && !el.classList.contains("problem-tile")) lastSpots.set(keyOf(el), box);
       try {
         sessionStorage.setItem("ufg:mosaic", JSON.stringify({signature, spans,
           cells: Object.fromEntries([...placed].map(([el, box]) => [keyOf(el), box]))}));
@@ -296,8 +308,8 @@
     // and all finish within about three seconds.
     const solved = [...mosaic.querySelectorAll(".is-solved:not([hidden])")].map(el => [el, el.getBoundingClientRect()])
       .sort((a, b) => a[1].top - b[1].top || a[1].left - b[1].left).map(([el]) => el);
-    const step = Math.min(1.05, 3.2 / Math.max(1, solved.length));
-    solved.forEach((el, i) => el.style.setProperty("--d", (.5 + i * step + Math.random() * step * .45).toFixed(2) + "s"));
+    const step = Math.min(2.1, 6.4 / Math.max(1, solved.length));
+    solved.forEach((el, i) => el.style.setProperty("--d", (.6 + i * step + Math.random() * step * .45).toFixed(2) + "s"));
     // Leaderboard views switch in place; the mosaic stays exactly as it is.
     const boardRows = document.getElementById("board-rows");
     for (const tab of document.querySelectorAll("[data-board-tabs] a")) tab.addEventListener("click", async event => {

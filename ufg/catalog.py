@@ -216,6 +216,18 @@ class Catalog:
         result["baselines"] = scores
         return result
 
+    def warm(self):
+        """Prepare everything a problem page needs: descriptions, frozen rounds and the fitted
+        black-box curve, so the first visit after a restart is as fast as any other."""
+        self.problems()
+        for slug, spec in self.specs.items():
+            try:
+                if spec["answer"] in ("law", "predict"):
+                    self._round(slug)
+                    self._boost(slug)
+            except Exception:  # a broken source must not stop the others from warming
+                continue
+
     def problems(self, query=None, domain=None, answer=None, status=None, category=None):
         result = []
         for slug, spec in self.specs.items():

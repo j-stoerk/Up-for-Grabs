@@ -21,9 +21,32 @@ def points(value):
     return "—"
 
 
-def tick(value):
-    """Axis labels: three significant digits and a true minus sign, so they fit the margin."""
-    return number(float(f"{value:.3g}")).replace("-", "−") if math.isfinite(value) else "—"
+def tick(value, low=None, high=None, log=False):
+    """A short axis label that fits the 30-unit margin. Values within a millionth of the axis
+    span count as zero; log axes show the real value rather than its logarithm."""
+    if not math.isfinite(value):
+        return "—"
+    if low is not None and high is not None and abs(value) < 1e-6 * max(abs(high - low), 1e-300):
+        value = 0.0
+    if log:
+        value = 10 ** value
+    magnitude = abs(value)
+    if magnitude == 0:
+        text = "0"
+    elif magnitude >= 1e9:
+        text = f"{value / 1e9:.3g}G"
+    elif magnitude >= 1e6:
+        text = f"{value / 1e6:.3g}M"
+    elif magnitude >= 1e4:
+        text = f"{value / 1e3:.3g}k"
+    elif magnitude >= 100:
+        text = f"{value:.0f}"
+    elif magnitude >= .01:
+        text = f"{value:.3g}" if magnitude >= 1 else f"{value:.2g}"
+    else:
+        mantissa, exponent = f"{value:.0e}".split("e")
+        text = f"{mantissa}e{int(exponent)}"
+    return text.replace("-", "−")
 
 
 def scale(values, start, end):
@@ -49,8 +72,8 @@ def preview_chart(preview, log_axes=False, dots=False):
         "points": list(zip(x, observed)), "dots": dots,
         "residuals": list(zip(x, observed, pred)),
         "curve": list(zip(x, pred)) if dots else " ".join(f"{a},{b}" for a, b in zip(x, pred)),
-        "xmin": tick(min(xs)), "xmax": tick(max(xs)),
-        "ymin": tick(min(ys + ps)), "ymax": tick(max(ys + ps)),
+        "xmin": tick(min(xs), min(xs), max(xs), log_axes), "xmax": tick(max(xs), min(xs), max(xs), log_axes),
+        "ymin": tick(min(ys + ps), min(ys + ps), max(ys + ps), log_axes), "ymax": tick(max(ys + ps), min(ys + ps), max(ys + ps), log_axes),
         "log_axes": log_axes,
     }
 
@@ -89,7 +112,8 @@ def story_chart(preview, log_axes=False, dots=False):
         return points if dots else " ".join(f"{x},{y}" for x,y in points)
     return {"points": curve(1), "curve": pairs(curve(2)), "model": pairs(curve(3)),
             "theory": pairs(curve(4)), "dots": dots, "band": " ".join(f"{x},{y}" for x, y in curve(6) + curve(5)[::-1]) if log_axes and not dots else "",
-            "xmin":tick(xmin), "xmax":tick(xmax), "ymin":tick(ymin), "ymax":tick(ymax),
+            "xmin":tick(xmin, xmin, xmax, log_axes), "xmax":tick(xmax, xmin, xmax, log_axes),
+            "ymin":tick(ymin, ymin, ymax, log_axes), "ymax":tick(ymax, ymin, ymax, log_axes),
             "log_axes":log_axes}
 
 

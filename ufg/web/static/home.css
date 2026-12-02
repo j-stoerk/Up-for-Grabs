@@ -44,34 +44,26 @@ body.tiles.fit{overflow:hidden}
 .mosaic [data-span="3x2"]{grid-column:span 3;grid-row:span 2}
 
 /* Headline tile: the logo frames the headline; the category filter is set as quiet text along its foot. */
-.t-brand{display:flex;flex-direction:column;justify-content:space-between;gap:10px;background:var(--ink);color:var(--paper);border-color:var(--ink);padding:clamp(14px,calc(var(--cell-h,112px)*.16),24px) clamp(14px,calc(var(--cell-w,160px)*.11),24px)}
+.t-brand{display:flex;flex-direction:column;justify-content:space-between;gap:10px;background:none;color:var(--ink);border-color:transparent;padding:clamp(14px,calc(var(--cell-h,112px)*.16),24px) clamp(14px,calc(var(--cell-w,160px)*.11),24px)}
 .t-brand .viewfinder{align-self:flex-start;font-size:clamp(1.6rem,min(calc(var(--tile-w,340px)*.105),calc(var(--tile-h,240px)*.2)),5rem)}
 .cats{display:flex;flex-wrap:wrap;gap:.25rem .9rem;align-items:baseline;font-size:.74rem;line-height:1.35}
-.cat{display:inline-flex;align-items:center;gap:.35rem;color:color-mix(in srgb,var(--paper) 58%,transparent);text-decoration:none;white-space:nowrap;
+.cat{display:inline-flex;align-items:center;gap:.35rem;color:var(--soft);text-decoration:none;white-space:nowrap;
   transition:color .25s var(--ease)}
 .cat sup{font:500 .56rem var(--mono);opacity:.6;margin-left:.15rem;top:-.4em}
 .cat .hue{width:6px;height:6px;border-radius:50%}
-.cat:hover{color:var(--paper);text-decoration:none}
-.cat[aria-current]{color:var(--paper);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.32em;text-decoration-color:var(--red)}
-/* Connect tile: a small terminal. */
-.t-connect{display:flex;flex-direction:column;gap:.45rem;padding:clamp(9px,calc(var(--cell-h,112px)*.1),14px);background:#101210;border-color:#101210;color:#e9ece6;
-  background-image:radial-gradient(120% 140% at 100% 0,rgb(250 204 21/.12),transparent 55%)}
-.term-head{display:flex;align-items:center;gap:.6rem}
-.term-head h2{font-size:.86rem;color:#f3f5f0}
-.term-dots{display:inline-flex;gap:5px}.term-dots i{width:8px;height:8px;border-radius:50%;background:#3a3f39}
-.term-dots i:first-child{background:#e5484d}.term-dots i:nth-child(2){background:#f5c518}.term-dots i:nth-child(3){background:#30a46c}
-.term-live{margin-left:auto;font:600 .58rem var(--mono);letter-spacing:.08em;color:#8fe3a8;display:inline-flex;align-items:center;gap:.35rem}
-.term-live:before{content:"";width:6px;height:6px;border-radius:50%;background:#30a46c;box-shadow:0 0 0 0 rgb(48 164 108/.6);animation:live 2.4s infinite}
-@keyframes live{70%{box-shadow:0 0 0 7px rgb(48 164 108/0)}100%{box-shadow:0 0 0 0 rgb(48 164 108/0)}}
-.command.term{flex:1;display:flex;align-items:flex-start;gap:.5rem;background:rgb(255 255 255/.04);border:1px solid rgb(255 255 255/.09);border-radius:10px;padding:.5rem .55rem .5rem .65rem;min-height:0}
-.command.term .prompt{font:600 .7rem/1.45 var(--mono);color:#f5c518}
-.command.term code{flex:1;padding:0;font-size:clamp(.58rem,calc(var(--cell-h,112px)*.064),.7rem);line-height:1.45;white-space:normal;overflow:visible;overflow-wrap:anywhere;color:#d6dad3;background:none}
-.command.term code:after{content:"";display:inline-block;width:.5em;height:1.05em;margin-left:.2em;vertical-align:-.18em;background:#f5c518;animation:blink 1.1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-.tk-cmd{color:#f5c518;font-weight:600}.tk-flag{color:#8a9188}.tk-name{color:#8fe3a8}.tk-url{color:#9cc4ff}
-.command.term .copy{flex:none;align-self:flex-start;border:1px solid rgb(255 255 255/.16);border-radius:7px;background:rgb(255 255 255/.06);color:#e9ece6;
-  font-family:inherit;font-size:.64rem;font-weight:600;line-height:1.2;padding:.3rem .6rem;min-width:0;cursor:pointer;transition:background .2s var(--ease)}
-.command.term .copy:hover{background:rgb(255 255 255/.14)}
+.cat:hover{color:var(--ink);text-decoration:none}
+.cat[aria-current]{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.32em;text-decoration-color:var(--red)}
+/* Connect tile: styled like the other navigation tiles, holding a plain terminal. */
+.t-connect{display:flex;flex-direction:column;gap:.5rem;padding:12px 14px}
+.t-connect .term-head{display:flex;align-items:center;gap:.55rem}
+.t-connect .term-head b{font:500 1.1rem var(--mono);opacity:.55}
+.t-connect .term-head h2{font-size:clamp(.82rem,calc(var(--cell-h,112px)*.12),1.15rem);font-weight:600;letter-spacing:-.015em}
+.command.term{flex:1;display:flex;align-items:center;gap:.6rem;background:#141614;border:0;border-radius:10px;padding:.55rem .6rem .55rem .75rem;min-height:0}
+.command.term .prompt{font:500 .8rem/1.4 var(--mono);color:#7d837b}
+.command.term code{flex:1;padding:0;font-size:clamp(.7rem,calc(var(--cell-h,112px)*.085),.9rem);line-height:1.4;white-space:normal;overflow:visible;overflow-wrap:anywhere;color:#e6e9e3;background:none}
+.command.term .copy{flex:none;border:1px solid rgb(255 255 255/.18);border-radius:7px;background:none;color:#e6e9e3;
+  font-family:inherit;font-size:.68rem;font-weight:600;line-height:1.2;padding:.32rem .6rem;min-width:0;cursor:pointer;transition:background .2s var(--ease)}
+.command.term .copy:hover{background:rgb(255 255 255/.1)}
 /* Solved problems: while a circle and a check draw themselves, the tile slowly turns black and its text greys. */
 :root{--solved-bg:#0a0b0a;--solved-fg:#9ea39b;--solved-soft:#6a6f68}
 @media(prefers-color-scheme:dark){:root{--solved-bg:#000;--solved-fg:#8f948d;--solved-soft:#5a5f58}}
@@ -82,12 +74,12 @@ body.tiles.fit{overflow:hidden}
 .check circle{stroke-width:2.4;stroke-dasharray:139;stroke-dashoffset:139;transform:rotate(-90deg);transform-origin:center}
 .check path{stroke-width:3.4;stroke-dasharray:34;stroke-dashoffset:34}
 @media(prefers-reduced-motion:no-preference){
-  .mosaic>.tile.is-solved{animation:tile-in .46s var(--ease) backwards,solve-dark 2s cubic-bezier(.45,0,.25,1) var(--d) both}
-  .is-solved strong{animation:solve-text 2s cubic-bezier(.45,0,.25,1) var(--d) both}
-  .is-solved .meta,.is-solved .foot{animation:solve-soft 2s cubic-bezier(.45,0,.25,1) var(--d) both}
-  .is-solved .check{animation:check-pop .9s cubic-bezier(.3,1.5,.5,1) calc(var(--d) + .1s) both}
-  .is-solved .check circle{animation:draw 1.15s cubic-bezier(.65,0,.35,1) calc(var(--d) + .15s) forwards}
-  .is-solved .check path{animation:draw .7s cubic-bezier(.5,0,.2,1) calc(var(--d) + 1.2s) forwards}
+  .mosaic>.tile.is-solved{animation:tile-in .46s var(--ease) backwards,solve-dark 4s cubic-bezier(.45,0,.25,1) var(--d) both}
+  .is-solved strong{animation:solve-text 4s cubic-bezier(.45,0,.25,1) var(--d) both}
+  .is-solved .meta,.is-solved .foot{animation:solve-soft 4s cubic-bezier(.45,0,.25,1) var(--d) both}
+  .is-solved .check{animation:check-pop 1.8s cubic-bezier(.3,1.5,.5,1) calc(var(--d) + .2s) both}
+  .is-solved .check circle{animation:draw 2.3s cubic-bezier(.65,0,.35,1) calc(var(--d) + .3s) forwards}
+  .is-solved .check path{animation:draw 1.4s cubic-bezier(.5,0,.2,1) calc(var(--d) + 2.4s) forwards}
 }
 @media(prefers-reduced-motion:reduce){.is-solved{background:var(--solved-bg);border-color:var(--solved-bg)}.is-solved strong{color:var(--solved-fg)}.is-solved .meta,.is-solved .foot{color:var(--solved-soft)}.check circle,.check path{stroke-dashoffset:0}}
 @keyframes solve-dark{to{background:var(--solved-bg);border-color:var(--solved-bg)}}

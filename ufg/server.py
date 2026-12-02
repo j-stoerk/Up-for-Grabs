@@ -164,8 +164,8 @@ def create_app(core=None):
             if connector:
                 await stack.enter_async_context(connector.router.lifespan_context(connector))
             workers = [asyncio.create_task(verification_loop(core)), asyncio.create_task(nightly(core.data_dir)),
-                       # Describe every problem once in the background, so the first homepage visit is fast.
-                       asyncio.create_task(asyncio.to_thread(core.problems))]
+                       # Warm every problem in the background (descriptions, rounds, fitted curves), so first visits are fast.
+                       asyncio.create_task(asyncio.to_thread(core.catalog.warm))]
             try:
                 yield
             finally:
