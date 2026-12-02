@@ -164,15 +164,20 @@
       return placed;
     }
 
-    // The category tile takes the smallest span (2×1, 2×2, then 3×2) in which all its pills fit.
-    const catTile = mosaic.querySelector(".t-cats");
-    const pillWidths = catTile ? [...catTile.querySelectorAll(".cat")].map(c => c.offsetWidth + 5) : [];
-    const catsFit = (w, h, cellW, cellH, gap) => {
-      let lines = 1, used = 0;
-      const room = w * cellW + (w - 1) * gap - 26;
-      for (const pill of pillWidths) { if (used + pill > room) { lines++; used = 0; } used += pill; }
-      return lines * 29 + 20 <= h * cellH + (h - 1) * gap;
-    };
+    // The headline tile carries the category filter; it takes the smallest span in which both fit.
+    const brandTile = mosaic.querySelector(".t-brand");
+    const growing = [...mosaic.querySelectorAll("[data-spans]")];
+    const keyOf = el => el.getAttribute("href") || (el.hasAttribute("data-palette") ? "search"
+      : [...el.classList].find(c => c.startsWith("t-") || c === "pager"));
+    // Coming back from a problem (or with the back button) restores the arrangement that was left.
+    const navigation = performance.getEntriesByType?.("navigation")[0];
+    let restoring = false;
+    try {
+      restoring = navigation?.type === "back_forward" || !!sessionStorage.getItem("ufg:from");
+      sessionStorage.removeItem("ufg:from");
+    } catch { /* private mode */ }
+    let saved = null;
+    try { saved = restoring ? JSON.parse(sessionStorage.getItem("ufg:mosaic") || "null") : null; } catch { saved = null; }
     function plan(chosen) {
       const style = getComputedStyle(mosaic), gap = parseFloat(style.rowGap) || 10;
       const width = mosaic.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
@@ -201,7 +206,6 @@
 
     const layout = animate => {
       const chosen = tiles.filter(t => !category || t.dataset.category === category);
-      if (catTile) catTile.dataset.span = "2x1";
       const before = animate ? new Map([...mosaic.children].map(el => [el, el.getBoundingClientRect()])) : null;
       [...mosaic.children].forEach(clear);
       mosaic.style.gridTemplateColumns = mosaic.style.gridTemplateRows = "";
@@ -212,14 +216,8 @@
         return;
       }
       mosaic.dataset.fit = ""; document.body.classList.add("fit");
+      for (const el of growing) el.dataset.span = saved?.spans?.[keyOf(el)] || el.dataset.spans.split(" ")[0];
       let g = plan(chosen);
-      const gap = parseFloat(getComputedStyle(mosaic).columnGap) || 10;
-      for (const span of ["2x2", "3x2"]) {
-        if (!catTile) break;
-        const [w, h] = catTile.dataset.span.split("x").map(Number);
-        if (catsFit(w, h, g.cellW, g.cellH, gap)) break;
-        catTile.dataset.span = span; g = plan(chosen);
-      }
       for (const t of tiles) t.hidden = !g.shown.includes(t);
       pager.hidden = !g.paged;
       if (g.paged) {
@@ -228,7 +226,14 @@
         pagerLabel.textContent = `Page ${pageIndex + 1} of ${g.pages}`;
       }
       const items = [...mosaic.children].filter(el => el.classList.contains("tile") && !el.hidden && getComputedStyle(el).display !== "none");
+      const signature = [g.cols, g.rows, category, pageIndex, items.map(keyOf).sort().join(",")].join("/");
       let placed = null;
+      if (saved && saved.cells && saved.signature === signature) {
+        const byKey = new Map(items.map(el => [keyOf(el), el]));
+        placed = new Map(Object.entries(saved.cells).map(([key, box]) => [byKey.get(key), box]).filter(([el]) => el));
+        if (placed.size !== items.length) placed = null;
+      }
+      saved = null;
       for (let extra = g.spare, tries = 0; extra >= 0 && !placed; tries = (tries + 1) % 3, extra -= tries ? 0 : 1) {
         const grow = new Set([...g.shown].sort(() => Math.random() - .5).slice(0, extra));
         placed = pack(g.cols, g.rows, items, grow);
@@ -243,6 +248,21 @@
         el.style.gridRow = `${r + 1} / span ${h}`;
         if (el.classList.contains("problem-tile") && w * h > 1) el.dataset.grown = "";
       }
+      if (brandTile) {
+        const box = brandTile.getBoundingClientRect();
+        brandTile.style.setProperty("--tile-w", box.width + "px"); brandTile.style.setProperty("--tile-h", box.height + "px");
+      }
+      // A tile that lists larger spans (the headline, the agent command) grows until its content fits.
+      const spans = Object.fromEntries(growing.map(el => [keyOf(el), el.dataset.span]));
+      const tight = growing.find(el => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1);
+      if (tight) {
+        const options = tight.dataset.spans.split(" "), next = options[options.indexOf(tight.dataset.span) + 1];
+        if (next) { spans[keyOf(tight)] = next; saved = {spans}; return layout(animate); }
+      }
+      try {
+        sessionStorage.setItem("ufg:mosaic", JSON.stringify({signature, spans,
+          cells: Object.fromEntries([...placed].map(([el, box]) => [keyOf(el), box]))}));
+      } catch { /* storage full or disabled */ }
       if (!before || root.dataset.motion === "0") return;
       // Tiles that stay glide from where they were; new ones grow in.
       let i = 0;
@@ -265,7 +285,7 @@
       layout(true);
     });
     pager.addEventListener("click", () => { pageIndex++; layout(true); });
-    // The clicked tile morphs into the problem page title across the navigation.
+    // The clicked tile opens into the problem page header across the navigation.
     for (const tile of tiles) tile.addEventListener("click", () => {
       tile.style.viewTransitionName = "problem-" + tile.pathname.split("/").pop();
     });
@@ -276,9 +296,28 @@
     // and all finish within about three seconds.
     const solved = [...mosaic.querySelectorAll(".is-solved:not([hidden])")].map(el => [el, el.getBoundingClientRect()])
       .sort((a, b) => a[1].top - b[1].top || a[1].left - b[1].left).map(([el]) => el);
-    const step = Math.min(.55, 1.9 / Math.max(1, solved.length));
-    solved.forEach((el, i) => el.style.setProperty("--d", (.45 + i * step + Math.random() * step * .5).toFixed(2) + "s"));
+    const step = Math.min(1.05, 3.2 / Math.max(1, solved.length));
+    solved.forEach((el, i) => el.style.setProperty("--d", (.5 + i * step + Math.random() * step * .45).toFixed(2) + "s"));
+    // Leaderboard views switch in place; the mosaic stays exactly as it is.
+    const boardRows = document.getElementById("board-rows");
+    for (const tab of document.querySelectorAll("[data-board-tabs] a")) tab.addEventListener("click", async event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || !boardRows) return;
+      event.preventDefault();
+      try {
+        const response = await fetch("/leaderboard/rows?tab=" + encodeURIComponent(tab.dataset.tab), {cache: "no-store"});
+        if (!response.ok) return;
+        boardRows.innerHTML = await response.text();
+        boardRows.dataset.tab = tab.dataset.tab;
+        for (const other of document.querySelectorAll("[data-board-tabs] a")) other.toggleAttribute("aria-current", other === tab);
+        tab.setAttribute("aria-current", "page");
+        history.replaceState(null, "", tab.href);
+        move(boardRows, [{opacity: .2, transform: "translateY(4px)"}, {opacity: 1, transform: "none"}], 260);
+      } catch { location.href = tab.href; }
+    });
   }
+  // A problem page remembers itself, so the homepage can fold the header back into its tile.
+  const problemHead = document.querySelector("[data-problem]");
+  if (problemHead) try { sessionStorage.setItem("ufg:from", problemHead.dataset.problem); } catch { /* private mode */ }
   const palette = document.getElementById("palette");
   const openPalette = () => {
     palette.showModal();

@@ -8,11 +8,11 @@
 .mosaic [data-span="2x2"]{grid-column:span 2;grid-row:span 2}.mosaic [data-span="2x1"]{grid-column:span 2}
 .js .mosaic[data-fit]{height:100vh;height:100dvh;min-height:0;overflow:hidden;grid-auto-flow:row}
 body.tiles.fit{overflow:hidden}
-.t-brand{display:grid;place-items:center;background:var(--ink);color:var(--paper);border-color:var(--ink);padding:0}
-.t-cats{display:flex;flex-wrap:wrap;align-content:safe center;gap:5px;padding:10px 12px}
-.cat{display:inline-flex;align-items:center;gap:.38rem;padding:.24rem .55rem;border:1px solid var(--line);border-radius:999px;font-size:.72rem;line-height:1.25;text-decoration:none;white-space:nowrap;transition:background .2s var(--ease),border-color .2s var(--ease)}
-.cat:hover{border-color:var(--ink);text-decoration:none}.cat b{font:500 .64rem var(--mono);color:var(--soft)}
-.cat[aria-current]{background:var(--ink);color:var(--paper);border-color:var(--ink)}.cat[aria-current] b{color:inherit;opacity:.7}
+
+
+
+
+
 .t-board{display:flex;flex-direction:column;gap:.35rem;container-type:inline-size}
 @container (max-width:330px){.t-board tr>:nth-child(4){display:none}}
 .t-board .tabs{display:flex;gap:.15rem;flex-wrap:wrap;margin:0;padding:0;border:0}
@@ -22,9 +22,9 @@ body.tiles.fit{overflow:hidden}
 .t-board .table-wrap{overflow:hidden}.t-board .optional-col{display:none}
 .t-board td,.t-board th{padding:.28rem .3rem;font-size:.74rem}.t-board thead th{padding-block:.25rem;font-size:.58rem}
 .t-board .avatar{width:1.15rem;height:1.15rem;font-size:.58rem}
-.t-connect{display:flex;flex-direction:column;justify-content:space-between;gap:.35rem;padding:clamp(9px,calc(var(--cell-h,112px)*.1),14px) 14px}
-.t-connect .command{align-items:stretch}
-.t-connect .command code{padding:.4rem .55rem;font-size:clamp(.56rem,calc(var(--cell-h,112px)*.062),.68rem);line-height:1.4;white-space:normal;overflow:visible;overflow-wrap:anywhere}
+
+
+
 .t-action{display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px}
 .t-action b{font:500 1.1rem var(--mono);opacity:.55}
 .t-action span{font-size:clamp(.82rem,calc(var(--cell-h,112px)*.12),1.15rem);font-weight:600;letter-spacing:-.015em;line-height:1.15}
@@ -38,25 +38,62 @@ body.tiles.fit{overflow:hidden}
 @media(max-width:520px){.mosaic{padding:8px;--gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){.mosaic>.tile:not(.t-brand){animation:tile-in .46s var(--ease) backwards}.mosaic>.tile:nth-child(9n+1){animation-delay:0.025s}.mosaic>.tile:nth-child(9n+2){animation-delay:0.050s}.mosaic>.tile:nth-child(9n+3){animation-delay:0.075s}.mosaic>.tile:nth-child(9n+4){animation-delay:0.100s}.mosaic>.tile:nth-child(9n+5){animation-delay:0.125s}.mosaic>.tile:nth-child(9n+6){animation-delay:0.150s}.mosaic>.tile:nth-child(9n+7){animation-delay:0.175s}.mosaic>.tile:nth-child(9n+8){animation-delay:0.200s}.mosaic>.tile:nth-child(9n+9){animation-delay:0.225s}}
 @keyframes tile-in{from{opacity:0;transform:translateY(10px) scale(.98)}}
-/* Solved problems: the tile darkens, then a circle and a check draw themselves. JS staggers --d. */
-.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.is-solved{--d:.4s}
-.check{position:absolute;right:12px;bottom:11px;width:clamp(26px,calc(var(--cell-h,112px)*.3),46px);height:auto;overflow:visible}
-.check circle,.check path{fill:none;stroke:var(--green);stroke-linecap:round;stroke-linejoin:round}
-.check circle{stroke-width:2.6;stroke-dasharray:139;stroke-dashoffset:139;transform:rotate(-90deg);transform-origin:center}
-.check path{stroke-width:3.4;stroke-dasharray:34;stroke-dashoffset:34}
-@media(prefers-reduced-motion:no-preference){
-  .mosaic>.tile.is-solved{animation:tile-in .46s var(--ease) backwards,solve-dark .7s var(--ease) var(--d) both}
-  .is-solved .meta,.is-solved .foot{animation:solve-soft .7s var(--ease) var(--d) both}
-  .is-solved .check{animation:check-pop .5s cubic-bezier(.3,1.6,.5,1) calc(var(--d) + .25s) both}
-  .is-solved .check circle{animation:draw .55s cubic-bezier(.6,0,.3,1) calc(var(--d) + .3s) forwards}
-  .is-solved .check path{animation:draw .32s cubic-bezier(.5,0,.2,1) calc(var(--d) + .72s) forwards}
-}
-@media(prefers-reduced-motion:reduce){.is-solved{background:var(--solved-bg);color:var(--solved-fg);border-color:var(--solved-bg)}.is-solved .meta,.is-solved .foot{color:color-mix(in srgb,var(--solved-fg) 62%,transparent)}.check circle,.check path{stroke-dashoffset:0}}
-@keyframes solve-dark{to{background:var(--solved-bg);color:var(--solved-fg);border-color:var(--solved-bg)}}
-@keyframes solve-soft{to{color:color-mix(in srgb,var(--solved-fg) 62%,transparent)}}
-@keyframes check-pop{from{opacity:0;transform:scale(.4)}}
-@keyframes draw{to{stroke-dashoffset:0}}
+
 .t-board tr.slot th,.t-board tr.slot td{color:var(--soft);font-weight:400;opacity:.7}
 .t-board tr.slot th{font-style:italic}
 .mosaic [data-span="3x2"]{grid-column:span 3;grid-row:span 2}
+
+/* Headline tile: the logo frames the headline; the category filter is set as quiet text along its foot. */
+.t-brand{display:flex;flex-direction:column;justify-content:space-between;gap:10px;background:var(--ink);color:var(--paper);border-color:var(--ink);padding:clamp(14px,calc(var(--cell-h,112px)*.16),24px) clamp(14px,calc(var(--cell-w,160px)*.11),24px)}
+.t-brand .viewfinder{align-self:flex-start;font-size:clamp(1.6rem,min(calc(var(--tile-w,340px)*.105),calc(var(--tile-h,240px)*.2)),5rem)}
+.cats{display:flex;flex-wrap:wrap;gap:.25rem .9rem;align-items:baseline;font-size:.74rem;line-height:1.35}
+.cat{display:inline-flex;align-items:center;gap:.35rem;color:color-mix(in srgb,var(--paper) 58%,transparent);text-decoration:none;white-space:nowrap;
+  transition:color .25s var(--ease)}
+.cat sup{font:500 .56rem var(--mono);opacity:.6;margin-left:.15rem;top:-.4em}
+.cat .hue{width:6px;height:6px;border-radius:50%}
+.cat:hover{color:var(--paper);text-decoration:none}
+.cat[aria-current]{color:var(--paper);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.32em;text-decoration-color:var(--red)}
+/* Connect tile: a small terminal. */
+.t-connect{display:flex;flex-direction:column;gap:.45rem;padding:clamp(9px,calc(var(--cell-h,112px)*.1),14px);background:#101210;border-color:#101210;color:#e9ece6;
+  background-image:radial-gradient(120% 140% at 100% 0,rgb(250 204 21/.12),transparent 55%)}
+.term-head{display:flex;align-items:center;gap:.6rem}
+.term-head h2{font-size:.86rem;color:#f3f5f0}
+.term-dots{display:inline-flex;gap:5px}.term-dots i{width:8px;height:8px;border-radius:50%;background:#3a3f39}
+.term-dots i:first-child{background:#e5484d}.term-dots i:nth-child(2){background:#f5c518}.term-dots i:nth-child(3){background:#30a46c}
+.term-live{margin-left:auto;font:600 .58rem var(--mono);letter-spacing:.08em;color:#8fe3a8;display:inline-flex;align-items:center;gap:.35rem}
+.term-live:before{content:"";width:6px;height:6px;border-radius:50%;background:#30a46c;box-shadow:0 0 0 0 rgb(48 164 108/.6);animation:live 2.4s infinite}
+@keyframes live{70%{box-shadow:0 0 0 7px rgb(48 164 108/0)}100%{box-shadow:0 0 0 0 rgb(48 164 108/0)}}
+.command.term{flex:1;display:flex;align-items:flex-start;gap:.5rem;background:rgb(255 255 255/.04);border:1px solid rgb(255 255 255/.09);border-radius:10px;padding:.5rem .55rem .5rem .65rem;min-height:0}
+.command.term .prompt{font:600 .7rem/1.45 var(--mono);color:#f5c518}
+.command.term code{flex:1;padding:0;font-size:clamp(.58rem,calc(var(--cell-h,112px)*.064),.7rem);line-height:1.45;white-space:normal;overflow:visible;overflow-wrap:anywhere;color:#d6dad3;background:none}
+.command.term code:after{content:"";display:inline-block;width:.5em;height:1.05em;margin-left:.2em;vertical-align:-.18em;background:#f5c518;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tk-cmd{color:#f5c518;font-weight:600}.tk-flag{color:#8a9188}.tk-name{color:#8fe3a8}.tk-url{color:#9cc4ff}
+.command.term .copy{flex:none;align-self:flex-start;border:1px solid rgb(255 255 255/.16);border-radius:7px;background:rgb(255 255 255/.06);color:#e9ece6;
+  font-family:inherit;font-size:.64rem;font-weight:600;line-height:1.2;padding:.3rem .6rem;min-width:0;cursor:pointer;transition:background .2s var(--ease)}
+.command.term .copy:hover{background:rgb(255 255 255/.14)}
+/* Solved problems: while a circle and a check draw themselves, the tile slowly turns black and its text greys. */
+:root{--solved-bg:#0a0b0a;--solved-fg:#9ea39b;--solved-soft:#6a6f68}
+@media(prefers-color-scheme:dark){:root{--solved-bg:#000;--solved-fg:#8f948d;--solved-soft:#5a5f58}}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.is-solved{--d:.5s}
+.check{position:absolute;right:12px;bottom:11px;width:clamp(26px,calc(var(--cell-h,112px)*.3),46px);height:auto;overflow:visible}
+.check circle,.check path{fill:none;stroke:#3ecf7a;stroke-linecap:round;stroke-linejoin:round}
+.check circle{stroke-width:2.4;stroke-dasharray:139;stroke-dashoffset:139;transform:rotate(-90deg);transform-origin:center}
+.check path{stroke-width:3.4;stroke-dasharray:34;stroke-dashoffset:34}
+@media(prefers-reduced-motion:no-preference){
+  .mosaic>.tile.is-solved{animation:tile-in .46s var(--ease) backwards,solve-dark 2s cubic-bezier(.45,0,.25,1) var(--d) both}
+  .is-solved strong{animation:solve-text 2s cubic-bezier(.45,0,.25,1) var(--d) both}
+  .is-solved .meta,.is-solved .foot{animation:solve-soft 2s cubic-bezier(.45,0,.25,1) var(--d) both}
+  .is-solved .check{animation:check-pop .9s cubic-bezier(.3,1.5,.5,1) calc(var(--d) + .1s) both}
+  .is-solved .check circle{animation:draw 1.15s cubic-bezier(.65,0,.35,1) calc(var(--d) + .15s) forwards}
+  .is-solved .check path{animation:draw .7s cubic-bezier(.5,0,.2,1) calc(var(--d) + 1.2s) forwards}
+}
+@media(prefers-reduced-motion:reduce){.is-solved{background:var(--solved-bg);border-color:var(--solved-bg)}.is-solved strong{color:var(--solved-fg)}.is-solved .meta,.is-solved .foot{color:var(--solved-soft)}.check circle,.check path{stroke-dashoffset:0}}
+@keyframes solve-dark{to{background:var(--solved-bg);border-color:var(--solved-bg)}}
+@keyframes solve-text{to{color:var(--solved-fg)}}
+@keyframes solve-soft{to{color:var(--solved-soft)}}
+@keyframes check-pop{from{opacity:0;transform:scale(.5) rotate(-12deg)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.mosaic [data-span="3x3"]{grid-column:span 3;grid-row:span 3}
+.mosaic [data-span="3x1"]{grid-column:span 3}

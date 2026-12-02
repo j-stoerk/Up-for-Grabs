@@ -166,7 +166,7 @@ button.tile{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .nav-tile{display:flex;align-items:center;padding:0 15px;min-height:50px;font-size:.84rem;font-weight:560;border-radius:14px;white-space:nowrap}
 button.nav-tile{font-size:.84rem;font-weight:560}
 .nav-tile[aria-current]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.home-tile{display:grid;place-items:center;padding:0 10px;min-height:50px;border-radius:14px;background:var(--ink);color:var(--paper);border-color:var(--ink);margin-right:auto}
+.home-tile{display:grid;place-items:center;padding:0 4px;min-height:50px;color:var(--ink);text-decoration:none;margin-right:auto}.home-tile:hover{text-decoration:none}.home-tile .viewfinder.mini{font-size:1.32rem}
 .viewfinder.mini{font-size:1.12rem;line-height:1.1;padding:.3em .5em .34em;letter-spacing:-.035em}
 .viewfinder.mini .corner{width:.45em;height:.45em}
 .viewfinder.mini .corner.tl{border-width:.09em 0 0 .09em}.viewfinder.mini .corner.tr{border-width:.09em .09em 0 0}.viewfinder.mini .corner.bl{border-width:0 0 .09em .09em}.viewfinder.mini .corner.br{border-width:0 .09em .09em 0}
@@ -177,4 +177,21 @@ main.wrap .page-head{padding:26px 24px}
 main.wrap .columns{gap:10px}main.wrap .events{padding:0;list-style:none}
 main.wrap .reading>section>h2:first-child,main.wrap aside>section>h3:first-child{margin-top:0}
 @media(max-width:760px){.tilebar-inner{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tilebar-inner::-webkit-scrollbar{display:none}.home-tile{margin-right:0}.nav-tile{min-height:46px}}
-:root{--solved-bg:#1b1e1b;--solved-fg:#f4f5f0}@media(prefers-color-scheme:dark){:root{--solved-bg:#050605;--solved-fg:#f2f3ed}}
+
+
+/* Page transitions. A problem tile opens into its page header and closes back into the tile;
+   navigation tiles fly into the tile bar and the headline shrinks into the logo. Everything else
+   recedes and the new page rises in. */
+@media(prefers-reduced-motion:no-preference){
+  ::view-transition-group(*){animation-duration:.62s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  ::view-transition-old(*),::view-transition-new(*){animation-duration:.34s;animation-timing-function:ease}
+  ::view-transition-old(root){animation:vt-recede .38s cubic-bezier(.4,0,1,1) both}
+  ::view-transition-new(root){animation:vt-rise .55s cubic-bezier(.22,1,.36,1) .12s both}
+  ::view-transition-old(*):only-child{animation:vt-fade-out .3s ease both}
+  ::view-transition-new(*):only-child{animation:vt-fade-in .4s ease .15s both}
+  ::view-transition-image-pair(*){isolation:auto}
+  ::view-transition-old(*),::view-transition-new(*){mix-blend-mode:normal;height:100%;width:100%;object-fit:cover;overflow:clip}
+}
+@keyframes vt-recede{to{opacity:0;transform:scale(.965);filter:blur(3px)}}
+@keyframes vt-rise{from{opacity:0;transform:translateY(14px) scale(1.01)}}
+@keyframes vt-fade-out{to{opacity:0}}@keyframes vt-fade-in{from{opacity:0}}
