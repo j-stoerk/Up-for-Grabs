@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% from "components.html" import chart_plot,command with context %}
-{% block head %}<link rel="stylesheet" href="{{ asset('problem-scenes.css') }}">{% endblock %}
+{% block head %}<style>{{ problem_css }}</style>{% endblock %}
 {% block body %}
-<header class="page-head"{% if spec.status=='explained' %} data-explained="{{ spec.id }}@{{ spec.version }}"{% endif %} style="view-transition-name:problem-{{ spec.id }}" data-problem="{{ spec.id }}"><a class="back" href="/">← All problems</a>
+<header class="page-head"{% if spec.status=='explained' %} data-explained="{{ spec.id }}@{{ spec.version }}"{% endif %} style="view-transition-name:problem-{{ spec.id }}" data-problem="{{ spec.id }}"><a class="back" href="/" data-catalog-return>← All problems</a>
   <div class="meta"><span class="domain-dot"></span>{{ spec.domain }} <span class="status {{ spec.status }}">{{ spec.status }}</span></div>
   <h1 class="page-title">{{ spec.title }}</h1>
   <p class="id-line">{{ spec.id }}@{{ spec.version }} · {{ spec.answer }} · Leakage tier {{ spec.leak_tier }}</p>

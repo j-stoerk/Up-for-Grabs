@@ -73,6 +73,13 @@ with sync_playwright() as pw:
             pager.click()
         assert "Back to the start" in pager.inner_text()
         assert len(visited) == page.locator('.problem-tile[data-category="Mathematics"]').count()
+        catalog_entry = page.evaluate("navigation.currentEntry.key")
+        page_label = page.locator("[data-pager-label]").text_content()
+        page.locator(".problem-tile:visible").first.click()
+        page.get_by_role("link", name="All problems").click()
+        page.wait_for_url("**/?category=Mathematics", wait_until="commit")
+        assert page.evaluate("navigation.currentEntry.key") == catalog_entry
+        assert page.locator("[data-pager-label]").text_content() == page_label
     page.locator(".cat[data-category=Chemistry]").click()
     page.wait_for_url("**/?category=Chemistry")
     tiles = page.locator(".problem-tile:visible")
@@ -124,6 +131,12 @@ with sync_playwright() as pw:
         assert mobile_menu.get_by_role("link", name=destination, exact=True).is_visible()
     assert not mobile_menu.get_by_role("searchbox").evaluate("el => el === document.activeElement")
     catalog.close()
+    direct = browser.new_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    direct.goto(url + "/p/cage-3-13")
+    direct.get_by_role("link", name="Up for Grabs home").click()
+    direct.wait_for_url(url + "/", wait_until="commit")
+    assert direct.locator("[data-mosaic]").is_visible()
+    direct.close()
     page.goto(url+"/playground")
     assert page.locator("footer").count() == 0
     assert page.locator(".tilebar-inner").get_by_role("link", name="Tour", exact=True).count() == 1

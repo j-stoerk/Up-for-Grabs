@@ -319,11 +319,15 @@
         }
       }
     };
+    function replaceCatalogURL(href) {
+      history.replaceState(null, "", href);
+      if (window.navigation?.currentEntry) window.navigation.updateCurrentEntry({state: {ufgCatalog: true}});
+    }
     function filterBy(link) {
       for (const other of cats) other.toggleAttribute("aria-current", other === link);
       category = categorySelect.value = link.dataset.category;
       pageIndex = 0;
-      history.replaceState(null, "", link.href);
+      replaceCatalogURL(link.href);
       layout(true);
     }
     for (const link of cats) link.addEventListener("click", event => {
@@ -361,12 +365,22 @@
         boardRows.dataset.tab = tab.dataset.tab;
         for (const other of document.querySelectorAll("[data-board-tabs] a")) other.toggleAttribute("aria-current", other === tab);
         tab.setAttribute("aria-current", "page");
-        history.replaceState(null, "", tab.href);
+        replaceCatalogURL(tab.href);
         move(boardRows, [{opacity: .2, transform: "translateY(4px)"}, {opacity: 1, transform: "none"}], 260);
       } catch { location.href = tab.href; }
     });
   }
-  // A problem page remembers itself, so the homepage can fold the header back into its tile.
+  if (!mosaic) document.addEventListener("click", event => {
+    const link = event.target.closest("[data-catalog-return]");
+    const nav = window.navigation;
+    if (!link || !nav?.canGoBack || event.defaultPrevented || event.button ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const previous = nav.entries().slice(0, nav.currentEntry.index).findLast(entry => entry.getState()?.ufgCatalog);
+    if (!previous) return;
+    event.preventDefault();
+    nav.traverseTo(previous.key).committed.catch(() => location.assign(link.href));
+  });
+  // Returning from a problem can restore the catalog arrangement.
   const problemHead = document.querySelector("[data-problem]");
   if (problemHead) try { sessionStorage.setItem("ufg:from", problemHead.dataset.problem); } catch { /* private mode */ }
   const palette = document.getElementById("palette");

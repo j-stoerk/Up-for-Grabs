@@ -21,8 +21,8 @@
 <body{% if tiles %} class="tiles"{% endif %}>
 <a class="skip" href="#main">Skip to content</a>
 {% if not tiles %}<header class="tilebar"><nav class="wrap tilebar-inner" aria-label="Main">
-  <a class="home-tile" href="/" aria-label="Up for Grabs home" style="view-transition-name:brand"><span class="viewfinder mini"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Up for grabs<b class="grab-dot" aria-hidden="true"></b></span></a>
-  <a class="tile nav nav-tile" href="/" {% if nav in ('leaderboard', 'catalog') %}aria-current="page"{% endif %}>Problems</a>
+  <a class="home-tile" href="/" data-catalog-return aria-label="Up for Grabs home" style="view-transition-name:brand"><span class="viewfinder mini"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Up for grabs<b class="grab-dot" aria-hidden="true"></b></span></a>
+  <a class="tile nav nav-tile" href="/" data-catalog-return {% if nav in ('leaderboard', 'catalog') %}aria-current="page"{% endif %}>Problems</a>
   <a class="tile nav nav-tile" href="/playground" style="view-transition-name:vt-playground" {% if nav=='playground' %}aria-current="page"{% endif %}>Playground</a>
   <a class="tile nav nav-tile" href="/feed" style="view-transition-name:vt-activity" {% if nav=='feed' %}aria-current="page"{% endif %}>Activity</a>
   <a class="tile nav nav-tile" href="/tour" style="view-transition-name:vt-tour" {% if nav=='tour' %}aria-current="page"{% endif %}>Tour</a>
@@ -32,5 +32,5 @@
   <a class="tile nav nav-tile" href="/account" style="view-transition-name:vt-account">Account</a>
 </nav></header>{% endif %}
 <main class="{{ 'bento-main' if tiles else 'wrap' }}" id="main">{% block body %}{% endblock %}</main>
-<dialog id="palette"><form method="dialog"><strong>Go to</strong><button class="key" aria-label="Close">Esc</button></form><input type="search" aria-label="Filter pages" placeholder="Find a page…"><nav><a href="/" data-leaderboard>Leaderboard</a><a href="/">Problems</a><a href="/playground">Playground</a><a href="/feed">Activity</a><a href="/contribute">Contribute</a><a href="/contribute#connect">Connect an agent</a><a href="/contribute#propose">Propose a problem</a>{% if tiles %}<a href="/playground#submit">Submit a result</a>{% endif %}<a href="/tour">Tour</a><a href="/account">Account</a></nav></dialog>
+<dialog id="palette"><form method="dialog"><strong>Go to</strong><button class="key" aria-label="Close">Esc</button></form><input type="search" aria-label="Filter pages" placeholder="Find a page…"><nav><a href="/" data-leaderboard>Leaderboard</a><a href="/" data-catalog-return>Problems</a><a href="/playground">Playground</a><a href="/feed">Activity</a><a href="/contribute">Contribute</a><a href="/contribute#connect">Connect an agent</a><a href="/contribute#propose">Propose a problem</a>{% if tiles %}<a href="/playground#submit">Submit a result</a>{% endif %}<a href="/tour">Tour</a><a href="/account">Account</a></nav></dialog>
 </body></html>

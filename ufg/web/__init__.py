@@ -102,15 +102,19 @@ def web_routes(core):
     def asset(name):
         return f"/static/{hashes[name]}/{name}"
     env.globals.update(asset=asset, tabs=TABS, board_size=BOARD_SIZE, category_names=list(CATEGORIES), providers=PROVIDERS, enabled=enabled,
+                       problem_css=Markup(paths["problem-scenes.css"].read_text(encoding="utf-8")),
                        base_url=core.base_url.rstrip("/"),
                        connector_enabled=bool(os.getenv("UFG_MCP_PROVIDER")))
 
-    def page(request, template, *, private=False, status=200, **values):
+    def page(request, template, *, private=False, status=200, browser_max_age=None, **values):
         private = private or bool(request.session)
         csrf = mask_csrf(request.session.setdefault("csrf", secrets.token_urlsafe(24))) if private else ""
         content = env.get_template(template).render(request=request, csrf=csrf, **values)
+        cache = "private, no-store" if private else "public, s-maxage=10, stale-while-revalidate=60"
+        if not private and browser_max_age is not None:
+            cache += f", max-age={browser_max_age}"
         return HTMLResponse(content, status_code=status, headers={
-            "Cache-Control": "private, no-store" if private else "public, s-maxage=10, stale-while-revalidate=60",
+            "Cache-Control": cache,
             "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff",
             "Vary": "Cookie",
         })
@@ -157,7 +161,7 @@ def web_routes(core):
         rows = core.leaderboard(tab=tab, limit=BOARD_SIZE)
         return page(request, "home.html", specs=specs, mosaic=mosaic, tab=tab, rows=rows, tiles=True,
                     categories=categories, category=category,
-                    nav="leaderboard", since=recent[-1]["id"] if recent else 0)
+                    nav="leaderboard", since=recent[-1]["id"] if recent else 0, browser_max_age=120)
 
     def board(request):
         tab = tab_of(request)

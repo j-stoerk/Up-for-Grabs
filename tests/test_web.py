@@ -48,7 +48,7 @@ def test_public_pages_and_performance_budget(core):
 
     with browser(core) as client:
         page = client.get("/")
-        assert "s-maxage" in page.headers["cache-control"]
+        assert {"s-maxage=10", "max-age=120"} <= set(page.headers["cache-control"].split(", "))
         html = page.text
         # The homepage is one grid of tiles: no masthead or footer, every destination is a tile.
         assert 'class="tile nav t-action t-propose" href="/contribute#propose"' in html and "Submit your first result" in html and "Top 10" not in html and "↗" not in html
@@ -66,6 +66,7 @@ def test_public_pages_and_performance_budget(core):
             assert tag in html, tag
         problem_page = client.get("/p/qt-interval").text
         assert f'content="{core.base_url}/og/qt-interval.png"' in problem_page and "heart rate, age and sex" in problem_page
+        assert "<style>.certificate-cell" in problem_page and "problem-scenes.css" not in problem_page
         site = client.get("/og/site.png")
         assert site.headers["content-type"] == "image/png" and site.content[16:24] == (1200).to_bytes(4, "big") + (630).to_bytes(4, "big")
         inner = client.get("/playground").text
@@ -151,7 +152,8 @@ def test_playground_claim_and_token(core, monkeypatch):
         token = client.post("/account", data={"action":"token","csrf":csrf(account)})
         assert "Authorization: Bearer ufg_" in token.text
         assert "private, no-store" in token.headers["cache-control"]
-        assert "A. Solver" in client.get("/?tab=humans").text
+        home = client.get("/?tab=humans")
+        assert "A. Solver" in home.text and home.headers["cache-control"] == "private, no-store"
 
 
 def test_signed_in_problem_proposal(core, monkeypatch):
