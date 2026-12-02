@@ -147,8 +147,14 @@ def web_routes(core):
         category = request.query_params.get("category")
         if category and category not in counts:
             raise HTTPException(400, "Unknown category.")
-        # The site's own tiles land at random places among the problems on every visit.
-        mosaic = list(specs)
+        # Space each problem family throughout the pages in proportion to its size.
+        families = {}
+        for spec in specs:
+            family = (spec["category"], spec["verify"].get("checker", spec["answer"]))
+            families.setdefault(family, []).append(spec)
+        ranked = (((i + (j + .5) / len(families)) / len(group), spec)
+                  for j, group in enumerate(families.values()) for i, spec in enumerate(group))
+        mosaic = [spec for _, spec in sorted(ranked, key=lambda entry: entry[0])]
         for name in FEATURES:
             mosaic.insert(randbelow(len(mosaic) + 1), name)
         recent = core.feed()

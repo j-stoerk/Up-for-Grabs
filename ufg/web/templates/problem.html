@@ -1,4 +1,5 @@
 {% extends "base.html" %}{% from "components.html" import chart_plot,command with context %}
+{% block head %}{% if chart or scene %}<link rel="stylesheet" href="{{ asset('problem-scenes.css') }}">{% endif %}{% endblock %}
 {% block body %}
 <header class="page-head"{% if spec.status=='explained' %} data-explained="{{ spec.id }}@{{ spec.version }}"{% endif %} style="view-transition-name:problem-{{ spec.id }}" data-problem="{{ spec.id }}"><a class="back" href="/">← All problems</a>
   <div class="meta"><span class="domain-dot"></span>{{ spec.domain }} <span class="status {{ spec.status }}">{{ spec.status }}</span></div>
