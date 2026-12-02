@@ -67,15 +67,20 @@ body.tiles.fit{overflow:hidden}
 :root{--solved-bg:#0a0b0a;--solved-fg:#9ea39b;--solved-soft:#6a6f68}
 @media(prefers-color-scheme:dark){:root{--solved-bg:#000;--solved-fg:#8f948d;--solved-soft:#5a5f58}}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.is-solved{--d:.5s}
+.is-solved{
+  --d:.5s;
+  --darken-delay:calc(var(--d) + .7s);
+  --darken-duration:5.2s;
+  --darken-ease:cubic-bezier(.45,0,.25,1);
+}
 .check{position:absolute;right:12px;bottom:11px;width:clamp(26px,calc(var(--cell-h,112px)*.3),46px);height:auto;overflow:visible}
 .check circle,.check path{fill:none;stroke:#3ecf7a;stroke-linecap:round;stroke-linejoin:round}
 .check circle{stroke-width:2.4;stroke-dasharray:139;stroke-dashoffset:139;transform:rotate(-90deg);transform-origin:center}
 .check path{stroke-width:3.4;stroke-dasharray:34;stroke-dashoffset:34}
 @media(prefers-reduced-motion:no-preference){
-  .mosaic>.tile.is-solved{animation:tile-in .46s var(--ease) backwards,solve-dark 4s cubic-bezier(.45,0,.25,1) var(--d) both}
-  .is-solved strong{animation:solve-text 4s cubic-bezier(.45,0,.25,1) var(--d) both}
-  .is-solved .meta,.is-solved .foot{animation:solve-soft 4s cubic-bezier(.45,0,.25,1) var(--d) both}
+  .mosaic>.tile.is-solved{animation:tile-in .46s var(--ease) backwards,solve-dark var(--darken-duration) var(--darken-ease) var(--darken-delay) both}
+  .is-solved strong{animation:solve-text var(--darken-duration) var(--darken-ease) var(--darken-delay) both}
+  .is-solved .meta,.is-solved .foot{animation:solve-soft var(--darken-duration) var(--darken-ease) var(--darken-delay) both}
   .is-solved .check{animation:check-pop 1.8s cubic-bezier(.3,1.5,.5,1) calc(var(--d) + .2s) both}
   .is-solved .check circle{animation:draw 2.3s cubic-bezier(.65,0,.35,1) calc(var(--d) + .3s) forwards}
   .is-solved .check path{animation:draw .35s cubic-bezier(.4,0,.2,1) calc(var(--d) + 2.5s) forwards}
