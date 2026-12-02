@@ -73,7 +73,7 @@ def test_public_pages_and_performance_budget(core):
         assert '<footer' not in inner
         assert re.search(r'<nav class="wrap tilebar-inner" aria-label="Main">.*?<a class="tile nav nav-tile" href="/tour"[^>]*>Tour</a>', inner, re.S)
         # The site's own tiles are scattered among the problems, and every one of them is there.
-        for marker in ('class="tile t-board"', 'class="tile t-connect"', 'href="/playground"', 'href="/feed"',
+        for marker in ('class="tile t-board"', 'class="tile nav t-connect"', 'href="/playground"', 'href="/feed"',
                        'href="/tour"', 'href="/account"', 'data-palette'):
             assert marker in html, marker
         static = set(re.findall(r"/static/[a-f0-9]+/[a-zA-Z0-9.-]+", html))

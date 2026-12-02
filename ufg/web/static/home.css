@@ -3,7 +3,6 @@
 .hue{display:inline-block;width:8px;height:8px;border-radius:2px;flex:none;background:var(--soft)}
 /* Muted: low chroma, so the hues read as quiet labels rather than colour. */
 .hue[data-hue="Physics"]{background:oklch(.66 .05 255)}.hue[data-hue="Chemistry"]{background:oklch(.66 .05 165)}.hue[data-hue="Medicine"]{background:oklch(.66 .05 22)}.hue[data-hue="Life sciences"]{background:oklch(.66 .05 125)}.hue[data-hue="Earth & space"]{background:oklch(.66 .05 290)}.hue[data-hue="Society"]{background:oklch(.66 .05 60)}.hue[data-hue="Mathematics"]{background:oklch(.66 .05 340)}.hue[data-hue="Computing"]{background:oklch(.66 .05 210)}.hue[data-hue="Engineering"]{background:oklch(.66 .05 95)}.hue[data-hue="Economics"]{background:oklch(.66 .05 140)}.hue[data-hue="Sports"]{background:oklch(.66 .05 0)}.hue[data-hue="Ecology"]{background:oklch(.66 .05 150)}.hue[data-hue="Humanities"]{background:oklch(.66 .05 40)}.hue[data-hue="Transportation"]{background:oklch(.66 .05 230)}
-.bento-main{display:block}
 .mosaic{--gap:10px;padding:12px;display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:minmax(112px,auto);grid-auto-flow:row dense;min-height:100vh}
 .mosaic [data-span="2x2"]{grid-column:span 2;grid-row:span 2}.mosaic [data-span="2x1"]{grid-column:span 2}
 .js .mosaic[data-fit]{height:100vh;height:100dvh;min-height:0;overflow:hidden;grid-auto-flow:row}

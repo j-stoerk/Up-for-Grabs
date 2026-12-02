@@ -105,18 +105,6 @@
       selection.addRange(range);
     }
   });
-  // Header popovers close on an outside click or Escape.
-  document.addEventListener("click", e => {
-    for (const menu of document.querySelectorAll("details.connect-menu[open],details.mobile-menu[open]"))
-      if (!menu.contains(e.target)) menu.open = false;
-  });
-  document.addEventListener("keydown", e => {
-    if (e.key !== "Escape") return;
-    for (const menu of document.querySelectorAll("details.connect-menu[open]")) {
-      menu.open = false;
-      menu.querySelector("summary").focus();
-    }
-  });
   // Tile homepage: one mosaic. On a desktop it fills the viewport exactly. The grid is chosen for
   // the tiles on screen, so cells stay close to one shape; spare cells are taken up by problem tiles
   // that grow to 2×1 or 1×2. Filtering by category re-plans the grid and the tiles glide to their places.
