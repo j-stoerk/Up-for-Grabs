@@ -5,6 +5,7 @@ import pytest
 
 from problems.prepare_research_bounds import entries
 from ufg.catalog import Catalog
+from ufg.web.scenes import build
 from ufg.verify.research import (
     RESEARCH_CHECKERS, _has_clique, cage, constant_weight, ramsey_lower, strongly_regular,
 )
@@ -26,6 +27,9 @@ def test_published_research_batch_is_complete(tmp_path):
         assert spec["status"] == "open" and spec["answer"] == "construct"
         assert spec["verify"]["checker"] in RESEARCH_CHECKERS
         assert spec["references"] and "Submit a certificate" in spec["statement"]
+        scene = build(spec, catalog)
+        assert scene["module"] == "research"
+        assert scene["svg"].count("data-beat") == len(scene["data"]["captions"]) == 3
         threshold = spec["solved_when"]["at_most"]
         for baseline in spec["baselines"]:
             assert baseline["score"] > threshold

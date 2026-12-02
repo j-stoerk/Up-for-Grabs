@@ -7,6 +7,7 @@ JavaScript or on low motion tiers see the same final picture. Only public files 
 import csv
 import io
 import json
+import math
 import random
 from functools import lru_cache
 
@@ -199,7 +200,6 @@ def _ramsey_geometry(text):
 
 
 def graph(spec, catalog):
-    import math
     rows, n, bad = _ramsey_geometry(catalog.public_file(spec["id"], "k43-baseline.txt"))
     cx, cy, radius = 250, 140, 118
     pts = [(cx + radius * math.cos(-math.pi / 2 + 2 * math.pi * k / n),
@@ -341,12 +341,134 @@ def prediction_scatter(spec, catalog):
                       "Compare the inputs with the known training targets.", "Predict the targets for unseen inputs."]}}
 
 
+def _beat(*shapes, draw=False):
+    return f'<g data-beat{" data-draw" if draw else ""}>{"".join(shapes)}</g>'
+
+
+def _segment(x1, y1, x2, y2, css="research-edge"):
+    return f'<path class="{css}" d="M{_r(x1)} {_r(y1)}L{_r(x2)} {_r(y2)}"/>'
+
+
+def _dot(x, y, radius=4, css="research-node"):
+    return f'<circle class="{css}" cx="{_r(x)}" cy="{_r(y)}" r="{radius}"/>'
+
+
+def _ring(count, x, y, radius):
+    return [(x + radius * math.cos(2 * math.pi * i / count - math.pi / 2),
+             y + radius * math.sin(2 * math.pi * i / count - math.pi / 2))
+            for i in range(count)]
+
+
+def _cwc_picture(settings, target):
+    size, distance, weight = (settings[k] for k in ("length", "distance", "weight"))
+    first = set(range(weight))
+    second = set(range(weight - distance // 2)) | set(range(weight, weight + distance // 2))
+    changes = first ^ second
+    spacing = min(23, 415 / size)
+    left = (500 - size * spacing) / 2
+
+    def row(ones, y, title):
+        cells = [_text(_r(left), y - 9, title, "sv-check")]
+        for i in range(size):
+            x = left + i * spacing
+            css = "research-bit-one" if i in ones else "research-bit-zero"
+            cells.append(f'<rect class="{css}" x="{_r(x)}" y="{y}" width="{_r(spacing - 1)}" height="19" rx="2"/>')
+            cells.append(_text(_r(x + (spacing - 1) / 2), y + 13, str(int(i in ones)), "research-digit", "middle"))
+        return cells
+
+    difference = [_segment(left + (i + .5) * spacing, 57, left + (i + .5) * spacing, 78, "research-highlight")
+                  for i in sorted(changes)]
+    body = [_beat(*row(first, 38, "Example word A"), *row(second, 78, "Example word B")),
+            _beat(*difference, draw=True),
+            _beat(_text(28, 132, f"{distance} differing positions", "sv-check"),
+                  _text(472, 132, f"Target ≥ {target} words", "sv-target", "end"))]
+    return body, ["Both example words have the same weight.",
+                  f"Exactly {distance} positions differ.",
+                  f"Build a code with at least {target} words and check every pair."], 150
+
+
+def _ramsey_picture(settings, target):
+    clique, independent = settings["clique"], settings["independent"]
+    left, right = _ring(clique, 125, 79, 45), _ring(independent, 375, 79, 45)
+    chords = [_segment(*a, *b) for i, a in enumerate(left) for b in left[i + 1:]]
+    body = [_beat(*(_dot(*p) for p in left + right)),
+            _beat(*chords, draw=True),
+            _beat(_text(125, 151, f"{clique}-clique", "sv-check", "middle"),
+                  _text(375, 151, f"Independent {independent}-set", "sv-check", "middle"),
+                  _text(250, 184, f"Exclude both · Target ≥ {target} vertices", "sv-target", "middle"))]
+    return body, ["These two patterns are forbidden.",
+                  f"A {clique}-clique has every edge. An independent {independent}-set has none.",
+                  f"Build a graph with at least {target} vertices that avoids both."], 201
+
+
+def _cage_picture(settings):
+    degree, girth, upper = (settings[k] for k in ("degree", "girth", "upper"))
+    cycle, neighbors = _ring(girth, 125, 79, 47), _ring(degree, 375, 79, 42)
+    body = [_beat(*(_dot(*p, 3.8) for p in cycle + neighbors), _dot(375, 79, 6)),
+            _beat(*(_segment(*a, *b, "research-highlight") for a, b in zip(cycle, cycle[1:] + cycle[:1])),
+                  *(_segment(375, 79, *p) for p in neighbors), draw=True),
+            _beat(_text(125, 151, f"Shortest cycle: {girth}", "sv-check", "middle"),
+                  _text(375, 151, f"Every degree: {degree}", "sv-check", "middle"),
+                  _text(250, 184, f"Target < {upper} vertices", "sv-target", "middle"))]
+    return body, [f"A cycle closes after {girth} steps.",
+                  f"Every vertex must have {degree} neighbors, and shorter cycles are forbidden.",
+                  f"Find a smaller graph than the published {upper}-vertex example."], 201
+
+
+def _srg_picture(settings):
+    vertices, degree, adjacent, nonadjacent = (settings[k] for k in
+                                               ("vertices", "degree", "adjacent", "nonadjacent"))
+
+    def pair(x, linked):
+        shapes = []
+        if linked:
+            shapes.append(_segment(x - 24, 37, x + 24, 37, "research-highlight"))
+        return [*shapes, _dot(x - 24, 37, 5), _dot(x + 24, 37, 5)]
+
+    def neighborhoods(x):
+        return [f'<circle class="research-outline" cx="{x + offset}" cy="87" r="26"/>'
+                for offset in (-11, 11)]
+
+    body = [_beat(*pair(125, True), *pair(375, False)),
+            _beat(*neighborhoods(125), *neighborhoods(375),
+                  _text(125, 94, str(adjacent), "sv-big", "middle"),
+                  _text(375, 94, str(nonadjacent), "sv-big", "middle")),
+            _beat(_text(125, 143, "Shared if adjacent", "sv-check", "middle"),
+                  _text(375, 143, "Shared if nonadjacent", "sv-check", "middle"),
+                  _text(250, 178, f"{vertices} vertices · degree {degree}", "sv-target", "middle"))]
+    return body, ["The checker distinguishes adjacent and nonadjacent pairs.",
+                  f"Adjacent pairs share {adjacent} neighbors. Nonadjacent pairs share {nonadjacent}.",
+                  f"Every pair must agree in a graph with {vertices} vertices of degree {degree}."], 195
+
+
+def research_scene(spec, _catalog):
+    checker = spec["verify"]["checker"]
+    settings = spec["verify"]["parameters"]
+    if checker == "constant_weight":
+        body, captions, height = _cwc_picture(settings, round(1 / spec["solved_when"]["at_most"]))
+        caption = "Two example words show how Hamming distance is counted."
+    elif checker == "ramsey_lower":
+        body, captions, height = _ramsey_picture(settings, round(1 / spec["solved_when"]["at_most"]))
+        caption = "The two patterns a Ramsey certificate must avoid."
+    elif checker == "cage":
+        body, captions, height = _cage_picture(settings)
+        caption = "The cycle and local degree illustrate the two graph checks."
+    else:
+        body, captions, height = _srg_picture(settings)
+        caption = "The two kinds of vertex pairs and their required shared neighbors."
+    return {"svg": _svg(f"500 {height}", f"{caption} {' '.join(captions)}", body),
+            "caption": caption, "data": {"captions": captions}}
+
+
 KINDS = {"predict": series, "hadamard": matrix, "tensor_rank": tensor, "sorting_network": network,
          "ramsey": graph, "optimize": stream, "proof": proof,
-         "kissing": certificate, "majority_circuit": certificate, "wasm-tsp": point_tour, "wasm-sat": clause_chart}
+         "kissing": certificate, "majority_circuit": certificate, "wasm-tsp": point_tour, "wasm-sat": clause_chart,
+         "constant_weight": research_scene, "ramsey_lower": research_scene,
+         "cage": research_scene, "strongly_regular": research_scene}
 MODULES = {series: "series", matrix: "matrix", tensor: "tensor", network: "network",
            graph: "graph", stream: "stream", proof: "proof", certificate: "certificate",
-           prediction_scatter: "certificate", point_tour: "certificate", clause_chart: "certificate"}
+           prediction_scatter: "certificate", point_tour: "certificate", clause_chart: "certificate",
+           research_scene: "research"}
 
 
 def build(spec, catalog):

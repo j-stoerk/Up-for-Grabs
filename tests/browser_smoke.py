@@ -91,6 +91,19 @@ with sync_playwright() as pw:
     page.locator("[name=formula]").fill("gbar")
     page.wait_for_function("document.querySelector('.law-line animate, .law-dot animate, .residual animate')")
     assert page.locator("line.residual").count() >= 40
+    for slug in ("code-a16-6-7", "ramsey-4-6", "cage-3-13", "srg-88-27-6-9"):
+        page.goto(url + "/p/" + slug)
+        stage = page.locator('.stage[data-scene="research"]')
+        stage.scroll_into_view_if_needed()
+        assert stage.locator("svg [data-beat]").count() == 3
+        page.wait_for_function("""() => {
+            const canvas = document.querySelector('.stage.playing canvas');
+            if (!canvas || canvas.width <= 1) return false;
+            const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+            return pixels.some((channel, i) => i % 4 === 3 && channel > 0);
+        }""", timeout=10000)
+    stage.get_by_role("button", name="Replay").wait_for(state="visible", timeout=10000)
+    assert stage.locator("svg").is_visible()
     page.goto(url+"/?tab=records")
     actor = core.identity("browser-record")
     result = core.submit(actor, "logic-minimization",
@@ -113,7 +126,10 @@ with sync_playwright() as pw:
     reduced.keyboard.press("ArrowRight")
     assert reduced.locator("#step-2").is_visible()
     assert reduced.locator("canvas").count() == 0
+    reduced.goto(url+"/p/cage-3-13")
+    assert reduced.locator('.stage[data-scene="research"] svg').is_visible()
+    assert reduced.locator("html").get_attribute("data-motion") == "0"
     assert not errors, errors
-    print("Desktop/mobile layout, tour controls and tier-2 Canvas, reduced motion, no JS and playground morph passed.")
+    print("Desktop/mobile layout, tour controls, research scenes, tier-2 Canvas, reduced motion, no JS and playground morph passed.")
 server.should_exit = True
 thread.join(6)
