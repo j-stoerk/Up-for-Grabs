@@ -88,6 +88,19 @@ with sync_playwright() as pw:
     # Every visible tile sits wholly inside the viewport.
     assert page.evaluate("[...document.querySelectorAll('.mosaic > .tile')].filter(t => t.offsetParent)"
                          ".every(t => t.getBoundingClientRect().bottom <= innerHeight + 1)")
+    slow = browser.new_page(viewport={"width": 1312, "height": 850})
+    deferred = []
+    slow.route("**/site.js", lambda route: deferred.append(route))
+    slow.goto(url, wait_until="commit")
+    slow.wait_for_function("""() => {
+        const grid = document.querySelector(".mosaic");
+        return grid && getComputedStyle(grid).visibility === "hidden" && !grid.hasAttribute("data-fit");
+    }""")
+    assert deferred
+    deferred.pop().continue_()
+    slow.locator(".mosaic[data-fit]").wait_for()
+    assert slow.evaluate("document.documentElement.scrollHeight === innerHeight")
+    slow.close()
     idle = browser.new_page(viewport={"width": 1312, "height": 850})
     idle.clock.install()
     idle.goto(url)
@@ -186,6 +199,9 @@ with sync_playwright() as pw:
         stage = page.locator('.stage[data-scene="research"]')
         stage.scroll_into_view_if_needed()
         assert stage.locator("svg [data-beat]").count() == 3
+        assert stage.locator("svg").is_visible() and stage.locator("canvas").count() == 0
+        assert page.evaluate("performance.getEntriesByType('resource').every(r => !r.name.endsWith('/scene.js'))")
+        stage.get_by_role("button", name="Play animation").click()
         page.wait_for_function("""() => {
             const canvas = document.querySelector('.stage.playing canvas');
             if (!canvas || canvas.width <= 1) return false;
@@ -207,6 +223,9 @@ with sync_playwright() as pw:
     chip.wait_for(state="visible")
     assert chip.text_content() == "Record"
     no_js = browser.new_page(java_script_enabled=False)
+    no_js.goto(url)
+    assert no_js.locator(".mosaic").is_visible()
+    assert no_js.locator(".problem-tile:visible").count() == every
     no_js.goto(url+"/tour")
     assert no_js.locator(".tour-step:visible").count() == 6
     assert no_js.locator("svg.tour-art").count() == 6

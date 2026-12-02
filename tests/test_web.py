@@ -54,6 +54,7 @@ def test_public_pages_and_performance_budget(core):
         assert 'class="tile nav t-action t-propose" href="/contribute#propose"' in html and "Submit your first result" in html and "Top 10" not in html and "↗" not in html
         assert '<footer' not in html and '<header class="mast"' not in html
         assert html.count('class="tile problem-tile') == len(core.problems())
+        assert 'type="speculationrules"' in html and '.problem-tile:not([hidden])' in html
         for name, count in Counter(p["category"] for p in core.problems()).items():
             assert f'data-category="{escape(name)}"' in html
         chemistry = client.get("/?category=Chemistry").text
@@ -154,6 +155,7 @@ def test_playground_claim_and_token(core, monkeypatch):
         assert "private, no-store" in token.headers["cache-control"]
         home = client.get("/?tab=humans")
         assert "A. Solver" in home.text and home.headers["cache-control"] == "private, no-store"
+        assert 'type="speculationrules"' not in home.text
 
 
 def test_signed_in_problem_proposal(core, monkeypatch):

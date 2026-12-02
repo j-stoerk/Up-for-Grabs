@@ -65,13 +65,12 @@ const FONTS = {
 export function start() {
   if (!window.IntersectionObserver || !window.ResizeObserver) return;
   const tour = document.querySelector("#tour[data-module]");
-  if (tour) {
-    import(tour.dataset.module).then(mod => mod.start(tour)).catch(() => {});
-    return;
-  }
-  const region = document.querySelector("[data-scene][data-module]");
-  if (!region) return;
-  import(region.dataset.module).then(mod => run(region, mod)).catch(() => {});
+  if (tour) import(tour.dataset.module).then(mod => mod.start(tour)).catch(() => {});
+}
+
+export async function play(region) {
+  if (!window.IntersectionObserver || !window.ResizeObserver) return false;
+  return run(region, await import(region.dataset.module));
 }
 
 async function run(region, mod) {
@@ -94,8 +93,8 @@ async function run(region, mod) {
   caption.className = "scene-caption"; caption.setAttribute("aria-hidden", "true");
   const replay = document.createElement("button");
   replay.type = "button"; replay.className = "scene-replay";
-  replay.hidden = !region.hasAttribute("data-manual");
-  replay.textContent = region.hasAttribute("data-manual") ? "Play animation" : "↻ Replay";
+  replay.hidden = true;
+  replay.textContent = "↻ Replay";
   region.append(canvas);
   if (!scene.loop) region.append(caption, replay);
 
@@ -105,7 +104,7 @@ async function run(region, mod) {
   // clock.p(i) is the linear progress of beat i at the current time: 0 before, 1 after.
   const clock = {t: 0, p: i => i < 0 || i >= starts.length ? (i < 0 ? 1 : 0) : clamp((clock.t - starts[i]) / scene.beats[i].dur)};
 
-  let visible = false, frame = 0, last, slow = 0, shown = -1, done = false, playing = false;
+  let visible = false, frame = 0, last, slow = 0, shown = -1, playing = false;
   const resize = new ResizeObserver(() => {
     const dpr = Math.min(2, devicePixelRatio || 1);
     canvas.width = Math.max(1, Math.round(svg.clientWidth * dpr));
@@ -127,17 +126,16 @@ async function run(region, mod) {
     setTimeout(() => { caption.textContent = text; if (text && playing) caption.classList.add("on"); }, 140);
   }
   function finish() {
-    playing = false; done = true;
+    playing = false;
     region.classList.remove("playing");
     caption.classList.remove("on");
-    replay.textContent = "↻ Replay";
     replay.hidden = false;
   }
   function fallback() {
     cancelAnimationFrame(frame); canvas.remove(); caption.remove(); replay.remove();
     region.classList.remove("playing"); resize.disconnect(); observer.disconnect();
     document.documentElement.dataset.motion = "1";
-    done = true; playing = false;
+    playing = false;
   }
   function tick(now) {
     if (!visible || document.hidden || !playing) { last = undefined; return; }
@@ -156,7 +154,7 @@ async function run(region, mod) {
     frame = requestAnimationFrame(tick);
   }
   function play() {
-    clock.t = 0; shown = -1; done = false; playing = true; last = undefined;
+    clock.t = 0; shown = -1; playing = true; last = undefined;
     replay.hidden = true;
     region.classList.add("playing");
     cancelAnimationFrame(frame); frame = requestAnimationFrame(tick);
@@ -164,8 +162,7 @@ async function run(region, mod) {
   replay.addEventListener("click", play);
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible && !done && !playing && !region.hasAttribute("data-manual")) play();
-    else if (visible && playing) { cancelAnimationFrame(frame); frame = requestAnimationFrame(tick); }
+    if (visible && playing) { cancelAnimationFrame(frame); frame = requestAnimationFrame(tick); }
   }, {threshold: .35});
   observer.observe(region);
   document.addEventListener("visibilitychange", () => {
@@ -173,4 +170,6 @@ async function run(region, mod) {
     last = undefined;
     if (!document.hidden && visible && playing) frame = requestAnimationFrame(tick);
   });
+  play();
+  return true;
 }

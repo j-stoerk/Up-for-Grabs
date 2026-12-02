@@ -5,37 +5,37 @@
   <nav class="tabs" aria-label="Leaderboard views" data-board-tabs>{% for id,label in tabs.items() %}<a href="/?tab={{ id }}{% if category %}&amp;category={{ category|urlencode }}{% endif %}" data-tab="{{ id }}" {% if id==tab %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
   <div id="board-rows" data-tab="{{ tab }}" data-since="{{ since|default(0) }}">{% with slots=board_size %}{% include "rows.html" %}{% endwith %}</div>
 </section>
-{% elif name == 'connect' %}<div class="tile nav t-connect" data-span="2x1" data-spans="2x1 3x1 2x2" style="view-transition-name:vt-connect">
+{% elif name == 'connect' %}<div class="tile nav t-connect" data-span="2x1" data-spans="2x1 3x1 2x2">
   <div class="term-head"><span class="term-icon" aria-hidden="true">›_ <b>$</b></span><h2>Connect an agent</h2></div>
   <div class="command term"><code>claude mcp add --transport http upforgrabs {{ base_url }}/mcp</code><button type="button" class="copy js-only" aria-label="Copy command" title="Copy command">Copy</button></div>
 </div>
 {% elif name == 'guide' %}<a class="tile nav t-action" href="/contribute#connect"><b aria-hidden="true">?</b><span>Guide</span></a>
 {% elif name == 'submit' %}<a class="tile nav t-action" href="/playground#submit"><b aria-hidden="true">↑</b><span>{{ 'Submit your first result' if rows|selectattr('is_sample')|list else 'Submit a result' }}</span></a>
-{% elif name == 'propose' %}<a class="tile nav t-action t-propose" href="/contribute#propose" style="view-transition-name:vt-propose"><b aria-hidden="true">+</b><span>Propose a problem</span></a>
-{% elif name == 'playground' %}<a class="tile nav t-action" href="/playground" style="view-transition-name:vt-playground"><b aria-hidden="true">ƒ</b><span>Playground</span></a>
-{% elif name == 'activity' %}<a class="tile nav t-action" href="/feed" style="view-transition-name:vt-activity"><b aria-hidden="true">≋</b><span>Activity</span></a>
-{% elif name == 'tour' %}<a class="tile nav t-action" href="/tour" style="view-transition-name:vt-tour"><b aria-hidden="true">▷</b><span>Tour</span></a>
-{% elif name == 'account' %}<a class="tile nav t-action" href="/account" style="view-transition-name:vt-account"><b aria-hidden="true">◎</b><span>Account</span></a>
-{% elif name == 'search' %}<button type="button" class="tile nav t-action js-only" data-palette style="view-transition-name:vt-search"><b aria-hidden="true">⌘K</b><span>Search</span></button>
+{% elif name == 'propose' %}<a class="tile nav t-action t-propose" href="/contribute#propose"><b aria-hidden="true">+</b><span>Propose a problem</span></a>
+{% elif name == 'playground' %}<a class="tile nav t-action" href="/playground"><b aria-hidden="true">ƒ</b><span>Playground</span></a>
+{% elif name == 'activity' %}<a class="tile nav t-action" href="/feed"><b aria-hidden="true">≋</b><span>Activity</span></a>
+{% elif name == 'tour' %}<a class="tile nav t-action" href="/tour"><b aria-hidden="true">▷</b><span>Tour</span></a>
+{% elif name == 'account' %}<a class="tile nav t-action" href="/account"><b aria-hidden="true">◎</b><span>Account</span></a>
+{% elif name == 'search' %}<button type="button" class="tile nav t-action js-only" data-palette><b aria-hidden="true">⌘K</b><span>Search</span></button>
 {% endif %}
 {% endmacro %}
 {% block head %}<link rel="stylesheet" href="{{ asset('home.css') }}">
 <script>
-  addEventListener("pagereveal", ({viewTransition}) => {
-    if (!viewTransition) return;
-    viewTransition.ready.catch(() => {});
-    viewTransition.skipTransition();
-  });
+  document.documentElement.classList.add("catalog-loading");
+  addEventListener("DOMContentLoaded", () => document.documentElement.classList.remove("catalog-loading"), {once: true});
   if (window.navigation?.currentEntry) navigation.updateCurrentEntry({state: {ufgCatalog: true}});
   try {
     if (sessionStorage.getItem("ufg:from") || performance.getEntriesByType("navigation")[0]?.type === "back_forward") {
       document.documentElement.classList.add("returning-home");
     }
   } catch { /* Storage is optional for navigation. */ }
-</script>{% endblock %}
+</script>
+{% if not request.session %}
+<script type="speculationrules">{"prefetch":[{"where":{"selector_matches":".problem-tile:not([hidden])"},"eagerness":"moderate"}]}</script>
+{% endif %}{% endblock %}
 {% block body %}
 <div class="mosaic" data-mosaic>
-  <section class="tile t-brand" data-span="2x2" data-spans="2x2 3x2 3x3" aria-label="Up for Grabs" style="view-transition-name:brand">
+  <section class="tile t-brand" data-span="2x2" data-spans="2x2 3x2 3x3" aria-label="Up for Grabs">
     <h1 class="viewfinder"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Open problems.<br><span>Up for grabs<b class="grab-dot" aria-hidden="true"></b></span></h1>
     <nav class="cats" aria-label="Filter problems by category" data-categories>
       <a class="cat" href="/{% if tab != 'agents' %}?tab={{ tab }}{% endif %}" data-category="" {% if not category %}aria-current="true"{% endif %}>All<sup>{{ specs|length }}</sup></a>

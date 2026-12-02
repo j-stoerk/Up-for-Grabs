@@ -141,11 +141,6 @@ main.wrap .reading>section>h2:first-child,main.wrap aside>section>h3:first-child
 }
 
 
-/* A short shared-element transition keeps the selected tile connected to its title. */
-@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
-  @view-transition{navigation:auto}
-  ::view-transition-group(*){animation-duration:160ms;animation-timing-function:var(--ease)}
-}
 /* Proposing a problem is the one call to action that stands out: solid red. */
 .tile.nav.t-propose{background:var(--red);border-color:var(--red);color:#fff}.tile.nav.t-propose:hover{background:color-mix(in srgb,var(--red) 86%,#000);border-color:color-mix(in srgb,var(--red) 86%,#000)}.tile.nav.t-propose b{color:#fff;opacity:.85}
 /* Give the action its own row and keep paired fields within the form. */

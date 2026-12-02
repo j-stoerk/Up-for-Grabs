@@ -15,9 +15,10 @@
   // Tier 1: every figure draws itself in once it scrolls into view. Lines trace left to right,
   // marks pop in by x position, fills and labels fade. The page's primary scene is left to the
   // tier-2 film on capable desktops. Everything ends on the unchanged server-rendered SVG.
+  const problemPage = document.querySelector("[data-problem]");
   const primary = document.querySelector("#tour[data-module]") || document.querySelector("[data-scene][data-module]");
   const filmCandidate = !limited && !matchMedia("(pointer: coarse)").matches && primary;
-  const figures = reduced || !window.IntersectionObserver || !Element.prototype.animate ? [] :
+  const figures = problemPage || reduced || !window.IntersectionObserver || !Element.prototype.animate ? [] :
     [...document.querySelectorAll(".stage svg, svg.data-chart, svg.pareto, svg.trend, svg.spark")]
       .filter((svg, i, all) => all.indexOf(svg) === i && !(filmCandidate && primary.contains(svg)));
   const drawIn = svg => {
@@ -61,13 +62,28 @@
     for (const svg of figures) seen.observe(svg);
   }
 
-  // A problem page plays its figure's film straight away, once the page transition has settled;
-  // the film itself falls back to the static picture if frames run slow.
-  if (filmCandidate && document.querySelector("[data-problem]")) {
-    setTimeout(() => {
-      root.dataset.motion = "2";
-      import(sceneURL).then(m => m.start()).catch(() => { root.dataset.motion = "1"; });
-    }, 450);
+  if (problemPage) {
+    if (filmCandidate) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "scene-replay scene-play";
+      button.textContent = "Play animation";
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        button.textContent = "Loading animation…";
+        try {
+          const motion = await import(sceneURL);
+          if (await motion.play(primary)) {
+            root.dataset.motion = "2";
+            button.remove();
+            return;
+          }
+        } catch { /* The static figure remains visible. */ }
+        button.disabled = false;
+        button.textContent = "Play animation";
+      });
+      primary.append(button);
+    }
   } else if (filmCandidate || (!limited && !matchMedia("(pointer: coarse)").matches && document.querySelector(".tour-step,#formula-form"))) {
     const probe = () => {
       if (document.hidden) return;
@@ -337,10 +353,6 @@
     });
     categorySelect.addEventListener("change", () => filterBy(cats.find(link => link.dataset.category === categorySelect.value)));
     pager.addEventListener("click", () => { pageIndex++; layout(true); });
-    // The clicked tile opens into the problem page header across the navigation.
-    for (const tile of tiles) tile.addEventListener("click", () => {
-      tile.style.viewTransitionName = "problem-" + tile.pathname.split("/").pop();
-    });
     let resizeTimer;
     addEventListener("resize", () => {
       clearTimeout(resizeTimer);
@@ -381,8 +393,7 @@
     nav.traverseTo(previous.key).committed.catch(() => location.assign(link.href));
   });
   // Returning from a problem can restore the catalog arrangement.
-  const problemHead = document.querySelector("[data-problem]");
-  if (problemHead) try { sessionStorage.setItem("ufg:from", problemHead.dataset.problem); } catch { /* private mode */ }
+  if (problemPage) try { sessionStorage.setItem("ufg:from", problemPage.dataset.problem); } catch { /* private mode */ }
   const palette = document.getElementById("palette");
   const openPalette = () => {
     palette.showModal();
@@ -437,24 +448,6 @@
         }
       });
     }
-  }
-
-  const solved = document.querySelector("[data-explained]");
-  if (solved && !limited) {
-    const key = "explained:" + solved.dataset.explained;
-    try {
-      if (!sessionStorage.getItem(key)) {
-        sessionStorage.setItem(key, "seen");
-        document.querySelector(".stage[data-module]")?.setAttribute("data-manual", "");
-        const reveal = document.createElement("span");
-        reveal.className = "daybreak";
-        reveal.setAttribute("aria-hidden", "true");
-        solved.append(reveal);
-        move(reveal, [{opacity:.9,transform:"scaleX(1)"},{opacity:0,transform:"scaleX(1.05)"}], 720)
-          ?.finished.then(() => reveal.remove(), () => reveal.remove());
-        move(solved.querySelector(".page-title"), [{opacity:.35,transform:"translateY(8px)"},{opacity:1,transform:"none"}], 560);
-      }
-    } catch { /* An ephemeral session can still read the explained problem. */ }
   }
 
   const form = document.getElementById("formula-form");
