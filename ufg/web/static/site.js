@@ -111,8 +111,8 @@
   const mosaic = document.querySelector("[data-mosaic]");
   if (mosaic) {
     const tiles = [...mosaic.querySelectorAll(".problem-tile")];
-    const pager = mosaic.querySelector("[data-pager]");
-    const next = pager.querySelector("[data-next]"), rotation = pager.querySelector("[data-rotation]");
+    const pager = mosaic.querySelector("[data-pager]"), pagerLabel = pager.querySelector("[data-pager-label]");
+    const rotation = mosaic.querySelector("[data-rotation]");
     const cats = [...document.querySelectorAll("[data-categories] [data-category]")];
     let category = cats.find(c => c.hasAttribute("aria-current"))?.dataset.category || "", pageIndex = 0;
     const fits = () => matchMedia("(min-width: 760px) and (min-height: 540px)").matches;
@@ -122,7 +122,7 @@
     const fixedTiles = () => [...mosaic.children].filter(el => el.classList.contains("tile") &&
       !el.classList.contains("problem-tile") && el !== pager && getComputedStyle(el).display !== "none");
 
-    function pack(cols, rows, items, grow, paged) {
+    function pack(cols, rows, items, grow) {
       const grid = Array.from({length: rows}, () => Array(cols).fill(null));
       const fitsAt = (c, r, w, h) => r + h <= rows && c + w <= cols &&
         grid.slice(r, r + h).every(line => line.slice(c, c + w).every(cell => !cell));
@@ -138,13 +138,7 @@
         if (!spots.length) return null;
         const [c, r] = pick(spots); placed.set(el, put(el, c, r, w, h));
       }
-      const singles = items.filter(el => spanOf(el)[0] * spanOf(el)[1] === 1);
-      if (paged) for (const el of singles) {
-        const kept = lastSpots.get(keyOf(el));
-        if (kept && fitsAt(kept[0], kept[1], 1, 1)) placed.set(el, put(el, kept[0], kept[1], 1, 1));
-      }
-      for (const el of singles) {
-        if (placed.has(el)) continue;
+      for (const el of items.filter(el => spanOf(el)[0] * spanOf(el)[1] === 1)) {
         const wide = grow.has(el);
         let spot = null;
         for (let r = 0; r < rows && !spot; r++) for (let c = 0; c < cols && !spot; c++) {
@@ -158,7 +152,7 @@
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
         if (grid[r][c]) continue;
         const near = [[c - 1, r, "x"], [c + 1, r, "x"], [c, r - 1, "y"], [c, r + 1, "y"]].find(([x, y]) => {
-          const el = grid[y]?.[x]; const box = el && (!paged || el.classList.contains("problem-tile")) && placed.get(el);
+          const el = grid[y]?.[x]; const box = el && placed.get(el);
           return box && box[2] === 1 && box[3] === 1;
         });
         if (!near) continue;
@@ -185,6 +179,61 @@
     let saved = null, pageSpans = {};
     try { saved = restoring ? JSON.parse(sessionStorage.getItem("ufg:mosaic") || "null") : null; } catch { saved = null; }
     if (saved?.category === category) pageIndex = saved.pageIndex || 0;
+
+    const timers = new Set();
+    let waiting = [], placements, remember = () => {};
+    let paused = limited;
+    try { paused ||= sessionStorage.getItem("ufg:rotate") === "false"; } catch { /* private mode */ }
+    function place(el, [c, r, w, h]) {
+      el.style.gridColumn = `${c + 1} / span ${w}`;
+      el.style.gridRow = `${r + 1} / span ${h}`;
+      if (el.classList.contains("problem-tile")) el.toggleAttribute("data-grown", w * h > 1);
+    }
+    function stopRotation() {
+      for (const timer of timers) clearTimeout(timer);
+      timers.clear();
+    }
+    function scheduleTile(tile) {
+      const timer = setTimeout(() => {
+        timers.delete(timer);
+        if (document.hidden) return;
+        // Hold a tile in place while someone is reading or following its link.
+        if (!tile.matches(":hover, :focus") && !document.querySelector("dialog[open]")) {
+          const incoming = waiting.shift(), box = placements.get(tile);
+          tile.hidden = true;
+          place(incoming, box);
+          incoming.style.removeProperty("--d");
+          incoming.hidden = false;
+          waiting.push(tile);
+          placements.delete(tile);
+          placements.set(incoming, box);
+          tile = incoming;
+        }
+        scheduleTile(tile);
+      }, 7000 + Math.random() * 6000);
+      timers.add(timer);
+    }
+    function restartRotation() {
+      stopRotation();
+      if (paused || document.hidden || rotation.hidden) return;
+      for (const tile of tiles) if (!tile.hidden) scheduleTile(tile);
+    }
+    function labelRotation() {
+      rotation.setAttribute("aria-pressed", String(paused));
+      rotation.textContent = paused ? "▶" : "Ⅱ";
+      rotation.title = paused ? "Resume problem rotation" : rotation.getAttribute("aria-label");
+    }
+    rotation.addEventListener("click", () => {
+      paused = !paused;
+      try { sessionStorage.setItem("ufg:rotate", String(!paused)); } catch { /* private mode */ }
+      labelRotation();
+      restartRotation();
+    });
+    labelRotation();
+    document.addEventListener("visibilitychange", restartRotation);
+    addEventListener("pagehide", () => { remember(); stopRotation(); });
+    addEventListener("pageshow", event => { if (event.persisted) restartRotation(); });
+
     function plan(chosen) {
       const style = getComputedStyle(mosaic), gap = parseFloat(style.rowGap) || 10;
       const width = mosaic.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
@@ -196,7 +245,10 @@
       const paged = chosen.length > room, size = paged ? Math.max(1, room - 1) : chosen.length;
       const pages = Math.max(1, Math.ceil(chosen.length / Math.max(1, size)));
       pageIndex %= pages;
-      const shown = chosen.slice(pageIndex * size, pageIndex * size + size);
+      const page = chosen.slice(pageIndex * size, pageIndex * size + size);
+      const restored = saved?.cells && saved.category === category
+        ? chosen.filter(el => Object.hasOwn(saved.cells, keyOf(el))) : [];
+      const shown = restored.length === page.length ? restored : page;
       const displayed = fixedCells + shown.length + (paged ? 1 : 0);
       // The final page uses the same grid shape as the full pages.
       const total = paged ? fixedCells + size + 1 : displayed;
@@ -214,6 +266,8 @@
     }
 
     const layout = animate => {
+      stopRotation();
+      rotation.hidden = true;
       const chosen = tiles.filter(t => !category || t.dataset.category === category);
       const before = animate ? new Map([...mosaic.children].map(el => [el, el.getBoundingClientRect()])) : null;
       [...mosaic.children].forEach(clear);
@@ -222,7 +276,6 @@
         delete mosaic.dataset.fit; document.body.classList.remove("fit");
         for (const t of tiles) t.hidden = !chosen.includes(t);
         pager.hidden = true;
-        staggerSolved();
         return;
       }
       mosaic.dataset.fit = ""; document.body.classList.add("fit");
@@ -236,7 +289,7 @@
       if (g.paged) {
         const rest = chosen.length - pageIndex * g.size - g.shown.length;
         pager.querySelector("[data-pager-more]").textContent = rest > 0 ? `${rest} more` : "Back to the start";
-        next.querySelector("[data-pager-label]").textContent = `Page ${pageIndex + 1} of ${g.pages}`;
+        pagerLabel.textContent = `Page ${pageIndex + 1} of ${g.pages}`;
       }
       const items = [...mosaic.children].filter(el => el.classList.contains("tile") && !el.hidden && getComputedStyle(el).display !== "none");
       const signature = [g.cols, g.rows, category, pageIndex, items.map(keyOf).sort().join(",")].join("/");
@@ -249,18 +302,14 @@
       saved = null;
       for (let extra = g.spare, tries = 0; extra >= 0 && !placed; tries = (tries + 1) % 3, extra -= tries ? 0 : 1) {
         const grow = new Set([...g.shown].sort(() => Math.random() - .5).slice(0, extra));
-        placed = pack(g.cols, g.rows, items, grow, g.paged);
+        placed = pack(g.cols, g.rows, items, grow);
       }
       if (!placed) return;
       mosaic.style.gridTemplateColumns = `repeat(${g.cols}, minmax(0, 1fr))`;
       mosaic.style.gridTemplateRows = `repeat(${g.rows}, minmax(0, 1fr))`;
       mosaic.style.setProperty("--cell-w", g.cellW + "px");
       mosaic.style.setProperty("--cell-h", g.cellH + "px");
-      for (const [el, [c, r, w, h]] of placed) {
-        el.style.gridColumn = `${c + 1} / span ${w}`;
-        el.style.gridRow = `${r + 1} / span ${h}`;
-        if (el.classList.contains("problem-tile") && w * h > 1) el.dataset.grown = "";
-      }
+      for (const [el, box] of placed) place(el, box);
       if (brandTile) {
         const box = brandTile.getBoundingClientRect();
         brandTile.style.setProperty("--tile-w", box.width + "px"); brandTile.style.setProperty("--tile-h", box.height + "px");
@@ -273,19 +322,29 @@
         if (next) { spans[keyOf(tight)] = next; saved = {spans}; return layout(animate); }
       }
       pageSpans = spans;
-      for (const [el, box] of placed) if (!el.classList.contains("problem-tile")) lastSpots.set(keyOf(el), box);
-      staggerSolved();
-      try {
-        sessionStorage.setItem("ufg:mosaic", JSON.stringify({signature, spans, category, pageIndex,
-          cells: Object.fromEntries([...placed].map(([el, box]) => [keyOf(el), box]))}));
-      } catch { /* storage full or disabled */ }
+      for (const [el, box] of placed) if (box[2] * box[3] > 1 && !el.classList.contains("problem-tile")) lastSpots.set(keyOf(el), box);
+      placements = placed;
+      const index = pageIndex, filter = category;
+      remember = () => {
+        const cells = Object.fromEntries([...placed].map(([el, box]) => [keyOf(el), box]));
+        const current = [g.cols, g.rows, filter, index, Object.keys(cells).sort().join(",")].join("/");
+        try {
+          sessionStorage.setItem("ufg:mosaic", JSON.stringify({signature: current, spans, category: filter, pageIndex: index, cells}));
+        } catch { /* storage full or disabled */ }
+      };
+      remember();
+      waiting = chosen.filter(tile => tile.hidden);
+      if (waiting.length && placed.has(pager) && matchMedia("(hover: hover)").matches) {
+        place(rotation, placed.get(pager));
+        rotation.hidden = false;
+        restartRotation();
+      }
       if (!before || root.dataset.motion === "0") return;
       // Tiles that stay glide from where they were; new ones grow in.
       let i = 0;
       for (const [el] of placed) {
         const a = before.get(el), b = el.getBoundingClientRect();
         if (a && a.width) {
-          if (a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height) continue;
           el.animate([{transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`, transformOrigin: "0 0"},
                       {transform: "none", transformOrigin: "0 0"}], {duration: 420, easing: ease});
         } else {
@@ -293,25 +352,6 @@
         }
       }
     };
-    let rotating = !reduced && matchMedia("(hover: hover)").matches, rotationTimer;
-    try { rotating = !reduced && (sessionStorage.getItem("ufg:rotate") ?? String(rotating)) === "true"; } catch { /* private mode */ }
-    const labelRotation = () => { rotation.textContent = rotating ? "Pause rotation" : "Start rotation"; };
-    const advance = () => { pageIndex++; layout(true); };
-    function scheduleRotation() {
-      clearTimeout(rotationTimer);
-      if (!rotating || pager.hidden || document.hidden) return;
-      rotationTimer = setTimeout(() => {
-        if (!mosaic.querySelector(".problem-tile:hover, :focus-visible") && !palette.open) advance();
-        scheduleRotation();
-      }, 10000);
-    }
-    rotation.addEventListener("click", () => {
-      rotating = !rotating;
-      try { sessionStorage.setItem("ufg:rotate", rotating); } catch { /* private mode */ }
-      labelRotation();
-      scheduleRotation();
-    });
-    document.addEventListener("visibilitychange", scheduleRotation);
     for (const link of cats) link.addEventListener("click", event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
@@ -319,9 +359,8 @@
       category = link.dataset.category; pageIndex = 0;
       history.replaceState(null, "", link.href);
       layout(true);
-      scheduleRotation();
     });
-    next.addEventListener("click", () => { advance(); scheduleRotation(); });
+    pager.addEventListener("click", () => { pageIndex++; layout(true); });
     // The clicked tile opens into the problem page header across the navigation.
     for (const tile of tiles) tile.addEventListener("click", () => {
       tile.style.viewTransitionName = "problem-" + tile.pathname.split("/").pop();
@@ -329,17 +368,15 @@
     let resizeTimer;
     addEventListener("resize", () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(() => { pageSpans = {}; layout(false); scheduleRotation(); }, 120);
+      resizeTimer = setTimeout(() => { pageSpans = {}; layout(false); }, 120);
     });
-    function staggerSolved() {
-      const solved = [...mosaic.querySelectorAll(".is-solved:not([hidden])")].map(el => [el, el.getBoundingClientRect()])
-        .sort((a, b) => a[1].top - b[1].top || a[1].left - b[1].left).map(([el]) => el);
-      const step = Math.min(2.1, 3.4 / Math.max(1, solved.length));
-      solved.forEach((el, i) => el.style.setProperty("--d", (.6 + i * step + Math.random() * step * .45).toFixed(2) + "s"));
-    }
     layout(false);
-    labelRotation();
-    scheduleRotation();
+    // Solved problems check themselves off one after another in reading order, overlapping,
+    // and all finish within about three seconds.
+    const solved = [...mosaic.querySelectorAll(".is-solved:not([hidden])")].map(el => [el, el.getBoundingClientRect()])
+      .sort((a, b) => a[1].top - b[1].top || a[1].left - b[1].left).map(([el]) => el);
+    const step = Math.min(2.1, 6.4 / Math.max(1, solved.length));
+    solved.forEach((el, i) => el.style.setProperty("--d", (.6 + i * step + Math.random() * step * .45).toFixed(2) + "s"));
     // Leaderboard views switch in place; the mosaic stays exactly as it is.
     const boardRows = document.getElementById("board-rows");
     for (const tab of document.querySelectorAll("[data-board-tabs] a")) tab.addEventListener("click", async event => {

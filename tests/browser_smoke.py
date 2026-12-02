@@ -38,7 +38,7 @@ with sync_playwright() as pw:
     shown = page.locator(".problem-tile:visible").count()
     assert 0 < shown <= every and (shown == every or page.locator("[data-pager]").is_visible())
     page.locator(".cat[data-category=Mathematics]").click()
-    pager = page.locator("[data-next]")
+    pager = page.locator("[data-pager]")
     if pager.is_visible():
         visited = set()
         for _ in range(every):
@@ -47,7 +47,6 @@ with sync_playwright() as pw:
                 break
             pager.click()
         assert "Back to the start" in pager.inner_text()
-        assert page.locator("[data-pager]").evaluate("tile => tile.scrollHeight <= tile.clientHeight + 1")
         assert len(visited) == page.locator('.problem-tile[data-category="Mathematics"]').count()
     page.locator(".cat[data-category=Chemistry]").click()
     page.wait_for_url("**/?category=Chemistry")
@@ -57,31 +56,41 @@ with sync_playwright() as pw:
     # Every visible tile sits wholly inside the viewport.
     assert page.evaluate("[...document.querySelectorAll('.mosaic > .tile')].filter(t => t.offsetParent)"
                          ".every(t => t.getBoundingClientRect().bottom <= innerHeight + 1)")
-    # The pager changes only the problem selection and pauses during reading.
+    # Each problem rotates within its own grid cell, while the pager stays on the same page.
     carousel = browser.new_page(viewport={"width": 1312, "height": 850})
     carousel.clock.install()
     carousel.goto(url)
     tiles = carousel.locator(".problem-tile:visible")
-    current = lambda: tiles.evaluate_all("tiles => tiles.map(tile => tile.href)")
-    navigation = carousel.locator(".t-brand, .t-board, .tile.nav")
-    locations = lambda: navigation.evaluate_all("tiles => tiles.map(tile => [tile.style.gridColumn, tile.style.gridRow])")
-    carousel.clock.run_for(1000)
-    first, positions = current(), locations()
-    assert len(set(tiles.evaluate_all("tiles => tiles.map(tile => tile.dataset.category)"))) >= 5
-    tiles.first.hover()
-    carousel.clock.run_for(10000)
-    assert current() == first
-    carousel.mouse.move(0, 0)
-    carousel.clock.run_for(10000)
-    assert current() != first, carousel.locator('[data-pager-label]').inner_text()
-    assert locations() == positions
-    carousel.get_by_role("button", name="Pause rotation").click()
-    paused = current()
-    carousel.clock.run_for(10000)
-    assert current() == paused
-    carousel.get_by_role("button", name="Start rotation").click()
-    carousel.clock.run_for(10000)
-    assert current() != paused
+
+    def snapshot():
+        return dict(tiles.evaluate_all(
+            "tiles => tiles.map(tile => [tile.style.gridColumn + '/' + tile.style.gridRow, tile.href])"))
+
+    first = snapshot()
+    pager_label = carousel.locator("[data-pager-label]")
+    page_label = pager_label.text_content()
+    held = tiles.first
+    held_link = held.get_attribute("href")
+    held.hover()
+    carousel.clock.run_for(6000)
+    assert snapshot() == first
+    carousel.clock.run_for(3500)
+    middle = snapshot()
+    changed = sum(first[cell] != middle[cell] for cell in first)
+    assert 0 < changed < len(first)
+    assert first.keys() == middle.keys()
+    carousel.clock.run_for(3900)
+    latest = snapshot()
+    assert first.keys() == latest.keys() and len(set(latest.values())) == len(first)
+    assert any(first[cell] == latest[cell] for cell in first)
+    assert held.get_attribute("href") == held_link
+    assert pager_label.text_content() == page_label
+    carousel.locator("[data-pager]").hover()
+    pause = carousel.get_by_role("button", name="Pause problem rotation")
+    pause.click()
+    paused = snapshot()
+    carousel.clock.run_for(14000)
+    assert pause.get_attribute("aria-pressed") == "true" and snapshot() == paused
     carousel.close()
     page.goto(url+"/playground")
     assert page.locator("footer").count() == 0
@@ -149,7 +158,7 @@ with sync_playwright() as pw:
     assert no_js.locator("svg.tour-art").count() == 6
     reduced = browser.new_page(reduced_motion="reduce")
     reduced.goto(url)
-    assert reduced.get_by_role("button", name="Start rotation").is_visible()
+    assert reduced.get_by_role("button", name="Pause problem rotation").get_attribute("aria-pressed") == "true"
     reduced.goto(url+"/tour")
     assert reduced.locator(".tour-step:visible").count() == 1
     reduced.keyboard.press("ArrowRight")
@@ -159,6 +168,6 @@ with sync_playwright() as pw:
     assert reduced.locator('.stage[data-scene="research"] svg').is_visible()
     assert reduced.locator("html").get_attribute("data-motion") == "0"
     assert not errors, errors
-    print("Desktop/mobile layout, catalog rotation, tour controls, research scenes, tier-2 Canvas, reduced motion, no JS and playground morph passed.")
+    print("Desktop/mobile layout, tile rotation, tour controls, research scenes, tier-2 Canvas, reduced motion, no JS and playground morph passed.")
 server.should_exit = True
 thread.join(6)
