@@ -42,11 +42,14 @@ with sync_playwright() as pw:
     tiles = page.locator(".problem-tile:visible")
     assert tiles.count() >= 3 and all(t == "Chemistry" for t in tiles.evaluate_all("ts => ts.map(t => t.dataset.category)"))
     assert page.evaluate("document.documentElement.scrollHeight === innerHeight")
+    # Every visible tile sits wholly inside the viewport.
+    assert page.evaluate("[...document.querySelectorAll('.mosaic > .tile')].filter(t => t.offsetParent)"
+                         ".every(t => t.getBoundingClientRect().bottom <= innerHeight + 1)")
     page.goto(url+"/playground")
-    assert page.locator("footer").inner_text() == "© 2026"
-    assert page.locator(".mast-inner > nav").get_by_role("link", name="Tour", exact=True).count() == 1
-    a, b = [page.locator(selector).bounding_box()["height"] for selector in ("[data-palette]", ".head-control[href='/account']")]
-    assert a == b == 34, (a, b)
+    assert page.locator("footer").count() == 0
+    assert page.locator(".tilebar-inner").get_by_role("link", name="Tour", exact=True).count() == 1
+    a, b = [page.locator(selector).bounding_box()["height"] for selector in (".tilebar [data-palette]", ".tilebar a[href='/account']")]
+    assert a == b, (a, b)
     page.goto(url)
     for width in (1312, 1170, 1081, 1024, 941, 880, 630, 390, 320):
         page.set_viewport_size({"width":width, "height":825})

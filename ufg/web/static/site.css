@@ -142,92 +142,76 @@ blockquote{border-left:2px solid var(--line);padding-left:1rem;margin-left:0}cit
 @media(max-width:630px){.js .head-actions .key{display:none!important}.head-actions a,.mobile-menu summary{white-space:nowrap}}
 .problem-board{margin:1.6rem 0 .6rem}.problem-board .section-title h2{font-size:1.25rem}.baseline-row th,.baseline-row td{color:var(--soft)}
 svg[data-draw=pending]>*:not(defs){opacity:0}@media print{svg[data-draw]>*{opacity:1!important}}
-/* Tile homepage: the whole viewport is one grid of tiles and the page itself never scrolls. */
-body.tiles{background:var(--paper)}
-.bento-main{display:block}
-.bento{height:100vh;height:100dvh;padding:12px;display:grid;gap:10px;
-  grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:1fr 1fr auto repeat(5,1fr);
-  grid-template-areas:
-  "brand brand brand brand chart chart chart chart board board board board"
-  "brand brand brand brand chart chart chart chart board board board board"
-  "cats cats cats cats cats cats cats cats board board board board"
-  "probs probs probs probs probs probs probs probs board board board board"
-  "probs probs probs probs probs probs probs probs board board board board"
-  "probs probs probs probs probs probs probs probs connect connect connect connect"
-  "probs probs probs probs probs probs probs probs propose propose play feed"
-  "probs probs probs probs probs probs probs probs tour acct search search"}
-body.tiles{overflow:hidden}
+/* The tile site. The homepage is one mosaic: on a desktop it fills the viewport and never scrolls. */
 .tile{position:relative;min-width:0;min-height:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
-  overflow:hidden;text-decoration:none;color:inherit;transition:border-color .18s var(--ease),transform .18s var(--ease),background .18s var(--ease)}
+  overflow:hidden;text-decoration:none;color:inherit;transition:border-color .18s var(--ease),transform .18s var(--ease)}
 a.tile:hover,button.tile:hover{text-decoration:none;border-color:var(--ink);transform:translateY(-2px)}
 button.tile{font:inherit;text-align:left;cursor:pointer}
 .tile h2{margin:0;font-size:.95rem;font-weight:600;letter-spacing:-.01em}
 .tile-head{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem;margin-bottom:.4rem}
 .tile-head a{font:.72rem var(--mono);color:var(--soft);text-decoration:none}
-.t-brand{grid-area:brand;display:flex;flex-direction:column;justify-content:space-between;background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.t-brand .wordmark{font-size:.95rem}.t-brand .mark{filter:invert(1)}
-.t-brand h1{margin:0;font-size:min(3.9vw,7.4vh);line-height:.95;letter-spacing:-.065em;font-weight:600}
-.t-brand h1 span{opacity:.55}
-.t-brand p{margin:0;font-size:.8rem;opacity:.7;max-width:34ch}
-.t-chart{grid-area:chart;display:flex;flex-direction:column;padding:10px 12px 10px}
-.t-chart .field{flex:1;min-height:0;display:flex;align-items:center}.t-chart .stage{width:100%}
-.t-chart .data-chart{max-height:100%}
-.tile-label{display:flex;justify-content:space-between;gap:.5rem;font:.7rem var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
-.tile-label span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.t-board{grid-area:board;display:flex;flex-direction:column}
+.bento-main{display:block}
+.mosaic{padding:12px;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));grid-auto-rows:minmax(104px,auto);grid-auto-flow:row dense;min-height:100vh}
+.js .mosaic[data-fit]{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+body.tiles:has(.mosaic[data-fit]){overflow:hidden}
+.t-brand{grid-column:span 3;grid-row:span 2;display:flex;flex-direction:column;justify-content:space-between;background:var(--ink);color:var(--paper);border-color:var(--ink);container-type:size}
+.t-brand p{margin:0;font-size:.78rem;opacity:.7;max-width:36ch}
+.viewfinder{position:relative;align-self:flex-start;margin:0;padding:.16em .3em .2em;font-size:min(10.5cqw,30cqh);line-height:.94;letter-spacing:-.06em;font-weight:620}
+.viewfinder span{opacity:.6}
+.corner{position:absolute;width:.34em;height:.34em;border:0 solid currentColor}
+.corner.tl{top:0;left:0;border-width:.055em 0 0 .055em}.corner.tr{top:0;right:0;border-width:.055em .055em 0 0}
+.corner.bl{bottom:0;left:0;border-width:0 0 .055em .055em}.corner.br{bottom:0;right:0;border-width:0 .055em .055em 0}
+.grab-dot{display:inline-block;width:.16em;height:.16em;margin-left:.05em;border-radius:50%;background:var(--red);opacity:1}
+.t-cats{grid-column:span 2;grid-row:span 2;display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;padding:12px}
+.cat{display:inline-flex;align-items:center;gap:.35rem;padding:.26rem .6rem;border:1px solid var(--line);border-radius:999px;font-size:.74rem;text-decoration:none;white-space:nowrap}
+.cat:hover{border-color:var(--ink);text-decoration:none}.cat b{font:500 .66rem var(--mono);color:var(--soft)}
+.cat[aria-current]{background:var(--ink);color:var(--paper);border-color:var(--ink)}.cat[aria-current] b{color:inherit;opacity:.7}
+.t-board{grid-column:span 3;grid-row:span 3;display:flex;flex-direction:column}
 .t-board .tabs{display:flex;gap:.2rem;flex-wrap:wrap;margin:0 0 .35rem;padding:0;border:0}
-.t-board .tabs a{font-size:.72rem;padding:.2rem .5rem;border-radius:999px;color:var(--soft);text-decoration:none;border:1px solid transparent}
+.t-board .tabs a{font-size:.7rem;padding:.18rem .48rem;border-radius:999px;color:var(--soft);text-decoration:none;border:1px solid transparent}
 .t-board .tabs a[aria-current]{color:var(--ink);border-color:var(--line);background:var(--wash)}
 .t-board #board-rows{flex:1;min-height:0;overflow:hidden;position:relative}
 .t-board .table-wrap{overflow:hidden}.t-board .optional-col{display:none}
-.t-board td,.t-board th{padding:.32rem .35rem;font-size:.76rem}.t-board thead th{padding-block:.35rem;font-size:.62rem}
+.t-board td,.t-board th{padding:.3rem .35rem;font-size:.75rem}.t-board thead th{padding-block:.3rem;font-size:.6rem}
 .t-board .avatar{width:1.2rem;height:1.2rem;font-size:.6rem}.t-board .sample-note{padding:.4rem 0 0;font-size:.62rem}
-.t-cats{grid-area:cats;display:flex;gap:6px;min-width:0}
-.cat{flex:1 1 auto;display:flex;align-items:center;justify-content:space-between;gap:.45rem;padding:8px 11px;border-radius:999px;font-size:.76rem;white-space:nowrap}
-.cat span{overflow:hidden;text-overflow:ellipsis}.cat b{font:500 .7rem var(--mono);color:var(--soft)}
-.cat[aria-current]{background:var(--ink);color:var(--paper);border-color:var(--ink)}.cat[aria-current] b{color:inherit;opacity:.7}
-.t-problems{grid-area:probs;min-height:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));grid-auto-rows:minmax(92px,1fr);overflow:auto;align-content:start}
-.js .t-problems[data-paged]{overflow:hidden;align-content:stretch}
-.problem-tile{display:flex;flex-direction:column;gap:.3rem;padding:11px 12px;border-radius:12px;container-type:size}
-.problem-tile .foot{margin-top:auto}
-
-.problem-tile .meta{display:flex;justify-content:space-between;align-items:center;font:.62rem var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
-.problem-tile strong{font-size:.84rem;font-weight:560;line-height:1.2;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.problem-tile .foot{display:flex;justify-content:space-between;font:.62rem var(--mono);color:var(--soft)}
-.status-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--soft);flex:none}
-.status-dot.explained{background:var(--green);border-color:var(--green)}.status-dot.contested{background:var(--amber);border-color:var(--amber)}
-.pager{display:flex;flex-direction:column;justify-content:space-between;background:var(--wash);border-style:dashed;border-radius:12px;padding:11px 12px;font-size:.8rem;color:var(--soft)}
-.pager b{font-size:1.3rem;color:var(--ink);align-self:flex-end}.pager strong{display:block;color:var(--ink);font-size:.95rem}.pager small{font:.66rem var(--mono)}
-.t-connect{grid-area:connect;display:flex;flex-direction:column;justify-content:space-between}
+.t-connect{grid-column:span 3;display:flex;flex-direction:column;justify-content:space-between}
 .t-connect .command code{padding:.5rem .6rem;font-size:.68rem}
 .t-action{display:flex;flex-direction:column;justify-content:space-between;padding:12px 14px}
-.t-action b{font:500 1.15rem var(--mono);color:var(--soft)}.t-action span{font-size:.84rem;font-weight:560}
-.t-propose{grid-area:propose;background:var(--red);border-color:var(--red);color:#fff}.t-propose b{color:#fff}
-.t-search{grid-area:search}
-.bento>a.t-action[href="/playground"]{grid-area:play}.bento>a.t-action[href="/feed"]{grid-area:feed}
-.bento>a.t-action[href="/tour"]{grid-area:tour}.bento>a.t-action[href="/account"]{grid-area:acct}
-/* Without JavaScript the search tile is hidden; the account tile takes its row space. */
-html:not(.js) .bento>a.t-action[href="/account"]{grid-column:span 3}
-/* Short or narrow screens: the same tiles, stacked into a scrolling grid. */
-@media(max-width:1000px),(max-height:600px){
-  body.tiles{overflow:auto}
-  .bento{height:auto;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(96px,auto);
-    grid-template-areas:"brand brand brand brand" "brand brand brand brand" "chart chart chart chart" "chart chart chart chart"
-    "cats cats cats cats" "probs probs probs probs" "board board board board" "connect connect connect connect"
-    "propose propose play feed" "tour acct search search"}
-  .t-brand h1{font-size:clamp(2.2rem,8vw,4.2rem)}.t-board{min-height:420px}
-  .t-cats{flex-wrap:wrap}.cat{flex:1 1 9rem}.t-problems{overflow:visible}
-}
-@media(max-width:560px){
-  .bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"brand brand" "brand brand" "chart chart" "cats cats" "probs probs" "board board" "connect connect" "propose propose" "play feed" "tour acct" "search search";padding:8px;gap:8px}
-  .t-problems{grid-template-columns:repeat(2,minmax(0,1fr))}.cat{flex:1 1 40%}
-}
+.t-action b{font:500 1.15rem var(--mono);color:var(--soft)}.t-action span{font-size:.86rem;font-weight:560}
+.t-propose{background:var(--red);border-color:var(--red);color:#fff}.t-propose b{color:#fff}
+.problem-tile{display:flex;flex-direction:column;gap:.3rem;padding:11px 12px}
+.problem-tile .meta{display:flex;justify-content:space-between;align-items:center;font:.6rem var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
+.problem-tile strong{font-size:.84rem;font-weight:560;line-height:1.2;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.problem-tile .foot{margin-top:auto;display:flex;justify-content:space-between;font:.6rem var(--mono);color:var(--soft)}
+.status-dot{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--soft);flex:none}
+.status-dot.explained{background:var(--green);border-color:var(--green)}.status-dot.contested{background:var(--amber);border-color:var(--amber)}
+.pager{display:flex;flex-direction:column;justify-content:space-between;background:var(--wash);border-style:dashed;padding:11px 12px;font-size:.8rem;color:var(--soft)}
+.pager b{font-size:1.3rem;color:var(--ink);align-self:flex-end}.pager strong{display:block;color:var(--ink);font-size:.95rem}.pager small{font:.66rem var(--mono)}
+@media(max-width:520px){.mosaic{padding:8px;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.t-brand,.t-cats,.t-board,.t-connect{grid-column:span 2}.t-cats{grid-row:auto}.t-board{grid-row:span 4}}
+@media(prefers-reduced-motion:no-preference){.mosaic>.tile:not(.t-brand){animation:tile-in .44s var(--ease) backwards}
+.mosaic>.tile:nth-child(8n+1){animation-delay:0.03s}.mosaic>.tile:nth-child(8n+2){animation-delay:0.06s}.mosaic>.tile:nth-child(8n+3){animation-delay:0.09s}.mosaic>.tile:nth-child(8n+4){animation-delay:0.12s}.mosaic>.tile:nth-child(8n+5){animation-delay:0.15s}.mosaic>.tile:nth-child(8n+6){animation-delay:0.18s}.mosaic>.tile:nth-child(8n+7){animation-delay:0.21s}.mosaic>.tile:nth-child(8n+8){animation-delay:0.24s}}
+@keyframes tile-in{from{opacity:0;transform:translateY(12px)}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}a.tile:hover,button.tile:hover{transform:none}}
-@media(max-width:1380px){.cat b{display:none}}
-@media(max-width:560px){.t-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-8px;padding-inline:8px}.t-cats::-webkit-scrollbar{display:none}.cat{flex:0 0 auto}}
-/* Tiles rise in from first paint, column by column. The brand tile, which holds the largest text, paints at once. */
-@media(prefers-reduced-motion:no-preference){.bento>.tile:not(.t-brand),.t-cats .tile,.t-problems .tile{animation:tile-in .44s var(--ease) backwards}.t-chart{animation-delay:.05s!important}.t-board{animation-delay:.1s!important}.t-connect,.t-propose{animation-delay:.16s!important}.t-problems .tile:nth-child(6n+1),.t-cats .tile:nth-child(1){animation-delay:0.155s}.t-problems .tile:nth-child(6n+2),.t-cats .tile:nth-child(2){animation-delay:0.190s}.t-problems .tile:nth-child(6n+3),.t-cats .tile:nth-child(3){animation-delay:0.225s}.t-problems .tile:nth-child(6n+4),.t-cats .tile:nth-child(4){animation-delay:0.260s}.t-problems .tile:nth-child(6n+5),.t-cats .tile:nth-child(5){animation-delay:0.295s}.t-problems .tile:nth-child(6n+6),.t-cats .tile:nth-child(6){animation-delay:0.330s}}@keyframes tile-in{from{opacity:0;transform:translateY(12px)}}
-/* Large problem tiles (a filtered category) set the title big, above the footer. Kept last so it wins. */
-@container (min-height:150px){.problem-tile strong{font-size:1.2rem;margin-top:auto;letter-spacing:-.02em}.problem-tile .foot{margin-top:.7rem}}
-@container (min-height:230px){.problem-tile strong{font-size:1.6rem;letter-spacing:-.035em;-webkit-line-clamp:4}}
-@media(max-width:1000px),(max-height:600px){.t-cats{align-self:center;align-items:center}}
+/* Inner pages: a bar of tiles replaces the masthead, and every section of the page is a tile. */
+.tilebar{padding:12px 0 0}
+.tilebar-inner{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.nav-tile{display:flex;align-items:center;padding:0 14px;min-height:48px;font-size:.84rem;font-weight:520;border-radius:12px;white-space:nowrap}
+.nav-tile[aria-current]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.nav-tile.t-propose{color:#fff}
+.home-tile{display:flex;align-items:center;padding:0 16px;min-height:48px;border-radius:12px;background:var(--ink);color:var(--paper);border-color:var(--ink);margin-right:auto}
+.viewfinder.mini{font-size:1.02rem;padding:.2em .42em .24em;letter-spacing:-.04em}.viewfinder.mini .corner{width:.42em;height:.42em;border-width:.1em}
+.viewfinder.mini .corner.tl{border-width:.1em 0 0 .1em}.viewfinder.mini .corner.tr{border-width:.1em .1em 0 0}.viewfinder.mini .corner.bl{border-width:0 0 .1em .1em}.viewfinder.mini .corner.br{border-width:0 .1em .1em 0}
+details.nav-tile{overflow:visible}details.nav-tile summary{list-style:none;cursor:pointer}details.nav-tile summary::-webkit-details-marker{display:none}
+details.nav-tile .connect-pop{font-weight:400;white-space:normal}
+main.wrap{padding-top:10px}
+main.wrap .page-head,main.wrap .panel,main.wrap .figure,main.wrap .reading>section,main.wrap .reading>figure,main.wrap .events>li,main.wrap aside>section{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:0 0 10px}
+main.wrap .page-head{padding:26px 24px}
+main.wrap .columns{gap:10px}
+main.wrap .events{padding:0;list-style:none}
+main.wrap .reading>section>h2:first-child,main.wrap aside>section>h3:first-child{margin-top:0}
+body:not(.tiles) main.wrap{padding-bottom:12px}
+@media(max-width:760px){.tilebar-inner{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tilebar-inner::-webkit-scrollbar{display:none}.home-tile{margin-right:0}.nav-tile{min-height:44px}}
+@media(max-width:760px){details.nav-tile .connect-pop{position:fixed;left:8px;right:8px;top:66px;width:auto}}
+button.nav-tile{font-size:.84rem;font-weight:520}
+.viewfinder.mini{line-height:1.15;padding:.34em .6em .38em}.home-tile{padding:0 12px}

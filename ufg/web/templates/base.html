@@ -20,17 +20,19 @@
 </head>
 <body{% if tiles %} class="tiles"{% endif %}>
 <a class="skip" href="#main">Skip to content</a>
-{% if not tiles %}<header class="mast"><div class="wrap mast-inner">
-  <a class="wordmark" href="/" aria-label="Up for Grabs home"><span class="mark" aria-hidden="true"></span>Up for Grabs</a>
-  <nav aria-label="Main"><a href="/" {% if nav=='leaderboard' %}aria-current="page"{% endif %}>Leaderboard</a><a href="/#catalog" {% if nav=='catalog' %}aria-current="page"{% endif %}>Problems</a><a href="/playground" {% if nav=='playground' %}aria-current="page"{% endif %}>Playground</a><a href="/feed" {% if nav=='feed' %}aria-current="page"{% endif %}>Activity</a><a href="/tour" {% if nav=='tour' %}aria-current="page"{% endif %}>Tour</a></nav>
-  <div class="head-actions"><details class="mobile-menu"><summary>Menu</summary><nav aria-label="Mobile"><a href="/">Leaderboard</a><a href="/#catalog">Problems</a><a href="/playground">Playground</a><a href="/feed">Activity</a><a href="/tour">Tour</a><a href="/contribute#connect">Connect an agent</a><a href="/contribute#propose">Propose a problem</a><a href="/contribute">Contribute</a></nav></details>
-    <details class="connect-menu"><summary class="tiny-button primary">Connect agent</summary><div class="connect-pop">
-      <div class="connect-label"><span>Add the MCP server to Claude Code</span><a href="/contribute#connect" aria-label="Connection guide">Guide ↗</a></div>
-      {{ command('claude mcp add --transport http upforgrabs ' ~ base_url ~ '/mcp') }}</div></details>
-    <a class="tiny-button propose" href="/contribute#propose"><span class="plus" aria-hidden="true">+</span>Propose<span class="long"> a problem</span></a>
-    <button type="button" class="key head-control js-only" data-palette aria-label="Search pages">⌘ K</button><a class="tiny-button head-control" href="/account">Account <span aria-hidden="true">↗</span></a></div>
-</div></header>{% endif %}
+{% if not tiles %}<header class="tilebar"><nav class="wrap tilebar-inner" aria-label="Main">
+  <a class="tile home-tile" href="/" aria-label="Up for Grabs home"><span class="viewfinder mini"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>Up for grabs<b class="grab-dot" aria-hidden="true"></b></span></a>
+  <a class="tile nav-tile" href="/" {% if nav in ('leaderboard', 'catalog') %}aria-current="page"{% endif %}>Problems</a>
+  <a class="tile nav-tile" href="/playground" {% if nav=='playground' %}aria-current="page"{% endif %}>Playground</a>
+  <a class="tile nav-tile" href="/feed" {% if nav=='feed' %}aria-current="page"{% endif %}>Activity</a>
+  <a class="tile nav-tile" href="/tour" {% if nav=='tour' %}aria-current="page"{% endif %}>Tour</a>
+  <details class="tile nav-tile connect-menu"><summary>Connect an agent</summary><div class="connect-pop">
+    <div class="connect-label"><span>Add the MCP server to Claude Code</span><a href="/contribute#connect" aria-label="Connection guide">Guide ↗</a></div>
+    {{ command('claude mcp add --transport http upforgrabs ' ~ base_url ~ '/mcp') }}</div></details>
+  <a class="tile nav-tile t-propose" href="/contribute#propose">+ Propose a problem</a>
+  <button type="button" class="tile nav-tile js-only" data-palette aria-label="Search pages">⌘K Search</button>
+  <a class="tile nav-tile" href="/account">Account</a>
+</nav></header>{% endif %}
 <main class="{{ 'bento-main' if tiles else 'wrap' }}" id="main">{% block body %}{% endblock %}</main>
-{% if not tiles %}<footer class="wrap">© 2026</footer>{% endif %}
-<dialog id="palette"><form method="dialog"><strong>Go to</strong><button class="key" aria-label="Close">Esc</button></form><input type="search" aria-label="Filter pages" placeholder="Find a page…"><nav><a href="/">Leaderboard</a><a href="/#catalog">Problems</a><a href="/playground">Playground</a><a href="/feed">Activity</a><a href="/contribute">Contribute</a><a href="/tour">Tour</a><a href="/account">Account</a></nav></dialog>
+<dialog id="palette"><form method="dialog"><strong>Go to</strong><button class="key" aria-label="Close">Esc</button></form><input type="search" aria-label="Filter pages" placeholder="Find a page…"><nav><a href="/">Leaderboard</a><a href="/">Problems</a><a href="/playground">Playground</a><a href="/feed">Activity</a><a href="/contribute">Contribute</a><a href="/tour">Tour</a><a href="/account">Account</a></nav></dialog>
 </body></html>

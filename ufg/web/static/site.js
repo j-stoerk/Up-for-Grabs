@@ -110,54 +110,77 @@
       menu.querySelector("summary").focus();
     }
   });
-  // Tile homepage: the category filter and the pager keep every problem inside the viewport.
-  const problemGrid = document.querySelector("[data-problems]");
-  if (problemGrid) {
-    const tiles = [...problemGrid.querySelectorAll(".problem-tile")];
-    const pager = problemGrid.querySelector("[data-pager]"), pagerLabel = pager.querySelector("[data-pager-label]");
+  // Tile homepage: one mosaic. On a desktop it fills the viewport exactly; the site's own tiles
+  // always stay, and the problems that do not fit move to further pages behind the pager tile.
+  const mosaic = document.querySelector("[data-mosaic]");
+  if (mosaic) {
+    const tiles = [...mosaic.querySelectorAll(".problem-tile")];
+    const pager = mosaic.querySelector("[data-pager]"), pagerLabel = pager.querySelector("[data-pager-label]");
     const cats = [...document.querySelectorAll("[data-categories] [data-category]")];
     let category = cats.find(c => c.hasAttribute("aria-current"))?.dataset.category || "", pageIndex = 0;
-    const fits = () => matchMedia("(min-width: 1001px) and (min-height: 601px)").matches;
-    const layout = animate => {
-      const chosen = tiles.filter(t => !category || t.dataset.category === category);
-      let capacity = chosen.length, columns = 0, rows = 0;
-      delete problemGrid.dataset.paged;
-      problemGrid.style.gridTemplateRows = problemGrid.style.gridTemplateColumns = "";
-      if (fits()) {
-        const style = getComputedStyle(problemGrid), gap = parseFloat(style.rowGap) || 8;
-        const width = problemGrid.clientWidth, height = problemGrid.clientHeight;
-        const maxCols = style.gridTemplateColumns.split(" ").length;
-        const maxRows = Math.max(1, Math.floor((height + gap) / (92 + gap)));
-        capacity = maxCols * maxRows;
-        [columns, rows] = [maxCols, maxRows];
-        if (chosen.length && chosen.length <= capacity) {
-          // Few tiles grow to fill the area, close to a 1.6:1 shape, with few empty cells.
-          let best = Infinity;
-          for (let c = 1; c <= maxCols; c++) {
-            const r = Math.ceil(chosen.length / c);
-            if (r > maxRows) continue;
-            const w = (width - (c - 1) * gap) / c, h = (height - (r - 1) * gap) / r;
-            const cost = Math.abs(Math.log(w / h / 1.6)) + (c * r - chosen.length) * .35;
-            if (cost < best) { best = cost; columns = c; rows = r; }
-          }
-        }
-        problemGrid.dataset.paged = "";
-        problemGrid.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
-        problemGrid.style.gridTemplateRows = `repeat(${rows}, minmax(0, 1fr))`;
-      }
-      const paged = chosen.length > capacity, size = paged ? Math.max(1, capacity - 1) : capacity;
+    const fits = () => matchMedia("(min-width: 760px) and (min-height: 560px)").matches;
+    const overflowing = () => mosaic.scrollHeight > mosaic.clientHeight + 1;
+    const show = (chosen, size) => {
       const pages = Math.max(1, Math.ceil(chosen.length / size));
       pageIndex %= pages;
       const shown = chosen.slice(pageIndex * size, pageIndex * size + size);
       for (const t of tiles) t.hidden = !shown.includes(t);
-      pager.hidden = !paged;
-      if (paged) {
+      pager.hidden = pages < 2;
+      if (pages > 1) {
         const rest = chosen.length - (pageIndex * size + shown.length);
         pager.querySelector("[data-pager-more]").textContent = rest > 0 ? `${rest} more` : "Back to the start";
         pagerLabel.textContent = `Page ${pageIndex + 1} of ${pages}`;
       }
+      return shown;
+    };
+    // Big tiles get explicit cells: the headline top left, the categories beside it, and the
+    // leaderboard and the agent command at random free spots. Every other tile is 1×1 and flows
+    // into the remaining cells, so the number of problems that fit is exact.
+    const big = [[mosaic.querySelector(".t-brand"), 3, 2], [mosaic.querySelector(".t-cats"), 2, 2],
+                 [mosaic.querySelector(".t-board"), 3, 3], [mosaic.querySelector(".t-connect"), 3, 1]].filter(b => b[0]);
+    let spots = {key: ""};
+    const plan = (cols, rows) => {
+      const key = cols + "x" + rows;
+      if (spots.key === key) return spots;
+      const taken = [], cells = {};
+      const free = (c, r, w, h) => taken.every(([c2, r2, w2, h2]) => c + w <= c2 || c2 + w2 <= c || r + h <= r2 || r2 + h2 <= r);
+      for (const [el, w, h] of big) {
+        let spot = null;
+        if (el.classList.contains("t-brand")) spot = [1, 1];
+        else if (el.classList.contains("t-cats") && free(4, 1, w, h) && cols >= 5) spot = [4, 1];
+        else {
+          const options = [];
+          for (let r = 1; r + h - 1 <= rows; r++) for (let c = 1; c + w - 1 <= cols; c++) if (free(c, r, w, h)) options.push([c, r]);
+          spot = options[Math.floor(Math.random() * options.length)];
+        }
+        if (spot) { taken.push([...spot, w, h]); cells[big.findIndex(b => b[0] === el)] = spot; }
+      }
+      return spots = {key, cells, used: taken.reduce((n, t) => n + t[2] * t[3], 0)};
+    };
+    const layout = animate => {
+      const chosen = tiles.filter(t => !category || t.dataset.category === category);
+      mosaic.style.gridTemplateRows = mosaic.style.gridAutoRows = "";
+      for (const [el] of big) el.style.gridColumn = el.style.gridRow = "";
+      if (!fits()) { delete mosaic.dataset.fit; show(chosen, chosen.length || 1); return; }
+      mosaic.dataset.fit = "";
+      const style = getComputedStyle(mosaic), gap = parseFloat(style.rowGap) || 10;
+      const inner = mosaic.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const cols = style.gridTemplateColumns.split(" ").length;
+      const rows = Math.max(4, Math.floor((inner + gap) / (104 + gap)));
+      mosaic.style.gridTemplateRows = `repeat(${rows}, minmax(104px, 1fr))`;
+      // Rows past the last one keep their full height, so a spill shows up as overflow.
+      mosaic.style.gridAutoRows = "104px";
+      const {cells, used} = plan(cols, rows);
+      big.forEach(([el, w, h], i) => {
+        if (cells[i]) { el.style.gridColumn = `${cells[i][0]} / span ${w}`; el.style.gridRow = `${cells[i][1]} / span ${h}`; }
+      });
+      const small = mosaic.querySelectorAll(".mosaic > .tile:not(.problem-tile):not(.pager):not(.t-brand):not(.t-cats):not(.t-board):not(.t-connect)");
+      const smallCount = [...small].filter(t => t.offsetParent !== null || !t.classList.contains("js-only")).length;
+      let room = cols * rows - used - smallCount;
+      let size = chosen.length <= room ? Math.max(1, chosen.length) : Math.max(1, room - 1), shown = show(chosen, size);
+      while (size > 1 && overflowing()) shown = show(chosen, --size);
       if (animate) shown.forEach((t, i) => move(t, [{opacity: 0, transform: "translateY(10px) scale(.96)"},
-                                                   {opacity: 1, transform: "none"}], 280, 40 + i * 16));
+                                                   {opacity: 1, transform: "none"}], 280, 30 + i * 14));
     };
     for (const link of cats) link.addEventListener("click", event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;

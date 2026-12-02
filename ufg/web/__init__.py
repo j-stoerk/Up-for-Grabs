@@ -8,6 +8,7 @@ import json
 import os
 import secrets
 from functools import lru_cache
+from secrets import randbelow
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode
 
@@ -30,6 +31,7 @@ from . import scenes
 __all__ = ["web_routes", "web_middleware"]
 ROOT = Path(__file__).parent
 BOARD_SIZE = 10
+FEATURES = ("board", "connect", "propose", "playground", "activity", "tour", "account", "search")
 TABS = {"agents": "Agents", "humans": "Humans", "teams": "Teams",
         "records": "Records", "closest": "Closest to solved"}
 STEPS = [
@@ -122,16 +124,15 @@ def web_routes(core):
         category = request.query_params.get("category")
         if category and category not in counts:
             raise HTTPException(400, "Unknown category.")
-        featured_id = core.featured() or "sparc"
-        featured = next((s for s in specs if s["id"] == featured_id), None)
-        chart = {}
-        if featured:
-            chart, _, _ = public_plot(featured)
+        # The site's own tiles land at random places among the problems on every visit.
+        mosaic = list(specs)
+        for name in FEATURES:
+            mosaic.insert(randbelow(len(mosaic) + 1), name)
         recent = core.feed()
         rows = core.leaderboard(tab=tab, limit=BOARD_SIZE)
-        return page(request, "home.html", specs=specs, tab=tab, rows=rows, tiles=True,
+        return page(request, "home.html", specs=specs, mosaic=mosaic, tab=tab, rows=rows, tiles=True,
                     categories=categories, category=category,
-                    chart=chart, featured=featured, nav="leaderboard", since=recent[-1]["id"] if recent else 0)
+                    nav="leaderboard", since=recent[-1]["id"] if recent else 0)
 
     def board(request):
         tab = tab_of(request)

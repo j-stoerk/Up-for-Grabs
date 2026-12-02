@@ -68,8 +68,13 @@ def test_public_pages_and_performance_budget(core):
         site = client.get("/og/site.png")
         assert site.headers["content-type"] == "image/png" and site.content[16:24] == (1200).to_bytes(4, "big") + (630).to_bytes(4, "big")
         inner = client.get("/playground").text
-        assert '<footer class="wrap">© 2026</footer>' in inner
-        assert re.search(r'<nav aria-label="Main">.*?<a href="/tour"[^>]*>Tour</a>', inner)
+        # Inner pages are tiles too: a bar of tiles instead of a masthead, and no footer.
+        assert '<footer' not in inner
+        assert re.search(r'<nav class="wrap tilebar-inner" aria-label="Main">.*?<a class="tile nav-tile" href="/tour"[^>]*>Tour</a>', inner, re.S)
+        # The site's own tiles are scattered among the problems, and every one of them is there.
+        for marker in ('class="tile t-board"', 'class="tile t-connect"', 'href="/playground"', 'href="/feed"',
+                       'href="/tour"', 'href="/account"', 'data-palette'):
+            assert marker in html, marker
         static = set(re.findall(r"/static/[a-f0-9]+/[a-zA-Z0-9.-]+", html))
         total = len(gzip.compress(page.content))
         for url in static:
