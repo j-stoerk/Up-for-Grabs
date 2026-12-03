@@ -1,4 +1,3 @@
-from collections import Counter
 import gzip
 from html import escape
 import re
@@ -53,9 +52,8 @@ def test_public_pages_and_performance_budget(core):
         # The homepage is one grid of tiles: no masthead or footer, every destination is a tile.
         assert 'class="tile nav t-action t-propose" href="/contribute#propose"' in html and "Submit your first result" in html and "Top 10" not in html and "↗" not in html
         assert '<footer' not in html and '<header class="mast"' not in html
-        assert html.count('class="tile problem-tile') == len(core.problems())
         assert 'type="speculationrules"' in html and '.problem-tile:not([hidden])' in html
-        for name, count in Counter(p["category"] for p in core.problems()).items():
+        for name in {p["category"] for p in core.problems()}:
             assert f'data-category="{escape(name)}"' in html
         chemistry = client.get("/?category=Chemistry").text
         hidden = re.findall(r'class="tile problem-tile"[^>]*data-category="([^"]+)"[^>]* hidden[ >]', chemistry)
@@ -104,6 +102,36 @@ def test_catalog_cards_do_not_prepare_full_problem_descriptions(tmp_path, monkey
     with browser(core) as client:
         response = client.get("/")
         assert response.status_code == 200 and 'href="/p/sparc"' in response.text
+
+
+def test_catalog_groups_variants_without_losing_round_links(core):
+    groups = {
+        "constant-weight-codes": {"constant_weight"},
+        "ramsey-numbers": {"ramsey", "ramsey_lower"},
+        "cage-graphs": {"cage"},
+        "strongly-regular-graphs": {"strongly_regular"},
+    }
+    with browser(core) as client:
+        html = client.get("/").text
+        cards = set(re.findall(r'class="tile problem-tile[^"]*" href="([^"]+)"', html))
+        expected_cards = {f"/p/{slug}" for slug in core.catalog.specs}
+        for family, checkers in groups.items():
+            path = f"/families/{family}"
+            rounds = {f"/p/{slug}" for slug, spec in core.catalog.specs.items()
+                      if spec["verify"].get("checker") in checkers}
+            expected_cards.difference_update(rounds)
+            expected_cards.add(path)
+            response = client.get(path)
+            assert response.status_code == 200
+            assert set(re.findall(r'href="(/p/[^"/]+)"', response.text)) == rounds
+            assert f'<span class="count">{len(rounds)}</span>' in response.text
+        assert cards == expected_cards
+        assert html.count('class="tile problem-tile') == len(expected_cards)
+        assert client.get("/families/unknown").status_code == 404
+        codes = client.get("/families/constant-weight-codes").text
+        assert 'href="/p/code-a16-6-7">A(16, 6, 7)</a>' in codes
+        round_page = client.get("/p/code-a16-6-7").text
+        assert "Verification" in round_page and 'href="/families/constant-weight-codes"' in round_page
 
 
 def test_problem_chart_is_reused_until_the_formula_changes(core, monkeypatch):

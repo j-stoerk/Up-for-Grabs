@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="page-head">
+  <a class="back" href="/" data-catalog-return>← All problems</a>
+  <div class="meta"><span class="domain-dot"></span>{{ family.category }}</div>
+  <h1 class="page-title">{{ family.title }}</h1>
+  <p class="lede">{{ family.summary }}</p>
+</header>
+<section class="panel" aria-labelledby="variants-title">
+  <div class="section-title"><h2 id="variants-title">Variants</h2><span class="count">{{ family.variants|length }}</span></div>
+  <div class="table-wrap"><table class="variant-table">
+    <thead><tr><th scope="col">Round</th>{% for key, label in family.columns %}<th scope="col" class="num">{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for variant in family.variants %}
+      <tr><th scope="row"><a href="{{ variant.href }}">{{ variant.label }}</a></th>{% for value in variant.parameters %}<td class="num">{{ value }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

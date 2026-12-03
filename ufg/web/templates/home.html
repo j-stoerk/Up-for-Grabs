@@ -46,10 +46,10 @@
       <button type="button" data-leaderboard>Leaderboard</button><button type="button" data-palette>Menu</button>
     </div>
   </section>
-  {% for item in mosaic %}{% if item is string %}{{ feature(item) }}{% else %}<a class="tile problem-tile{% if item.status == 'explained' %} is-solved{% endif %}" href="/p/{{ item.id|urlencode }}" data-category="{{ item.category }}" {% if category and item.category != category %}hidden{% endif %}>
+  {% for item in mosaic %}{% if item is string %}{{ feature(item) }}{% else %}<a class="tile problem-tile{% if item.status == 'explained' %} is-solved{% endif %}" href="{{ item.href }}" data-category="{{ item.category }}" {% if category and item.category != category %}hidden{% endif %}>
     <span class="meta"><i class="hue" data-hue="{{ item.category }}"></i>{{ item.category }}</span>
     <strong>{{ item.title }}</strong>
-    <span class="foot">{{ item.answer }}{% if item.status == 'explained' %}<span class="visually-hidden">, solved</span>{% endif %}</span>
+    <span class="foot">{% if item.variants is defined %}{{ item.variants|length }} variants{% else %}{{ item.answer }}{% endif %}{% if item.status == 'explained' %}<span class="visually-hidden">, solved</span>{% endif %}</span>
     {% if item.status == 'explained' %}<svg class="check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22"/><path d="M15.5 27.5l7 7 14.5-16"/></svg>{% endif %}
   </a>{% endif %}{% endfor %}
   <button type="button" class="tile nav pager js-only" data-pager hidden><strong data-pager-more>More</strong><small data-pager-label></small></button>

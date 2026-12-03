@@ -1,7 +1,8 @@
 {% extends "base.html" %}{% from "components.html" import chart_plot,command with context %}
 {% block head %}<style>{{ problem_css }}</style>{% endblock %}
 {% block body %}
-<header class="page-head" data-problem="{{ spec.id }}"><a class="back" href="/" data-catalog-return>← All problems</a>
+<header class="page-head" data-problem="{{ spec.id }}">
+  <nav class="catalog-links inline" aria-label="Catalog"><a class="back" href="/" data-catalog-return>← All problems</a>{% if family %}<a class="back" href="{{ family.href }}">{{ family.title }} variants</a>{% endif %}</nav>
   <div class="meta"><span class="domain-dot"></span>{{ spec.domain }} <span class="status {{ spec.status }}">{{ spec.status }}</span></div>
   <h1 class="page-title">{{ spec.title }}</h1>
   <p class="id-line">{{ spec.id }}@{{ spec.version }} · {{ spec.answer }} · Leakage tier {{ spec.leak_tier }}</p>

@@ -23,10 +23,11 @@ from starlette.exceptions import HTTPException
 from starlette.responses import FileResponse, HTMLResponse, RedirectResponse, Response, StreamingResponse
 from starlette.routing import Route
 
-from ufg.catalog import CATEGORIES, category_of
+from ufg.catalog import CATEGORIES
 from ufg.core import CoreError
 from .auth import PROVIDERS, clients, return_path, verified_account, web_middleware
 from .charts import number, points, preview_chart, share_card, sparkline, story_chart, submission_plots
+from .families import FAMILY_BY_CHECKER, catalog_cards
 from . import scenes
 
 __all__ = ["web_routes", "web_middleware"]
@@ -93,6 +94,10 @@ def unmask_csrf(token):
 
 def web_routes(core):
     oauth, enabled = clients()
+    # Cards need only catalog metadata. Full descriptions prepare scored baselines.
+    specs, families = catalog_cards(core.catalog.specs.values())
+    counts = Counter(card["category"] for card in specs)
+    categories = [(name, counts[name]) for name in [*CATEGORIES, "Other"] if counts[name]]
     md = MarkdownIt("commonmark", {"html": False})
     env = Environment(loader=FileSystemLoader(ROOT / "templates"), autoescape=select_autoescape())
     env.filters.update(number=number, points=points, spark=sparkline,
@@ -145,11 +150,6 @@ def web_routes(core):
 
     def home(request):
         tab = tab_of(request)
-        # Cards need only catalog metadata. Full descriptions prepare scored baselines.
-        specs = [{**{key: spec[key] for key in ("id", "title", "status", "answer")},
-                  "category": category_of(spec)} for spec in core.catalog.specs.values()]
-        counts = Counter(s["category"] for s in specs)
-        categories = [(name, counts[name]) for name in [*CATEGORIES, "Other"] if counts[name]]
         category = request.query_params.get("category")
         if category and category not in counts:
             raise HTTPException(400, "Unknown category.")
@@ -166,6 +166,11 @@ def web_routes(core):
     def board(request):
         tab = tab_of(request)
         return page(request, "rows.html", rows=core.leaderboard(tab=tab, limit=BOARD_SIZE), tab=tab, slots=BOARD_SIZE)
+
+    def family(request):
+        group = families[request.path_params["id"]]
+        return page(request, "family.html", family=group, nav="catalog",
+                    title=group["title"], description=group["summary"])
 
     @lru_cache(maxsize=64)
     def static_scene(problem_id):
@@ -199,8 +204,9 @@ def web_routes(core):
         scene = static_scene(spec["id"]) if spec["answer"] != "law" else None
         law_scene = Markup(json.dumps({"theory": spec.get("story", {}).get("theory_name"),
                                        "dots": bool(chart.get("dots"))}).replace("<", "\u003c"))
+        group = families.get(FAMILY_BY_CHECKER.get(spec["verify"].get("checker")))
         return page(request, "problem.html", spec=spec, subs=subs, chart=chart, formula=expr,
-                    scene=scene, law_scene=law_scene, agents=agents,
+                    scene=scene, law_scene=law_scene, agents=agents, family=group,
                     trend=trend, pareto=pareto, score=score, gap=gap, nav="catalog",
                     title=spec["title"], description=spec.get("summary"), og=f"/og/{spec['id']}.png")
 
@@ -430,7 +436,7 @@ def web_routes(core):
         return Route(path, endpoint, methods=methods, name=fn.__name__)
 
     return [
-        route("/", home), route("/leaderboard/rows", board), route("/p/{id}", problem),
+        route("/", home), route("/leaderboard/rows", board), route("/families/{id}", family), route("/p/{id}", problem),
         route("/p/{id}/data/{name}", data), route("/playground", playground, ("GET", "POST")),
         route("/playground/preview", preview, ("POST",)), route("/s/{id}", submission),
         route("/u/{handle}", profile), route("/feed", feed), route("/events", events),

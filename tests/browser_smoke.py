@@ -61,25 +61,23 @@ with sync_playwright() as pw:
     assert len(set(nav_rows)) >= 3
     assert page.locator(".problem-tile:visible").evaluate_all(
         "tiles => tiles.every(tile => tile.offsetWidth >= 196 && tile.offsetHeight >= 120)")
-    page.locator(".cat[data-category=Mathematics]").click()
     pager = page.locator("[data-pager]")
-    if pager.is_visible():
-        visited = set()
-        for _ in range(every):
-            assert_pager_corner(page)
-            visited.update(page.locator(".problem-tile:visible").evaluate_all("tiles => tiles.map(tile => tile.href)"))
-            if "Back to the start" in pager.inner_text():
-                break
-            pager.click()
-        assert "Back to the start" in pager.inner_text()
-        assert len(visited) == page.locator('.problem-tile[data-category="Mathematics"]').count()
-        catalog_entry = page.evaluate("navigation.currentEntry.key")
-        page_label = page.locator("[data-pager-label]").text_content()
-        page.locator(".problem-tile:visible").first.click()
-        page.get_by_role("link", name="All problems").click()
-        page.wait_for_url("**/?category=Mathematics", wait_until="commit")
-        assert page.evaluate("navigation.currentEntry.key") == catalog_entry
-        assert page.locator("[data-pager-label]").text_content() == page_label
+    visited = set()
+    for _ in range(every):
+        assert_pager_corner(page)
+        visited.update(page.locator(".problem-tile:visible").evaluate_all("tiles => tiles.map(tile => tile.href)"))
+        if "Back to the start" in pager.inner_text():
+            break
+        pager.click()
+    assert "Back to the start" in pager.inner_text()
+    assert len(visited) == every
+    catalog_entry = page.evaluate("navigation.currentEntry.key")
+    page_label = page.locator("[data-pager-label]").text_content()
+    page.locator(".problem-tile:visible").first.click()
+    page.get_by_role("link", name="All problems").click()
+    page.wait_for_url(url + "/", wait_until="commit")
+    assert page.evaluate("navigation.currentEntry.key") == catalog_entry
+    assert page.locator("[data-pager-label]").text_content() == page_label
     page.locator(".cat[data-category=Chemistry]").click()
     page.wait_for_url("**/?category=Chemistry")
     tiles = page.locator(".problem-tile:visible")
@@ -130,6 +128,13 @@ with sync_playwright() as pw:
     assert category_select.evaluate("el => el.offsetHeight >= 44 && parseFloat(getComputedStyle(el).fontSize) >= 16")
     category_select.select_option("Chemistry")
     assert set(tiles.evaluate_all("tiles => tiles.map(tile => tile.dataset.category)")) == {"Chemistry"}
+    catalog.goto(url + "/families/constant-weight-codes")
+    assert catalog.get_by_role("heading", name="Constant-weight codes").is_visible()
+    assert catalog.locator(".table-wrap").evaluate("table => table.scrollWidth === table.clientWidth")
+    catalog.get_by_role("link", name="A(16, 6, 7)", exact=True).click()
+    assert catalog.locator('[data-problem="code-a16-6-7"]').is_visible()
+    catalog.get_by_role("link", name="Constant-weight codes variants").click()
+    assert catalog.get_by_role("heading", name="Constant-weight codes").is_visible()
     catalog.set_viewport_size({"width": 320, "height": 568})
     for path in ("/p/sparc", "/p/code-a16-6-7", "/playground", "/contribute"):
         catalog.goto(url + path)
