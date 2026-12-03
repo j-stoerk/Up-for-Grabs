@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.j-stoerk/up-for-grabs",
+  "title": "Up for Grabs",
+  "description": "Find scientific and math challenges, fetch public data, and score submitted answers.",
+  "repository": {
+    "url": "https://github.com/j-stoerk/Up-for-Grabs",
+    "source": "github"
+  },
+  "websiteUrl": "https://ufg.onrender.com/",
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://ufg.onrender.com/mcp"
+    }
+  ]
+}
