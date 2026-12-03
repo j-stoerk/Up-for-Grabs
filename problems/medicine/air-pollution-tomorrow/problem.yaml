@@ -1,0 +1,39 @@
+id: air-pollution-tomorrow
+version: '1'
+title: Tomorrow's fine-particle air pollution
+domain: Public health
+answer: law
+status: open
+tags: [air quality, PM2.5, exposure, forecasting]
+summary: Estimate next-day PM2.5 from recent pollution and weather observations across Beijing's monitoring stations.
+variables: [today, yesterday, wind, rain, dryness]
+target: pm25
+units: {today: micrograms per cubic metre, yesterday: micrograms per cubic metre, wind: metres per second, rain: millimetres per hour, dryness: degrees Celsius, pm25: micrograms per cubic metre}
+verify: {metric: rmse, complexity_cap: 80, direction: minimize}
+solved_when: {at_most: 54}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: '28 + 0.65*today'}
+story: {x: today}
+data:
+  adapter: csv
+  source: air-pollution-tomorrow.csv
+  url: https://archive.ics.uci.edu/static/public/501/beijing+multi+site+air+quality+data.zip
+  license: CC-BY-4.0
+  sha256: feef4284e99add375e02054750c7d51fade5d31e75d5b4be99eccdc250402b55
+  columns: {today: today, yesterday: yesterday, wind: wind, rain: rain, dryness: dryness, pm25: pm25}
+  id_column: id
+  group_column: group
+  split: beijing-daily-pm-v1
+  holdout_from: '2016-01'
+baselines:
+  - name: Persistence from today's PM2.5
+    formula: 'today'
+  - name: Linear weather adjustment fitted through 2015
+    formula: '(64.03776 + 0.59337*today - 0.12577*yesterday - 17.99104*wind - 22.21827*rain + 1.04221*dryness + abs(64.03776 + 0.59337*today - 0.12577*yesterday - 17.99104*wind - 22.21827*rain + 1.04221*dryness))/2'
+credits:
+  data_contributors: [Shuyi Chen, Beijing Municipal Environmental Monitoring Center, China Meteorological Administration]
+references:
+  - https://doi.org/10.24432/C5RK5G
+  - https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data
+  - https://creativecommons.org/licenses/by/4.0/

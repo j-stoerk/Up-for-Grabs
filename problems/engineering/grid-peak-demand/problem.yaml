@@ -1,0 +1,38 @@
+id: grid-peak-demand
+version: '1'
+title: Tomorrow's peak electricity demand
+domain: Engineering
+answer: law
+status: open
+tags: [power grids, load forecasting, electricity demand]
+summary: Predict Poland's next daily peak electricity demand using recent grid load, temperature and the calendar.
+variables: [yesterday, last_week, temperature, prior_temperature, weekend]
+target: peak
+units: {yesterday: GW, last_week: GW, temperature: degrees Celsius, prior_temperature: degrees Celsius, weekend: '1 on Saturday or Sunday, 0 otherwise', peak: GW}
+verify: {metric: rmse, complexity_cap: 64, direction: minimize}
+solved_when: {at_most: 0.86}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: '0.45*yesterday + 0.55*last_week'}
+story: {x: last_week}
+data:
+  adapter: csv
+  source: grid-peak-demand.csv
+  url: https://doi.org/10.5281/zenodo.20818296
+  license: CC-BY-4.0
+  sha256: 4f24cfd1fd507f8e0ce4dd8338f686c19f509e6ccae774c5f0121bc88e7a585e
+  columns: {yesterday: yesterday, last_week: last_week, temperature: temperature, prior_temperature: prior_temperature, weekend: weekend, peak: peak}
+  id_column: id
+  group_column: group
+  split: poland-peak-weeks-v1
+  holdout_from: '2025-03-03'
+baselines:
+  - name: Same weekday last week
+    formula: 'last_week'
+  - name: Load and temperature fit through 2 March 2025
+    formula: '9.37473 + 0.33196*yesterday + 0.20827*last_week + 0.09258*abs(temperature-16) + 0.01643*abs(prior_temperature-16) - 2.40134*weekend'
+credits:
+  data_contributors: [Yurii Kharchenko, Yevhen Batsiun, Polskie Sieci Elektroenergetyczne, Open-Meteo]
+references:
+  - https://doi.org/10.5281/zenodo.20818296
+  - https://creativecommons.org/licenses/by/4.0/

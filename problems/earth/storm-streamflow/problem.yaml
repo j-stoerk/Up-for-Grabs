@@ -1,0 +1,39 @@
+id: storm-streamflow
+version: '1'
+title: Peak river flows after storms
+domain: Earth science
+answer: law
+status: open
+tags: [hydrology, flooding, runoff, soil moisture]
+summary: Estimate peak streamflow from storm precipitation and how wet the catchment was beforehand.
+variables: [precipitation, intensity, hours, base, wet10, soil]
+target: peak
+units: {precipitation: millimetres, intensity: millimetres per hour, hours: hours, base: millimetres per hour, wet10: millimetres, soil: fractional wetness, peak: millimetres per hour}
+verify: {metric: log_rmse, complexity_cap: 84, direction: minimize}
+solved_when: {at_most: 0.285}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: '0.002 + base + 0.08*precipitation/hours'}
+story: {x: base}
+data:
+  adapter: csv
+  source: storm-streamflow.csv
+  url: https://doi.org/10.5281/zenodo.14587215
+  license: CC-BY-4.0
+  sha256: 8fc7eb724fb87b5a64ea29a835ea6ea8feede1764f73f3001159fcb146f90e4e
+  columns: {precipitation: precipitation, intensity: intensity, hours: hours, base: base, wet10: wet10, soil: soil, peak: peak}
+  id_column: id
+  group_column: group
+  split: germany-peak-water-years-v1
+  holdout_from: '2015'
+baselines:
+  - name: Pre-event flow plus a fixed runoff fraction
+    formula: '0.002 + base + 0.08*precipitation/hours'
+  - name: Rainfall and catchment wetness fit through water year 2014
+    formula: '10**(-0.7588 + 0.47492*log(precipitation)/log(10) + 0.13115*log(intensity)/log(10) - 0.10819*log(hours)/log(10) + 0.9805*log(base+0.002)/log(10) - 0.02714*log(wet10+1)/log(10) + 0.81292*soil)'
+credits:
+  data_contributors: [Larisa Tarasova, Safae Aala, UFZ catchment hydrology team]
+references:
+  - https://doi.org/10.5281/zenodo.14587215
+  - https://doi.org/10.1002/hyp.70333
+  - https://creativecommons.org/licenses/by/4.0/

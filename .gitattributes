@@ -48,3 +48,8 @@ ufg/data/sources/perovskite-voltage.csv -text
 ufg/data/sources/des-supernova-expansion.csv -text
 ufg/data/sources/earthquake-shaking.csv -text
 ufg/data/sources/human-heat-tolerance.csv -text
+ufg/data/sources/air-pollution-tomorrow.csv -text
+ufg/data/sources/grid-peak-demand.csv -text
+ufg/data/sources/storm-streamflow.csv -text
+ufg/data/sources/maize-heat-drought.csv -text
+ufg/data/sources/wastewater-oxygen-demand.csv -text

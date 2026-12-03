@@ -1,0 +1,39 @@
+id: maize-heat-drought
+version: '1'
+title: Maize harvests under heat and drought
+domain: Agricultural science
+category: Life sciences
+answer: law
+status: open
+tags: [food security, agriculture, drought, crop yield]
+summary: Estimate maize yields in Kansas from past harvests and combinations of heat, rainfall and dry soil.
+variables: [recent_yield, rain, heat, dry, compound]
+target: yield_ha
+units: {recent_yield: tonnes per hectare, rain: millimetres, heat: days, dry: days, compound: days, yield_ha: tonnes per hectare}
+verify: {metric: rmse, complexity_cap: 64, direction: minimize}
+solved_when: {at_most: 0.70}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: 'recent_yield + 0.16 - 0.019*compound'}
+story: {x: compound}
+data:
+  adapter: csv
+  source: maize-heat-drought.csv
+  url: https://doi.org/10.5281/zenodo.23279840
+  license: CC-BY-4.0
+  sha256: 48ab13eea4cfe4e96fe48761364dcdf01efab8ce4dd372400b2e1b4cbb339e18
+  columns: {recent_yield: recent_yield, rain: rain, heat: heat, dry: dry, compound: compound, yield_ha: yield_ha}
+  id_column: id
+  group_column: group
+  split: kansas-maize-years-v1
+  holdout_from: '2011'
+baselines:
+  - name: Local median of recent harvests
+    formula: 'recent_yield'
+  - name: Linear seasonal weather fit through 2010
+    formula: '1.09433 + 1.10134*recent_yield - 0.00171*rain - 0.01110*heat - 0.00872*dry - 0.02269*compound'
+credits:
+  data_contributors: [Zahraa Haider Abbas, Global Dataset of Historical Yields, ERA5 and ERA5-Land contributors]
+references:
+  - https://doi.org/10.5281/zenodo.23279840
+  - https://creativecommons.org/licenses/by/4.0/

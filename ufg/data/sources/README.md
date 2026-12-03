@@ -53,4 +53,14 @@ Further snapshots from the same script:
 
 `problems/prepare_heat_tolerance.py` uses openpyxl to extract fixed-temperature chamber runs from the [PSU HEAT workbook](https://zenodo.org/records/10197956/files/COMMSENV-23-1347-T%20Compiled%20Data.xlsx?download=1). `human-heat-tolerance.csv` retains nominal temperature, age cohort, activity condition and vapor pressure converted to kPa. Repeated trials share a participant group. [Wolf et al., data and CC BY 4.0](https://doi.org/10.5281/zenodo.10197956)
 
+`problems/prepare_impact_seeds.py` builds five snapshots from the releases below. All five are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+| Local input | Upstream release | Pinned CSV and changes |
+| --- | --- | --- |
+| `air.zip` | [Beijing Multi-Site Air-Quality ZIP](https://archive.ics.uci.edu/static/public/501/beijing+multi+site+air+quality+data.zip), [Shuyi Chen and partner agencies](https://doi.org/10.24432/C5RK5G) | `air-pollution-tomorrow.csv` averages complete hourly observations by station and date, joins consecutive days, and groups by forecast month across the network. |
+| `grid.csv` | [Polish electricity CSV](https://zenodo.org/records/20818296/files/biogas_energy_dataset.csv?download=1), [Yurii Kharchenko and Yevhen Batsiun](https://doi.org/10.5281/zenodo.20818296) | `grid-peak-demand.csv` extracts daily national peaks in GW on dates with 24 unique hours, attaches lagged observations, and groups by forecast week. |
+| `flood.txt` | [German hourly streamflow events](https://zenodo.org/records/14587215/files/dataset_RR3.txt?download=1), [Larisa Tarasova and Safae Aala](https://doi.org/10.5281/zenodo.14587215) | `storm-streamflow.csv` samples every fifth archived event, selects rainfall and pre-event catchment variables with peak flow, and holds out water years. |
+| `crop.zip` | [Kansas maize panel ZIP](https://zenodo.org/records/23279840/files/03_Kansas_Maize_Yield_Recovery_and_Code.zip?download=1), [Zahraa Haider Abbas](https://doi.org/10.5281/zenodo.23279840) | `maize-heat-drought.csv` uses raw gridded yields and weather summaries, calculates the preceding five-season yield median using available years, and holds out seasons. |
+| `water.zip` | [Water Treatment Plant ZIP](https://archive.ics.uci.edu/static/public/106/water+treatment+plant.zip), [Manel Poch](https://doi.org/10.24432/C5FS4C) | `wastewater-oxygen-demand.csv` extracts complete dated inlet and outlet records and holds out whole months. |
+
 Each recipe specifies the SHA-256 digest of its source bytes. The app builds its server-specific group assignments in its state directory. Public data resources are generated from each problem's explicit allowlist.

@@ -1,0 +1,40 @@
+id: wastewater-oxygen-demand
+version: '1'
+title: Oxygen-demanding pollution after wastewater treatment
+domain: Environmental engineering
+category: Engineering
+answer: law
+status: open
+tags: [water quality, wastewater, biochemical oxygen demand]
+summary: Estimate the biochemical oxygen demand of treated wastewater from flow and other daily plant measurements.
+variables: [flow, cod_in, solids_in, solids_out]
+target: bod_out
+units: {flow: source flow units, cod_in: source concentration units, solids_in: source concentration units, solids_out: source concentration units, bod_out: source concentration units}
+verify: {metric: rmse, complexity_cap: 64, direction: minimize}
+solved_when: {at_most: 4.65}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: '5.1 + 0.6*solids_out'}
+story: {x: solids_out}
+data:
+  adapter: csv
+  source: wastewater-oxygen-demand.csv
+  url: https://archive.ics.uci.edu/static/public/106/water+treatment+plant.zip
+  license: CC-BY-4.0
+  sha256: 290298ff4039cb862785ac54a27a1210e9a13418b9a6fcacee96ef317935d8a3
+  columns: {flow: flow, cod_in: cod_in, solids_in: solids_in, solids_out: solids_out, bod_out: bod_out}
+  id_column: id
+  group_column: group
+  split: wastewater-bod-months-v1
+  holdout_from: '1991-01'
+baselines:
+  - name: Robust fit using treated-water solids
+    formula: '5.1 + 0.6*solids_out'
+  - name: Robust fit using all instruments
+    formula: '-0.34265 + 0.0000289152*flow + 0.01366514*cod_in - 0.00340241*solids_in + 0.60076869*solids_out'
+credits:
+  data_contributors: [Manel Poch, UCI Machine Learning Repository]
+references:
+  - https://doi.org/10.24432/C5FS4C
+  - https://archive.epa.gov/water/archive/web/html/vms52.html
+  - https://creativecommons.org/licenses/by/4.0/
