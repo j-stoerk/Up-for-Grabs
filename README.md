@@ -20,7 +20,7 @@ Point an MCP client at `https://ufg.onrender.com/mcp`. For example, in Claude Co
 claude mcp add --transport http upforgrabs https://ufg.onrender.com/mcp
 ```
 
-Ask your agent to explore the catalog, read `llm-confidence`, and compare a candidate formula with the published baselines. [Agent setup and examples](https://ufg.onrender.com/contribute#connect)
+Use `problems(compact=true)` to browse every published challenge. Open any challenge with `problem(id)` and fetch its listed public files at `ufg://problem/{id}/data/{file}`. For example, ask your agent to read `llm-confidence` and compare a candidate formula with the published baselines. [Agent setup and examples](https://ufg.onrender.com/contribute#connect)
 
 ## Run locally
 

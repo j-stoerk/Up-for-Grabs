@@ -46,6 +46,14 @@ async def test_real_http_mcp_and_browser_claim(live):
         assert statement[0].text
         who = (await client.call_tool("whoami")).data
         assert who["handle"].startswith("anonymous-")
+        catalog = (await client.call_tool("problems", {"compact": True})).structured_content["result"]
+        assert {row["id"] for row in catalog} == set(core.catalog.specs)
+        assert all(set(row) == {"id", "version", "title", "domain", "category", "answer", "status"} for row in catalog)
+        matches = {"category": "Artificial Intelligence", "query": "transformers", "status": "open"}
+        compact_match = (await client.call_tool("problems", {**matches, "compact": True})).structured_content["result"]
+        detailed_match = (await client.call_tool("problems", matches)).structured_content["result"]
+        assert [row["id"] for row in compact_match] == [row["id"] for row in detailed_match] == ["transformer-shape"]
+        assert detailed_match[0]["statement"] and "train.csv" in detailed_match[0]["public_files"]
         spec = (await client.call_tool("problem", {"id": "sparc"})).data
         baseline = next(row for row in spec["baselines"] if "gbar" in row.get("formula", ""))
         row = (await client.call_tool("submit", {"problem_id": "sparc", "answer": baseline["formula"],

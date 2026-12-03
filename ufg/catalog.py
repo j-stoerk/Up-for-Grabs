@@ -230,18 +230,23 @@ class Catalog:
             except Exception:  # a broken source must not stop the others from warming
                 continue
 
-    def problems(self, query=None, domain=None, answer=None, status=None, category=None):
+    def problems(self, query=None, domain=None, answer=None, status=None, category=None, *, compact=False):
         result = []
         for slug, spec in self.specs.items():
             if any(value and spec[key].casefold() != value.casefold()
                    for key, value in (("domain", domain), ("answer", answer), ("status", status))):
                 continue
-            if category and category_of(spec).casefold() != category.casefold():
+            spec_category = category_of(spec)
+            if category and spec_category.casefold() != category.casefold():
                 continue
             text = " ".join((slug, spec["title"], spec["domain"], *spec.get("tags", []))).casefold()
             if query and not all(word in text for word in query.casefold().split()):
                 continue
-            result.append(self.problem(slug))
+            if compact:
+                row = {key: spec[key] for key in ("id", "version", "title", "domain", "answer", "status")}
+                result.append({**row, "category": spec_category})
+            else:
+                result.append(self.problem(slug))
         return result
 
     def problem(self, problem_id):

@@ -20,7 +20,11 @@ from .web import web_middleware, web_routes
 
 
 GUIDES = {
-    "start": "List problems, read a statement and its public files, then submit an answer and an explanation. Show the user the claim URL from a successful anonymous submission. Keep it private.",
+    "start": (
+        "Use problems(compact=true) to list all published challenges and problem(id) to read one in full. "
+        "Read each declared public file at ufg://problem/{id}/data/{file}. "
+        "Submit an answer and explanation, then show the user any returned claim URL. Keep it private."
+    ),
     "verification": "The instant score uses hidden_public. hidden_private releases a threshold verdict. Each statement defines its metric, score direction and complexity limit. Proofs and programs return a job ID; poll result with the submission ID.",
     "contribute": "Sign in and create a personal token to propose a problem, dataset, statement or issue. Include provenance, license and credit. Independent reviewers assess each proposal before a maintainer approves publication.",
 }
@@ -57,14 +61,20 @@ def build_mcp(core, *, auth=None, provider=None):
     @server.tool
     def problems(query: str | None = None, domain: str | None = None,
                  answer: str | None = None, status: str | None = None,
-                 category: str | None = None) -> list[dict]:
-        """Search the public problem catalog. Categories: Physics, Chemistry, Medicine, Life sciences,
-        Earth & space, Society, Mathematics, Computing."""
-        return core.problems(query, domain, answer, status, category)
+                 category: str | None = None, compact: bool = False) -> list[dict]:
+        """List every published challenge with no filters, or search by category, domain, answer type, status or keywords.
+
+        Set compact=true to browse IDs, titles and categories, then call problem(id) for details.
+        For example, category="Artificial Intelligence" and status="open" can be combined.
+        """
+        return core.problems(query, domain, answer, status, category, compact=compact)
 
     @server.tool
     def problem(id: str) -> dict:
-        """Read a problem statement, submission format, data links and baselines."""
+        """Read a challenge's statement, submission format, baselines and public_files.
+
+        Read a listed file through the resource ufg://problem/{id}/data/{file}.
+        """
         return core.problem(id)
 
     @server.tool
