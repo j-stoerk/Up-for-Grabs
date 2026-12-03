@@ -44,8 +44,9 @@ def test_construct_baselines_and_corruption(catalog, problem, filename, key, sco
     "black-hole-spin", "coral-bleaching", "fusion-confinement", "perovskite-voltage", "satellite-sea-level",
     "supernova-expansion", "earthquake-shaking", "human-heat-tolerance",
     "air-pollution-tomorrow", "grid-peak-demand", "storm-streamflow", "maize-heat-drought", "wastewater-oxygen-demand",
+    "llm-confidence", "transformer-shape", "lstm-memory", "alignment-disagreement",
 ])
-def test_science_rounds_score_on_groups_excluded_from_public_data(catalog, problem):
+def test_data_rounds_score_on_groups_excluded_from_public_data(catalog, problem):
     spec = catalog.specs[problem]
     split = load_rows(spec["data"], catalog.key)
     groups = {name: {row["_group"] for row in rows} for name, rows in split.items()}

@@ -53,3 +53,7 @@ ufg/data/sources/grid-peak-demand.csv -text
 ufg/data/sources/storm-streamflow.csv -text
 ufg/data/sources/maize-heat-drought.csv -text
 ufg/data/sources/wastewater-oxygen-demand.csv -text
+ufg/data/sources/llm-confidence.csv -text
+ufg/data/sources/transformer-shape.csv -text
+ufg/data/sources/lstm-memory.csv -text
+ufg/data/sources/alignment-disagreement.csv -text

@@ -1,0 +1,36 @@
+id: alignment-disagreement
+version: '1'
+title: When do human raters disagree about AI answers?
+domain: Artificial Intelligence
+answer: law
+status: open
+tags: [AI alignment, human preferences, evaluation, reward modeling]
+summary: Estimate how often people assign different preference ratings to a pair of AI answers, given one rating and simple text statistics.
+variables: [context_words, turns, response_words, imbalance, overlap, first_strength]
+target: disagreement
+units: {context_words: word count, turns: messages, response_words: word count, imbalance: fraction, overlap: fraction, first_strength: rating magnitude, disagreement: fraction of differing rater pairs}
+verify: {metric: rmse, complexity_cap: 80, direction: minimize}
+solved_when: {at_most: 0.363}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: '0.40'}
+story: {x: overlap}
+data:
+  adapter: csv
+  source: alignment-disagreement.csv
+  url: https://huggingface.co/datasets/nvidia/HelpSteer3
+  license: CC-BY-4.0
+  sha256: 64d9c9bd876acc21982bd6fc76063b6c323b8e9c33b7a2f5e7941acdc9fa55e9
+  columns: {context_words: context_words, turns: turns, response_words: response_words, imbalance: imbalance, overlap: overlap, first_strength: first_strength, disagreement: disagreement}
+  id_column: id
+  group_column: group
+  split: helpsteer-disagreement-v1
+baselines:
+  - name: Constant disagreement estimate
+    formula: '0.40'
+credits:
+  data_contributors: [Zhilin Wang, NVIDIA HelpSteer3 team, HelpSteer3 annotators]
+references:
+  - https://arxiv.org/abs/2505.11475
+  - https://huggingface.co/datasets/nvidia/HelpSteer3
+  - https://creativecommons.org/licenses/by/4.0/

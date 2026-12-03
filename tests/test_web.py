@@ -104,6 +104,18 @@ def test_catalog_cards_do_not_prepare_full_problem_descriptions(tmp_path, monkey
         assert response.status_code == 200 and 'href="/p/sparc"' in response.text
 
 
+def test_artificial_intelligence_category_filters_catalog(core):
+    slugs = {"llm-confidence", "transformer-shape", "lstm-memory", "alignment-disagreement"}
+    assert {problem["id"] for problem in core.problems(category="Artificial Intelligence")} == slugs
+    with browser(core) as client:
+        page = client.get("/?category=Artificial%20Intelligence")
+        assert page.status_code == 200
+        assert 'data-category="Artificial Intelligence" aria-current="true"' in page.text
+        visible = re.findall(r'href="/p/([^"]+)" data-category="Artificial Intelligence"\s*>', page.text)
+        assert set(visible) == slugs
+        assert re.search(r'href="/p/sparc"[^>]* hidden[ >]', page.text)
+
+
 def test_catalog_groups_variants_without_losing_round_links(core):
     groups = {
         "constant-weight-codes": {"constant_weight"},

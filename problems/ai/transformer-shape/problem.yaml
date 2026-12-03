@@ -1,0 +1,36 @@
+id: transformer-shape
+version: '1'
+title: How Transformer width and depth affect loss
+domain: Artificial Intelligence
+answer: law
+status: open
+tags: [Transformers, scaling laws, training efficiency]
+summary: Predict a Transformer's validation loss at new architecture sizes from width, depth, active parameters and training tokens.
+variables: [width, depth, parameters, tokens]
+target: loss
+units: {width: 'hidden dimension divided by 1024', depth: blocks, parameters: billions of active parameters, tokens: billions of training tokens, loss: nats per token}
+verify: {metric: rmse, complexity_cap: 80, direction: minimize}
+solved_when: {at_most: 0.05}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: '1.67266 + 0.71167*parameters**(-0.25) + 0.86249*tokens**(-0.23)'}
+story: {x: tokens}
+data:
+  adapter: csv
+  source: transformer-shape.csv
+  url: https://github.com/mcleish7/gemstone-scaling-laws
+  license: MIT
+  sha256: 38c4c321c71805db66d0dc2bb699ff3721bc479ce7d5fe48f1d9cb663ba34a57
+  columns: {width: width, depth: depth, parameters: parameters, tokens: tokens, loss: loss}
+  id_column: id
+  group_column: group
+  split: gemstone-width-v1
+  holdout_from: '1280x00'
+baselines:
+  - name: Parameter and token scaling fit on the public data
+    formula: '1.67266 + 0.71167*parameters**(-0.25) + 0.86249*tokens**(-0.23)'
+credits:
+  data_contributors: [Sean McLeish, John Kirchenbauer, David Yu Miller, Gemstones contributors]
+references:
+  - https://arxiv.org/abs/2502.06857
+  - https://github.com/mcleish7/gemstone-scaling-laws/blob/5f420478f6057b0cbb4d13405fb10ca64675bccb/LICENSE

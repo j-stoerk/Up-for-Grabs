@@ -44,6 +44,7 @@ CATEGORIES = {
     "Sports": ["Sports", "Athletics"],
     "Mathematics": ["Mathematics"],
     "Computing": ["Computing"],
+    "Artificial Intelligence": ["Artificial Intelligence"],
 }
 _CATEGORY_OF = {domain: name for name, domains in CATEGORIES.items() for domain in domains}
 

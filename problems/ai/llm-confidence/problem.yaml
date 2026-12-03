@@ -1,0 +1,37 @@
+id: llm-confidence
+version: '1'
+title: When should an LLM trust its confidence?
+domain: Artificial Intelligence
+answer: law
+status: open
+tags: [LLMs, calibration, uncertainty]
+summary: Estimate whether an LLM's top answer is correct on unfamiliar subjects, using its reported multiple-choice probabilities.
+variables: [confidence, margin, support, reasoning]
+target: correct
+units: {confidence: probability, margin: probability difference, support: probability, reasoning: '0 for direct, 1 after reasoning', correct: '0 or 1'}
+verify: {metric: rmse, complexity_cap: 80, direction: minimize}
+solved_when: {at_most: 0.43}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: '0.10 + 0.76*confidence'}
+story: {x: confidence}
+data:
+  adapter: csv
+  source: llm-confidence.csv
+  url: https://doi.org/10.5281/zenodo.18610844
+  license: CC-BY-4.0
+  sha256: d18e86e9c724448e0911554e5a7915d20625e2fa809307bcd2fa9179b5f722c5
+  columns: {confidence: confidence, margin: margin, support: support, reasoning: reasoning, correct: correct}
+  id_column: id
+  group_column: group
+  split: llm-confidence-by-subject-v1
+baselines:
+  - name: Top-choice probability
+    formula: 'confidence'
+  - name: Linear shrinkage of confidence
+    formula: '0.10 + 0.76*confidence'
+credits:
+  data_contributors: [Tairan Fu, Javier Conde Díaz, Gonzalo Martínez, María Grandury, Pedro Reviriego]
+references:
+  - https://doi.org/10.5281/zenodo.18610844
+  - https://creativecommons.org/licenses/by/4.0/
