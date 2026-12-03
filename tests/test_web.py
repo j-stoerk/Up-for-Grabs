@@ -2,6 +2,7 @@ import gzip
 from html import escape
 import re
 from urllib.parse import urlparse
+from xml.etree import ElementTree
 
 import pytest
 from starlette.applications import Starlette
@@ -102,6 +103,31 @@ def test_catalog_cards_do_not_prepare_full_problem_descriptions(tmp_path, monkey
     with browser(core) as client:
         response = client.get("/")
         assert response.status_code == 200 and 'href="/p/sparc"' in response.text
+
+
+def test_sitemap_lists_public_catalog_urls(core, monkeypatch):
+    def unexpected_description(_slug):
+        raise AssertionError("Rendering the sitemap requested a full problem description")
+
+    monkeypatch.setattr(core.catalog, "_describe", unexpected_description)
+    with browser(core) as client:
+        sitemap = client.get("/sitemap.xml", headers={"Host": "alias.test"})
+        assert sitemap.status_code == 200
+        assert sitemap.headers["content-type"] == "application/xml"
+        root = ElementTree.fromstring(sitemap.content)
+        urls = [loc.text for loc in root.findall("{*}url/{*}loc")]
+        assert root.tag == "{http://www.sitemaps.org/schemas/sitemap/0.9}urlset"
+        assert len(urls) == len(set(urls))
+        assert set(urls) == {
+            f"{core.base_url}{path}" for path in (
+                "/", "/playground", "/tour", "/contribute", "/families/constant-weight-codes",
+                "/families/ramsey-numbers", "/families/cage-graphs", "/families/strongly-regular-graphs",
+                *(f"/p/{slug}" for slug in core.catalog.specs),
+            )
+        }
+        robots = client.get("/robots.txt")
+        assert robots.status_code == 200 and robots.headers["content-type"].startswith("text/plain")
+        assert f"Sitemap: {core.base_url}/sitemap.xml" in robots.text.splitlines()
 
 
 def test_artificial_intelligence_category_filters_catalog(core):

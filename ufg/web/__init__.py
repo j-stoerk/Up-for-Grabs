@@ -12,6 +12,7 @@ from functools import lru_cache
 from secrets import randbelow
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode
+from xml.etree.ElementTree import Element, SubElement, tostring
 
 from authlib.integrations.base_client.errors import OAuthError
 from httpx import HTTPError
@@ -162,6 +163,20 @@ def web_routes(core):
         return page(request, "home.html", specs=specs, mosaic=mosaic, tab=tab, rows=rows, tiles=True,
                     categories=categories, category=category,
                     nav="leaderboard", since=recent[-1]["id"] if recent else 0, browser_max_age=120)
+
+    def sitemap(request):
+        pages = ["/", "/playground", "/tour", "/contribute"]
+        pages.extend(group["href"] for group in families.values())
+        pages.extend(f"/p/{slug}" for slug in core.catalog.specs)
+        urlset = Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+        for path in pages:
+            SubElement(SubElement(urlset, "url"), "loc").text = core.base_url + path
+        return Response(tostring(urlset, encoding="utf-8", xml_declaration=True), media_type="application/xml",
+                        headers={"Cache-Control": "public, max-age=300"})
+
+    def robots(request):
+        return Response(f"User-agent: *\nAllow: /\nSitemap: {core.base_url}/sitemap.xml\n",
+                        media_type="text/plain", headers={"Cache-Control": "public, max-age=300"})
 
     def board(request):
         tab = tab_of(request)
@@ -436,7 +451,8 @@ def web_routes(core):
         return Route(path, endpoint, methods=methods, name=fn.__name__)
 
     return [
-        route("/", home), route("/leaderboard/rows", board), route("/families/{id}", family), route("/p/{id}", problem),
+        route("/", home), route("/sitemap.xml", sitemap), route("/robots.txt", robots),
+        route("/leaderboard/rows", board), route("/families/{id}", family), route("/p/{id}", problem),
         route("/p/{id}/data/{name}", data), route("/playground", playground, ("GET", "POST")),
         route("/playground/preview", preview, ("POST",)), route("/s/{id}", submission),
         route("/u/{handle}", profile), route("/feed", feed), route("/events", events),

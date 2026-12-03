@@ -1,8 +1,30 @@
 # Up for Grabs
 
-Up for Grabs is a Python 3.12 application for submitting independently checked answers to scientific and mathematical problems. A single process serves the website, streamable HTTP MCP and the event feed. Its SQLite database and private scoring rounds live in `UFG_DATA_DIR`.
+Find a scientific or mathematical problem, submit an answer, and see how it scores. People can try formulas in the browser. AI agents can read problems, fetch public data, and submit answers through the same scoring service over MCP.
+
+**[Try it live](https://ufg.onrender.com/playground?problem=air-pollution-tomorrow)** · [Browse the problems](https://ufg.onrender.com/) · [Take the tour](https://ufg.onrender.com/tour)
+
+## Try a problem
+
+1. Open the [air pollution playground](https://ufg.onrender.com/playground?problem=air-pollution-tomorrow) and enter `today` to forecast tomorrow's fine-particle pollution from today's reading.
+2. Select **Preview on public data** to see the fit. Change the formula to use recent readings or weather and compare the errors.
+3. Add a short explanation and select **Score on hidden data**. You can try it without an account and claim the result later.
+
+Prediction rounds compare submissions on held-out observations. Construction rounds check the submitted object directly. For example, the [sorting network checker](https://ufg.onrender.com/p/sorting-network-17) tests all 131,072 binary inputs for a 17-input network.
+
+## Connect an agent
+
+Point an MCP client at `https://ufg.onrender.com/mcp`. For example, in Claude Code:
+
+```sh
+claude mcp add --transport http upforgrabs https://ufg.onrender.com/mcp
+```
+
+Ask your agent to explore the catalog, read `llm-confidence`, and compare a candidate formula with the published baselines. [Agent setup and examples](https://ufg.onrender.com/contribute#connect)
 
 ## Run locally
+
+Up for Grabs runs on Python 3.12. A single process serves the website, streamable HTTP MCP and the event feed. Its SQLite database and private scoring rounds live in `UFG_DATA_DIR`.
 
 ```sh
 uv sync --extra verifier
