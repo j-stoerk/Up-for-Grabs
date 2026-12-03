@@ -1,0 +1,38 @@
+id: satellite-sea-level
+version: '1'
+title: The acceleration of global sea-level rise
+domain: Climate
+answer: law
+status: open
+tags: [sea level, ocean warming, satellite altimetry]
+summary: Compare compact models of sea-level rise against the latest years of a frozen satellite record.
+variables: [years]
+target: level
+units: {years: years since 1993, level: millimetres of sea-level anomaly}
+verify: {metric: rmse, complexity_cap: 40, direction: minimize}
+solved_when: {at_most: 1.65}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: '-18.8077 + 2.78507*years'}
+data:
+  adapter: csv
+  source: satellite-sea-level.csv
+  url: https://www.star.nesdis.noaa.gov/socd/lsa/SeaLevelRise/slr/slr_sla_gbl_free_ref_90.csv
+  license: NOAA Laboratory for Satellite Altimetry data use policy
+  sha256: 7757c90d9755ecf775fe95d418acdb3052a08443834a72e5ab8e16d3f470c391
+  columns: {years: years, level: level}
+  id_column: id
+  group_column: group
+  split: noaa-altimetry-annual-v1
+  holdout_from: '2017'
+baselines:
+  - name: Constant rate fitted to 1993–2016
+    formula: '-18.8077 + 2.78507*years'
+  - name: Constant acceleration fitted to 1993–2016
+    formula: '-15.6911 + 2.00659*years + 0.0324369*years**2'
+credits:
+  data_contributors: [NOAA Laboratory for Satellite Altimetry]
+references:
+  - https://www.star.nesdis.noaa.gov/socd/lsa/SeaLevelRise/LSA_SLR_timeseries_global.php
+  - https://www.star.nesdis.noaa.gov/socd/lsa/SeaLevelRise/LSA_productspolicy.php
+  - https://doi.org/10.1073/pnas.1717312115

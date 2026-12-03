@@ -1,0 +1,37 @@
+id: human-heat-tolerance
+version: '1'
+title: Human heat tolerance in humid air
+domain: Medicine
+answer: law
+status: open
+tags: [human physiology, thermoregulation, humid heat]
+summary: Estimate the humidity at which core temperature began to rise in controlled heat-chamber trials.
+variables: [temperature, older, minimal_activity]
+target: vapor_pressure
+units: {temperature: degrees Celsius, older: '1 for the older study cohort, 0 for the younger cohort', minimal_activity: '1 for minimal activity, 0 for seated rest', vapor_pressure: kilopascals}
+verify: {metric: rmse, complexity_cap: 48, direction: minimize}
+solved_when: {at_most: 0.66}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: '4.243 - 0.067*(temperature - 30)'}
+story: {x: temperature}
+data:
+  adapter: csv
+  source: human-heat-tolerance.csv
+  url: https://doi.org/10.5281/zenodo.10197956
+  license: CC-BY-4.0
+  sha256: 34e888ae7cd46012f8c2d7c637ace8e57642374a3f3425a76abb7eb831d8c2ca
+  columns: {temperature: temperature, older: older, minimal_activity: minimal_activity, vapor_pressure: vapor_pressure}
+  id_column: id
+  group_column: group
+  split: psu-heat-humid-participants-v1
+baselines:
+  - name: Illustrative fixed 30 °C wet-bulb curve
+    formula: '4.243 - 0.067*(temperature - 30)'
+credits:
+  data_contributors: [S. Tony Wolf, Rachel M. Cottle, Kat G. Fisher, Daniel J. Vecellio, W. Larry Kenney, PSU HEAT Project]
+references:
+  - https://doi.org/10.1038/s43247-023-01159-9
+  - https://doi.org/10.5281/zenodo.10197956
+  - https://creativecommons.org/licenses/by/4.0/
+  - https://www.fao.org/4/X0490E/x0490e07.htm

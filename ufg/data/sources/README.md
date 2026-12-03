@@ -37,4 +37,20 @@ Further snapshots from the same script:
 - `airfoil-noise.csv`: NASA's airfoil self-noise measurements (UCI, CC BY 4.0), grouped by test configuration.
 - `fuel-economy.csv`: EPA fuel economy ratings of gasoline cars, United States government data, grouped by manufacturer.
 
+`problems/prepare_science_seeds.py` builds five additional snapshots from these downloads:
+
+| Local input | Upstream release | Pinned CSV and changes |
+| --- | --- | --- |
+| `sxs.zip` | [SXS v3.0.0 ZIP](https://codeload.github.com/sxs-collaboration/sxscatalogdata/zip/refs/tags/v3.0.0), [SXS Collaboration catalog and CC BY 4.0](https://doi.org/10.5281/zenodo.15415231) | `black-hole-spin.csv` retains nearly aligned, nearly circular binaries and projects spins onto the reference orbit axis. Mass and spin bins are held out together. |
+| `fusion.csv` | [ITPA DB5.2.3 CSV](https://osf.io/zhwa3/download), [International H-Mode Confinement Public Domain Database](https://osf.io/drwcq/) | `fusion-confinement.csv` selects the standard-flagged rows with complete inputs and converts units. Grouped by tokamak. |
+| `sea-level.csv` | [NOAA seasonal-signal-removed CSV](https://www.star.nesdis.noaa.gov/socd/lsa/SeaLevelRise/slr/slr_sla_gbl_free_ref_90.csv), [data use policy](https://www.star.nesdis.noaa.gov/socd/lsa/SeaLevelRise/LSA_productspolicy.php) | `satellite-sea-level.csv` averages observations by year through 2024. Altimetry data are provided by the NOAA Laboratory for Satellite Altimetry. NOAA may revise the time series, so the repository preserves the frozen round. |
+| `coral.csv` | [BCO-DMO v1 CSV](https://erddap.bco-dmo.org/erddap/tabledap/bcodmo_dataset_773466.csv), [van Woesik, Burkepile, Reef Check and NOAA CoRTAD dataset](https://erddap.bco-dmo.org/erddap/info/bcodmo_dataset_773466/index.html), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | `coral-bleaching.csv` selects complete heat stress, depth and bleaching observations. Grouped by marine ecoregion. |
+| `perovskite.zip` | [Perovskite Database v1.0.1 ZIP](https://codeload.github.com/Jesperkemist/perovskitedatabase_data/zip/refs/tags/v1.0.1), [Jacobsson et al. snapshot and CC BY 4.0](https://doi.org/10.5281/zenodo.5837035) | `perovskite-voltage.csv` selects complete single-valued photovoltaic device measurements and encodes architecture. Grouped by publication DOI. |
+
+`problems/prepare_supernova_expansion.py` converts the [DES-SN5YR v1.2 unbinned Hubble diagram](https://raw.githubusercontent.com/des-science/DES-SN5YR/95cf14c8e057ef3c2d6bf72ae22cf0d5ee796e1c/4_DISTANCES_COVMAT/DES-SN5YR_HD.csv) into `des-supernova-expansion.csv`. The snapshot filters on redshift and reported distance-modulus uncertainty, harmonizes the redshift factors in the distance convention, and averages distance-modulus residuals from 1,631 supernovae into 32 redshift bands. Each band is one group. [Dark Energy Survey Supernova Working Group release and CC BY 4.0](https://doi.org/10.5281/zenodo.12720778)
+
+`problems/prepare_earthquake_shaking.py` builds `earthquake-shaking.csv` from the exact USGS Community Internet Intensity products in the round's `public/source-products.csv` manifest. The snapshot summarizes intensity by distance band and holds out entire earthquakes. [USGS Did You Feel It?](https://earthquake.usgs.gov/data/dyfi/) · [USGS public domain policy](https://www.usgs.gov/faqs/are-usgs-reportspublications-copyrighted)
+
+`problems/prepare_heat_tolerance.py` uses openpyxl to extract fixed-temperature chamber runs from the [PSU HEAT workbook](https://zenodo.org/records/10197956/files/COMMSENV-23-1347-T%20Compiled%20Data.xlsx?download=1). `human-heat-tolerance.csv` retains nominal temperature, age cohort, activity condition and vapor pressure converted to kPa. Repeated trials share a participant group. [Wolf et al., data and CC BY 4.0](https://doi.org/10.5281/zenodo.10197956)
+
 Each recipe specifies the SHA-256 digest of its source bytes. The app builds its server-specific group assignments in its state directory. Public data resources are generated from each problem's explicit allowlist.

@@ -40,3 +40,11 @@ ufg/data/sources/zipf-words.csv -text
 ufg/data/sources/building-heat.csv -text
 ufg/data/sources/airfoil-noise.csv -text
 ufg/data/sources/fuel-economy.csv -text
+ufg/data/sources/satellite-sea-level.csv -text
+ufg/data/sources/black-hole-spin.csv -text
+ufg/data/sources/coral-bleaching.csv -text
+ufg/data/sources/fusion-confinement.csv -text
+ufg/data/sources/perovskite-voltage.csv -text
+ufg/data/sources/des-supernova-expansion.csv -text
+ufg/data/sources/earthquake-shaking.csv -text
+ufg/data/sources/human-heat-tolerance.csv -text

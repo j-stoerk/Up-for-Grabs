@@ -1,0 +1,41 @@
+id: earthquake-shaking
+version: '1'
+title: How earthquake shaking fades with distance
+domain: Earth science
+answer: law
+status: open
+tags: [earthquakes, shaking intensity, attenuation, citizen science]
+summary: Estimate how strongly people feel an earthquake at different distances, with whole earthquakes held out for scoring.
+variables: [distance, magnitude, depth, east]
+target: intensity
+units: {distance: kilometres from the hypocenter, magnitude: moment magnitude, depth: kilometres, east: '1 at or east of 105°W, 0 to the west', intensity: Community Decimal Intensity}
+verify: {metric: rmse, complexity_cap: 72, direction: minimize}
+solved_when: {at_most: 0.36}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: '4.49266 + 0.74304*(magnitude-5) - 0.82837*log(distance/20)'}
+story: {x: distance}
+public_files: [source-products.csv]
+data:
+  adapter: csv
+  source: earthquake-shaking.csv
+  url: https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=2010-01-01&endtime=2026-01-01&minlatitude=24&maxlatitude=50&minlongitude=-125&maxlongitude=-66&minmagnitude=4.5&maxdepth=45&minfelt=250&eventtype=earthquake&producttype=dyfi&orderby=time-asc
+  sha256: fd321bd8a89d5560076f0a149e4a1d36403b07eef0f95001de6f95154f6e1982
+  license: United States government data
+  columns: {distance: distance, magnitude: magnitude, depth: depth, east: east, intensity: intensity}
+  id_column: id
+  group_column: group
+  split: dyfi-shaking-event-v1
+  holdout_from: '2021-01-01'
+baselines:
+  - name: Magnitude and log-distance fit through 2020
+    formula: '4.49266 + 0.74304*(magnitude-5) - 0.82837*log(distance/20)'
+  - name: Regional attenuation fit through 2020
+    formula: '4.47773 + 0.84174*(magnitude-5) - 1.00176*log(distance/20) + 0.05391*distance/100 + 0.03352*depth/10 + east*(0.18343 + 0.21200*log(distance/20))'
+credits:
+  data_contributors: ['U.S. Geological Survey Did You Feel It? program', USGS ANSS Comprehensive Earthquake Catalog, 'Did You Feel It? participants']
+references:
+  - https://earthquake.usgs.gov/data/dyfi/background.php
+  - https://ghsc.code-pages.usgs.gov/hazdev/pdl/userguide/products/known-types/dyfi.html
+  - https://www.usgs.gov/publications/did-you-feel-it-intensity-data-a-surprisingly-good-measure-earthquake-ground-motion
+  - https://www.usgs.gov/faqs/are-usgs-reportspublications-copyrighted

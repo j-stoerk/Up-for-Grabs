@@ -1,0 +1,36 @@
+id: black-hole-spin
+version: '1'
+title: The spin of a merged black hole
+domain: Astrophysics
+answer: law
+status: open
+tags: [black holes, gravitational waves, numerical relativity]
+summary: Predict how fast the remnant spins after two black holes merge, using their masses and spins before the collision.
+variables: [eta, spin, spin_difference]
+target: final_spin
+units: {eta: dimensionless, spin: dimensionless, spin_difference: dimensionless, final_spin: dimensionless}
+verify: {metric: rmse, complexity_cap: 72, direction: minimize}
+solved_when: {at_most: 0.006}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: 'spin*(1-2.7*eta) + 2*sqrt(3)*eta - 3.4*eta**2'}
+story: {x: spin}
+data:
+  adapter: csv
+  source: black-hole-spin.csv
+  url: https://doi.org/10.5281/zenodo.15415231
+  license: CC-BY-4.0
+  sha256: 7f9ccc165aa7261d5b423cc6f843447986b39cf714d24241d7c9bc22ebb76cfb
+  columns: {eta: eta, spin: spin, spin_difference: spin_difference, final_spin: final_spin}
+  id_column: id
+  group_column: group
+  split: sxs-aligned-spin-v1
+baselines:
+  - name: Rezzolla et al. aligned-spin fit
+    formula: 'spin + eta*(2*sqrt(3) - 2.686*spin - 0.129*spin**2 + eta*(-3.454 - 0.384*spin + 2.353*eta))'
+credits:
+  data_contributors: [SXS Collaboration]
+references:
+  - https://doi.org/10.5281/zenodo.15415231
+  - https://arxiv.org/abs/2505.13378
+  - https://arxiv.org/abs/0710.3345

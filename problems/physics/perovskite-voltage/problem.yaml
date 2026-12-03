@@ -1,0 +1,37 @@
+id: perovskite-voltage
+version: '1'
+title: Voltage losses in perovskite solar cells
+domain: Materials science
+category: Engineering
+answer: law
+status: open
+tags: [photovoltaics, perovskites, open-circuit voltage]
+summary: Predict a perovskite solar cell's open-circuit voltage from its optical band gap, absorber thickness and device architecture.
+variables: [gap, thickness, inverted]
+target: voltage
+units: {gap: electronvolts, thickness: nanometres, inverted: '1 for p-i-n, 0 for n-i-p', voltage: volts}
+verify: {metric: rmse, complexity_cap: 64, direction: minimize}
+solved_when: {at_most: 0.145}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: 'gap - 0.65'}
+story: {x: gap}
+data:
+  adapter: csv
+  source: perovskite-voltage.csv
+  url: https://doi.org/10.5281/zenodo.5837035
+  license: CC-BY-4.0
+  sha256: 25e80a88e0b0a9baac56ab0eb60a5a785da55eccfe196ae635b1bcafc06a0808
+  columns: {gap: gap, thickness: thickness, inverted: inverted, voltage: voltage}
+  id_column: id
+  group_column: group
+  split: perovskite-publication-v1
+baselines:
+  - name: Constant voltage deficit
+    formula: 'gap - 0.65'
+credits:
+  data_contributors: [Jesper Jacobsson, Perovskite Database Project, originating publications]
+references:
+  - https://doi.org/10.5281/zenodo.5837035
+  - https://doi.org/10.1038/s41560-021-00941-3
+  - https://creativecommons.org/licenses/by/4.0/

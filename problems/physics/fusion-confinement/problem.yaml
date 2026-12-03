@@ -1,0 +1,36 @@
+id: fusion-confinement
+version: '1'
+title: Energy confinement in fusion plasmas
+domain: Plasma physics
+category: Physics
+answer: law
+status: open
+tags: [fusion energy, tokamaks, plasma confinement]
+summary: Find a scaling law for how long a hot plasma retains its energy, then test it on tokamaks held out from training.
+variables: [current, field, density, power, radius, elongation, aspect, mass, delta]
+target: confinement
+units: {current: MA, field: tesla, density: '10^19 electrons per cubic metre', power: MW, radius: metres, elongation: dimensionless, aspect: dimensionless, mass: atomic mass units, delta: dimensionless, confinement: seconds}
+verify: {metric: log_rmse, complexity_cap: 96, direction: minimize}
+solved_when: {at_most: 0.078}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: '0.06*current*radius**1.7/power**0.67'}
+story: {x: power, log_axes: true}
+data:
+  adapter: csv
+  source: fusion-confinement.csv
+  url: https://osf.io/zhwa3/download
+  license: ITPA International H-Mode Confinement Public Domain Database
+  sha256: 80cdb14ce18dbe10cf9112990a3e1f5f30e982dc7404d216ec67e2aa3e102e94
+  columns: {current: current, field: field, density: density, power: power, radius: radius, elongation: elongation, aspect: aspect, mass: mass, delta: delta, confinement: confinement}
+  id_column: id
+  group_column: group
+  split: itpa-machine-holdout-v1
+baselines:
+  - name: ITPA20 engineering scaling
+    formula: '0.053*current**0.98*field**0.22*density**0.24*power**(-0.669)*radius**1.71*(1+delta)**0.36*elongation**0.80*aspect**0.35*mass**0.20'
+credits:
+  data_contributors: [ITPA Global H-mode Confinement Database working group, Geert Verdoolaege, Stanley Kaye, contributing tokamak teams]
+references:
+  - https://osf.io/drwcq/
+  - https://doi.org/10.1088/1741-4326/abdb91

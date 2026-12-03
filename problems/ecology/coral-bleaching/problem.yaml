@@ -1,0 +1,36 @@
+id: coral-bleaching
+version: '1'
+title: Coral bleaching during marine heatwaves
+domain: Ecology
+answer: law
+status: open
+tags: [coral reefs, marine heatwaves, thermal stress]
+summary: Estimate how much of a reef bleaches from accumulated heat stress, temperature anomaly and survey depth.
+variables: [heat, anomaly, depth]
+target: bleached
+units: {heat: degree heating weeks, anomaly: degrees Celsius, depth: metres, bleached: percent}
+verify: {metric: rmse, complexity_cap: 64, direction: minimize}
+solved_when: {at_most: 8}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: '1 + 13*heat/(8 + heat)'}
+story: {x: heat}
+data:
+  adapter: csv
+  source: coral-bleaching.csv
+  url: https://erddap.bco-dmo.org/erddap/tabledap/bcodmo_dataset_773466.csv
+  license: CC-BY-4.0
+  sha256: 0951dda6f7ac8061bda58290aac111f63336f9841d96e3586f2b5bdf88f6925c
+  columns: {heat: heat, anomaly: anomaly, depth: depth, bleached: bleached}
+  id_column: id
+  group_column: group
+  split: reef-check-ecoregions-v1
+baselines:
+  - name: Simple saturating heat response
+    formula: '1 + 13*heat/(8 + heat)'
+credits:
+  data_contributors: [Robert van Woesik, Deron Burkepile, Reef Check survey teams, BCO-DMO, NOAA NCEI]
+references:
+  - https://erddap.bco-dmo.org/erddap/info/bcodmo_dataset_773466/index.html
+  - https://doi.org/10.1038/s41467-019-09238-2
+  - https://creativecommons.org/licenses/by/4.0/

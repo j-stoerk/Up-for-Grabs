@@ -5,6 +5,7 @@ import json
 import pytest
 
 from ufg.catalog import Catalog
+from ufg.data.recipes import load_rows
 
 
 @pytest.fixture(scope="module")
@@ -36,3 +37,24 @@ def test_construct_baselines_and_corruption(catalog, problem, filename, key, sco
     candidate[key][-1] = candidate[key][0]
     with pytest.raises(ValueError):
         catalog.verify(problem, candidate)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("problem", [
+    "black-hole-spin", "coral-bleaching", "fusion-confinement", "perovskite-voltage", "satellite-sea-level",
+    "supernova-expansion", "earthquake-shaking", "human-heat-tolerance",
+])
+def test_science_rounds_score_on_groups_excluded_from_public_data(catalog, problem):
+    spec = catalog.specs[problem]
+    split = load_rows(spec["data"], catalog.key)
+    groups = {name: {row["_group"] for row in rows} for name, rows in split.items()}
+    assert groups["public"].isdisjoint(groups["hidden_public"] | groups["hidden_private"])
+    assert groups["hidden_public"].isdisjoint(groups["hidden_private"])
+    public = list(csv.DictReader(io.StringIO(catalog.public_file(problem, "train.csv"))))
+    assert set(public[0]) == {"id", *spec["variables"], spec["target"]}
+    assert {row["id"] for row in public} == {row["id"] for row in split["public"]}
+    if holdout := spec["data"].get("holdout_from"):
+        assert max(groups["public"]) < holdout <= min(groups["hidden_public"] | groups["hidden_private"])
+    for baseline in spec["baselines"]:
+        verdict = catalog.verify(problem, baseline["formula"])
+        assert verdict["passed"] and verdict["score"] >= 0 and verdict["private_score"] >= 0

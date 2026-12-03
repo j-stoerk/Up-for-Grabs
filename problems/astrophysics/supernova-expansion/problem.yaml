@@ -1,0 +1,43 @@
+id: supernova-expansion
+version: '1'
+title: Cosmic expansion from Type Ia supernovae
+domain: Astrophysics
+answer: law
+status: open
+tags: [dark energy, cosmology, supernovae, distance modulus]
+summary: Model how supernova distances depart from the nearby Hubble law across redshift bands from the Dark Energy Survey.
+variables: [z]
+target: excess
+units: {z: dimensionless, excess: magnitudes above the nearby Hubble law}
+verify: {metric: rmse, complexity_cap: 64, direction: minimize}
+solved_when: {at_most: 0.024}
+leak_tier: B
+freeze_date: '2026-12-03'
+submission_format: {formula: '5*log((1+z)*log(1+z)/z)/log(10)'}
+story: {x: z}
+data:
+  adapter: csv
+  source: des-supernova-expansion.csv
+  url: https://raw.githubusercontent.com/des-science/DES-SN5YR/95cf14c8e057ef3c2d6bf72ae22cf0d5ee796e1c/4_DISTANCES_COVMAT/DES-SN5YR_HD.csv
+  doi: 10.5281/zenodo.12720778
+  sha256: 2113a834951540afa3704f28d9e584cf08e7d2043349dfa3f7e497861418af14
+  license: CC-BY-4.0
+  columns: {z: z, excess: excess}
+  id_column: id
+  group_column: id
+  split: des-redshift-bands-v1
+baselines:
+  - name: Nearby linear Hubble law
+    formula: '0'
+  - name: Flat coasting expansion
+    formula: '5*log((1+z)*log(1+z)/z)/log(10)'
+  - name: Flat ΛCDM with fixed matter density
+    formula: '5*log((1+z)*(1+4/sqrt(0.315*(1+z/2)**3+0.685)+1/sqrt(0.315*(1+z)**3+0.685))/6)/log(10)'
+credits:
+  data_contributors: [Dark Energy Survey Supernova Working Group, Dark Energy Survey Collaboration]
+references:
+  - https://doi.org/10.5281/zenodo.12720778
+  - https://creativecommons.org/licenses/by/4.0/
+  - https://arxiv.org/abs/2406.05046
+  - https://arxiv.org/abs/2401.02929
+  - https://doi.org/10.1051/0004-6361/201833910
