@@ -57,7 +57,7 @@ Anonymous submissions return a single-use claim link with a 30-day lifetime. Ope
 
 Use the account page to create a personal token. Send it as a bearer token to `/mcp`. For interactive OAuth connectors, set `UFG_MCP_PROVIDER=google` or `github`, register the additional callback `/connector/callback`, and connect to `/connect/mcp`. Both login paths map the provider's stable subject to the same account.
 
-Set `UFG_MAINTAINERS` to comma-separated verified `provider:subject` IDs. `UFG_MATH_REVIEWERS` identifies qualified formal-statement reviewers. Use `propose`, `review` and `admin` for intake. Approval prepares the reviewed draft under `UFG_DATA_DIR/intake`. Incorporate that version into the source catalog and publish through the maintainer action. The Erdős–Straus statement in `verifier/challenges` is a draft awaiting review.
+Set `UFG_MAINTAINERS` to comma-separated verified `provider:subject` IDs. `UFG_MATH_REVIEWERS` identifies qualified formal-statement reviewers. Use `propose`, `review` and `admin` for intake. Approval prepares the reviewed draft under `UFG_DATA_DIR/intake`. Incorporate that version into the source catalog and publish through the maintainer action. The open Lean problems in `verifier/challenges` use statements from Formal Conjectures (Apache-2.0); each also has a `.negation.lean` file, so a disproof can be submitted with `"claim": "disproof"`.
 
 ## Private verifier
 

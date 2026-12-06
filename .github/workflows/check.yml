@@ -16,6 +16,14 @@ jobs:
         run: |
           curl --fail --retry 3 https://render.com/schema/render.yaml.json -o "$RUNNER_TEMP/render.json"
           uv run --no-sync python -c "import json,jsonschema,yaml,os; jsonschema.validate(yaml.safe_load(open('render.yaml')), json.load(open(os.environ['RUNNER_TEMP']+'/render.json')))"
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The production verifier image compiles every frozen statement and its negation.
+      - run: docker build -f verifier/Dockerfile -t ufg-verifier .
+      # Real Lean jobs through the runner, unprivileged, as on Render.
+      - run: docker run --rm -i ufg-verifier python - < tests/lean_image_check.py
   mobile:
     runs-on: ubuntu-latest
     steps:

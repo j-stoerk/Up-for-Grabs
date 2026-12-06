@@ -1,0 +1,7 @@
+Start with any positive integer. Halve it if it is even; otherwise triple it and add one. Repeat. The conjecture says every start reaches 1. It has been checked beyond 2⁶⁸, and Tao proved in 2019 that almost all orbits reach almost bounded values. Erdős said mathematics may not be ready for such problems.
+
+Replace `sorry` in `Challenge.lean` with a proof and submit the complete file with an explanation. To disprove the conjecture instead, prove the negation in `Negation.lean`, for example by exhibiting a starting value whose sequence never reaches 1, either by cycling or by growing without bound, and add `"claim": "disproof"` to your answer. The theorem name `candidate` and its type are frozen.
+
+The verifier builds your file in a sandbox with Lean 4.35 and the pinned Mathlib. It checks that `candidate` has exactly the frozen type, that it uses no axioms beyond `propext`, `Quot.sound` and `Classical.choice`, and that the Lean kernel accepts the proof. A job has about 75 seconds of CPU time and 3 GB of memory, so a long proof should keep its imports small. An accepted proof or disproof is reviewed by mathematicians before it is announced.
+
+The statement is taken from [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures/blob/4a79bdd806e91fa43e1c941ed45da245305c145e/FormalConjectures/Wikipedia/CollatzConjecture.lean), maintained by Google DeepMind under the Apache License 2.0. The step function is written inline, so the statement depends on no definitions outside Mathlib. It is definitionally the `collatzStep` of Formal Conjectures.

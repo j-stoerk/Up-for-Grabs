@@ -1,0 +1,32 @@
+id: erdos-straus
+version: '1'
+title: Erdős–Straus conjecture
+domain: Mathematics
+answer: proof
+status: open
+tags:
+- Lean
+- proof
+- number theory
+- Egyptian fractions
+- Erdős problems
+summary: Prove that 4/n is a sum of three distinct unit fractions for every n > 2.
+leak_tier: N/A
+verify:
+  checker: lean-comparator
+  toolchain: v4.35.0
+  mathlib: 56a005855ea17e0b0958f73ec801ae140b0a1679
+  statement: formal-conjectures 4a79bdd806e9 ErdosProblems/242.lean
+solved_when:
+  at_most: 0
+freeze_date: '2026-12-04'
+public_files:
+- Challenge.lean
+- Negation.lean
+submission_format: 'An object with "lean" containing a complete Lean file that declares theorem candidate. Add "claim": "disproof" to prove the statement in Negation.lean instead.'
+credits:
+  statement: The Formal Conjectures authors (Apache-2.0)
+references:
+- https://www.erdosproblems.com/242
+- https://en.wikipedia.org/wiki/Erd%C5%91s%E2%80%93Straus_conjecture
+- https://github.com/google-deepmind/formal-conjectures/blob/4a79bdd806e91fa43e1c941ed45da245305c145e/FormalConjectures/ErdosProblems/242.lean

@@ -104,6 +104,24 @@ def test_lean_policy_before_elaboration():
             check_proof("lean-warmup", source)
 
 
+def test_lean_rejects_unknown_challenges_and_claims():
+    for problem, answer in (("not-a-problem", {"lean": "theorem candidate : True := trivial"}),
+                            ("goldbach", {"lean": "theorem candidate : True := trivial", "claim": "maybe"})):
+        with pytest.raises(ValueError):
+            check_proof(problem, answer)
+
+
+def test_every_lean_problem_has_a_challenge_and_a_published_statement():
+    from verifier.lean import PROBLEMS
+    challenges = Path(__file__).resolve().parents[1] / "verifier" / "challenges"
+    problems = Path(__file__).resolve().parents[1] / "problems" / "math"
+    for problem in PROBLEMS:
+        frozen = (challenges / f"{problem}.lean").read_text(encoding="utf-8")
+        assert (problems / problem / "public" / "Challenge.lean").read_text(encoding="utf-8").split("theorem")[1]             .split(":= by")[0] == frozen.split("theorem")[1].split(":= by")[0]
+        if problem != "lean-warmup":
+            assert "¬" in (challenges / f"{problem}.negation.lean").read_text(encoding="utf-8")
+
+
 @pytest.mark.skipif(not shutil.which("lake") or not Path("/opt/challenges").exists(), reason="requires pinned Linux verifier image")
 def test_kernel_and_frozen_statement():
     with TestClient(app) as client:

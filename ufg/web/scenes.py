@@ -257,7 +257,8 @@ def stream(spec, catalog):
 # Lean: the frozen statement and the four checks a proof must pass.
 def proof(spec, catalog):
     source = catalog.public_file(spec["id"], "Challenge.lean")
-    lines = [line for line in source.splitlines() if line.strip() and not line.startswith("import")][:4]
+    lines = [line for line in source.splitlines()
+             if line.strip() and not line.startswith(("import", "--", "open "))][:4]
     checks = ["compiles against the pinned Lean and Mathlib", "proves exactly the frozen statement",
               "uses only propext, Classical.choice, Quot.sound", "replays through the kernel checker"]
     body = [_text(24, 34 + 18 * i, line.replace("sorry", "…"), "sv-code") for i, line in enumerate(lines)]

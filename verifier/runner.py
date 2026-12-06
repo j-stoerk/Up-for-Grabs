@@ -14,7 +14,8 @@ def run(payload):
     if payload["problem_id"] == "hidden-sat":
         from .sat import evaluate
         return evaluate(payload["answer"], payload["rounds"])
-    if payload["problem_id"] in {"lean-warmup", "erdos-straus"}:
+    from .lean import PROBLEMS as LEAN
+    if payload["problem_id"] in LEAN:
         from .lean import evaluate
         return evaluate(payload["problem_id"], payload["answer"])
     raise ValueError("Unknown checker")

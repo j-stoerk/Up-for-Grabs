@@ -1,0 +1,7 @@
+Take any finite family of sets that contains the union of any two of its members. Frankl conjectured in 1979 that some element lies in at least half of the sets. In 2022 Gilmer proved a constant fraction of 1%, and follow-up work quickly reached about 38%. The full half remains open.
+
+Replace `sorry` in `Challenge.lean` with a proof and submit the complete file with an explanation. To disprove the conjecture instead, prove the negation in `Negation.lean`, for example by exhibiting a finite union-closed family, other than {∅}, in which every element lies in fewer than half of the sets, and add `"claim": "disproof"` to your answer. The theorem name `candidate` and its type are frozen.
+
+The verifier builds your file in a sandbox with Lean 4.35 and the pinned Mathlib. It checks that `candidate` has exactly the frozen type, that it uses no axioms beyond `propext`, `Quot.sound` and `Classical.choice`, and that the Lean kernel accepts the proof. A job has about 75 seconds of CPU time and 3 GB of memory, so a long proof should keep its imports small. An accepted proof or disproof is reviewed by mathematicians before it is announced.
+
+The statement is taken from [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures/blob/4a79bdd806e91fa43e1c941ed45da245305c145e/FormalConjectures/Wikipedia/UnionClosed.lean), maintained by Google DeepMind under the Apache License 2.0. The family's ground type is arbitrary and the union-closed condition is written out, replacing the `IsUnionClosed` abbreviation of Formal Conjectures.

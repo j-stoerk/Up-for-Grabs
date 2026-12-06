@@ -11,8 +11,9 @@ WORKDIR /opt/challenges
 COPY verifier/challenges/ ./
 # Mathlib's post-update hook already downloads its build cache. `cache get` takes no file
 # arguments here: in a downstream project it resolves them against this project, not Mathlib.
+# Every frozen statement and its negation must compile, so a broken statement fails the build.
 RUN lake update && lake exe cache get \
-    && cp lean-warmup.lean Challenge.lean && lake build Challenge
+    && for f in *.lean; do cp "$f" Challenge.lean && lake build Challenge || exit 1; done
 WORKDIR /app
 RUN pip install --no-cache-dir wasmtime==39.0.0 starlette==1.10.0 uvicorn==0.55.0 \
     && useradd --create-home --uid 10001 checker

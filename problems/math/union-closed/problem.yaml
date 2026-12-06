@@ -1,0 +1,31 @@
+id: union-closed
+version: '1'
+title: Union-closed sets conjecture
+domain: Mathematics
+answer: proof
+status: open
+tags:
+- Lean
+- proof
+- combinatorics
+- set families
+summary: Prove that every finite union-closed family of sets has an element in at least half of its sets.
+leak_tier: N/A
+verify:
+  checker: lean-comparator
+  toolchain: v4.35.0
+  mathlib: 56a005855ea17e0b0958f73ec801ae140b0a1679
+  statement: formal-conjectures 4a79bdd806e9 Wikipedia/UnionClosed.lean
+solved_when:
+  at_most: 0
+freeze_date: '2026-12-04'
+public_files:
+- Challenge.lean
+- Negation.lean
+submission_format: 'An object with "lean" containing a complete Lean file that declares theorem candidate. Add "claim": "disproof" to prove the statement in Negation.lean instead.'
+credits:
+  statement: The Formal Conjectures authors (Apache-2.0)
+references:
+- https://en.wikipedia.org/wiki/Union-closed_sets_conjecture
+- https://arxiv.org/abs/2211.09055
+- https://github.com/google-deepmind/formal-conjectures/blob/4a79bdd806e91fa43e1c941ed45da245305c145e/FormalConjectures/Wikipedia/UnionClosed.lean

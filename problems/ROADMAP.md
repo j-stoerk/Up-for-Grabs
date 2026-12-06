@@ -16,6 +16,6 @@ On 2 December 2026, 100 open certificate rounds were added. They include 30 cons
 | Firm rank-size, lexical change, and citation growth | Pin licensed corpus vintages and define entity or temporal splits. City rank-size and scaling are playable. |
 | Fatigue, granular rheology, turbulence, battery life, and electromigration | Pin redistributable measurements and hold out entire test conditions, specimens, or flows. |
 | Chip placement and CPU SIMD | Build private benchmark harnesses with independent correctness checks. SAT and TSP have playable private-instance rounds. |
-| Erdős–Straus, union-closed sets, Collatz, and BB(6) | Require reviewed formal statements or a pinned certificate verifier before accepting submissions. The Erdős–Straus draft is in `verifier/challenges/`. |
+| BB(6) | Requires a pinned certificate verifier before accepting submissions. Erdős–Straus, union-closed sets, Collatz, Goldbach, twin primes, Legendre, near-square primes and odd perfect numbers are playable Lean rounds with statements from Formal Conjectures. |
 | Chromatic number of the plane | Validate unit distances exactly and verify a coloring or a certified lower-bound proof. |
 | GPU kernels | Needs an isolated GPU runner. |

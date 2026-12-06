@@ -1,0 +1,31 @@
+id: collatz
+version: '1'
+title: Collatz conjecture
+domain: Mathematics
+answer: proof
+status: open
+tags:
+- Lean
+- proof
+- number theory
+- dynamics
+summary: Prove that halving even numbers and sending odd n to 3n + 1 always reaches 1.
+leak_tier: N/A
+verify:
+  checker: lean-comparator
+  toolchain: v4.35.0
+  mathlib: 56a005855ea17e0b0958f73ec801ae140b0a1679
+  statement: formal-conjectures 4a79bdd806e9 Wikipedia/CollatzConjecture.lean
+solved_when:
+  at_most: 0
+freeze_date: '2026-12-04'
+public_files:
+- Challenge.lean
+- Negation.lean
+submission_format: 'An object with "lean" containing a complete Lean file that declares theorem candidate. Add "claim": "disproof" to prove the statement in Negation.lean instead.'
+credits:
+  statement: The Formal Conjectures authors (Apache-2.0)
+references:
+- https://en.wikipedia.org/wiki/Collatz_conjecture
+- https://www.erdosproblems.com/1135
+- https://github.com/google-deepmind/formal-conjectures/blob/4a79bdd806e91fa43e1c941ed45da245305c145e/FormalConjectures/Wikipedia/CollatzConjecture.lean
