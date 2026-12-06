@@ -22,8 +22,9 @@ jobs:
       - uses: actions/checkout@v4
       # The production verifier image compiles every frozen statement and its negation.
       - run: docker build -f verifier/Dockerfile -t ufg-verifier .
-      # Real Lean jobs through the runner, unprivileged, as on Render.
-      - run: docker run --rm -i ufg-verifier python - < tests/lean_image_check.py
+      # Real Lean jobs through the runner. The comparator's bwrap sandbox needs user namespaces or
+      # root with CAP_SYS_ADMIN; the runner's Docker allows neither unprivileged, so run as root here.
+      - run: docker run --rm -i --privileged --user root ufg-verifier python - < tests/lean_image_check.py
   mobile:
     runs-on: ubuntu-latest
     steps:

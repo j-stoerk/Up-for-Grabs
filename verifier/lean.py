@@ -43,9 +43,12 @@ def evaluate(problem_id, answer):
         # This command compares the elaborated theorem, audits its transitive
         # axioms and replays its exported declarations through the Lean kernel.
         # Its sandbox is mandatory. Never elaborate Solution in the trusted process.
-        code = subprocess.run(["lake", "comparator"], cwd=work, stdin=subprocess.DEVNULL,
-                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
-        if code == 2:
+        done = subprocess.run(["lake", "comparator"], cwd=work, stdin=subprocess.DEVNULL,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        code = done.returncode
+        # bwrap reports a sandbox it cannot create with exit 1, like a rejected proof. Treat it as
+        # an unavailable checker, so the job is retried rather than the proof recorded as wrong.
+        if code == 2 or code and done.stderr.lstrip().startswith(b"bwrap:"):
             raise RuntimeError("Comparator sandbox unavailable")
         if code:
             raise ValueError("Lean verification failed")
