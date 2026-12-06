@@ -12,8 +12,11 @@ COPY verifier/challenges/ ./
 # Mathlib's post-update hook already downloads its build cache. `cache get` takes no file
 # arguments here: in a downstream project it resolves them against this project, not Mathlib.
 # Every frozen statement and its negation must compile, so a broken statement fails the build.
+# The comparator resolves these root-owned packages with git as the checker user, inside a
+# sandbox that hides home directories, so the exception goes in the system git config.
 RUN lake update && lake exe cache get \
-    && for f in *.lean; do cp "$f" Challenge.lean && lake build Challenge || exit 1; done
+    && for f in *.lean; do cp "$f" Challenge.lean && lake build Challenge || exit 1; done \
+    && for d in /opt/challenges/.lake/packages/*; do git config --system --add safe.directory "$d"; done
 WORKDIR /app
 RUN pip install --no-cache-dir wasmtime==39.0.0 starlette==1.10.0 uvicorn==0.55.0 \
     && useradd --create-home --uid 10001 checker \
