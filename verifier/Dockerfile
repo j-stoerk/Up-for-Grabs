@@ -14,9 +14,11 @@ COPY verifier/challenges/ ./
 # Every frozen statement and its negation must compile, so a broken statement fails the build.
 # The comparator resolves these root-owned packages with git as the checker user, inside a
 # sandbox that hides home directories, so the exception goes in the system git config.
+# The checker user reads the prebuilt cache but can never write it.
 RUN lake update && lake exe cache get \
     && for f in *.lean; do cp "$f" Challenge.lean && lake build Challenge || exit 1; done \
-    && for d in /opt/challenges/.lake/packages/*; do git config --system --add safe.directory "$d"; done
+    && for d in /opt/challenges/.lake/packages/*; do git config --system --add safe.directory "$d"; done \
+    && chmod -R a+rX,go-w /opt/challenges
 WORKDIR /app
 RUN pip install --no-cache-dir wasmtime==39.0.0 starlette==1.10.0 uvicorn==0.55.0 \
     && useradd --create-home --uid 10001 checker \
