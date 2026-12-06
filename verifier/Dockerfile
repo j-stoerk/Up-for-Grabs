@@ -16,7 +16,8 @@ RUN lake update && lake exe cache get \
     && for f in *.lean; do cp "$f" Challenge.lean && lake build Challenge || exit 1; done
 WORKDIR /app
 RUN pip install --no-cache-dir wasmtime==39.0.0 starlette==1.10.0 uvicorn==0.55.0 \
-    && useradd --create-home --uid 10001 checker
+    && useradd --create-home --uid 10001 checker \n    && mkdir -p /run/user/10001 && chown checker /run/user/10001
+# The comparator's bwrap sandbox mounts / read-only and covers /run/user, so it must already exist.
 COPY verifier/ verifier/
 USER checker
 CMD ["python", "-m", "uvicorn", "verifier.server:app", "--host", "0.0.0.0", "--port", "10000", "--no-access-log"]
